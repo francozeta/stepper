@@ -15,3 +15,9 @@ Review installation docs and version/dist-tag separately. No production merge or
 First sandbox attempt failed a test assertion: flex items are blockified, so inline-flex computes as flex. The corrected check verifies flex display plus actual 36 px height and 12 px padding; rerun passed both viewports. The installed Next docs path did not resolve. The fixture follows the existing App Router server/client pattern and is verified by build/runtime, not a completed local guide review. One sandbox stopped after 224.642 s, 188.000 s active CPU, 441.76 MB ingress; cost unverified. No cross-route or real backend claim. No physical Safari/AT or screenshot parity claim.
 
 CI #134 caught a public documentation registry-only assertion. Keep public installation focused on shadcn, move private npm CSS instructions to contributor notes, and rerun the existing test unchanged. The revised documentation and test correction do not modify the core or tarball. No merge or public publish. Feature freeze; review corrected CI, preview, migration notes and release version/tag with the owner.
+
+## Consolidated release review
+
+The release/v2 branch preserves the exact ancestry of #47, #48 and #49; it adds only the landing and its regression tests. The new pull request targets main directly for human, Codex and installed reviewer-bot review. Do not merge or publish until owner approval. The previous branches and reviews remain historical evidence.
+
+Landing reference: [Vaul](https://vaul.emilkowal.ski/) — title, concise explanation, direct live interaction and documentation/source links. Keep Stepper's monochrome tokens and actual primitive, no hero effects or fake interaction. The demo simulates a local asynchronous check, does not send or persist data, and demonstrates Back during pending navigation, field retention and reset. Existing docs, registry, core and private package remain unchanged.
