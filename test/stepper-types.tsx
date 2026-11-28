@@ -2,6 +2,7 @@ import {
   Stepper,
   StepperContent,
   StepperItem,
+  StepperProvider,
   useStepper,
   type StepperStepInput,
   type StepperStepsValue,
@@ -39,6 +40,12 @@ function TypedStepperExamples() {
 
       {/* @ts-expect-error Literal steps constrain controlled values. */}
       <Stepper steps={checkoutSteps} value="banana" />
+      <StepperProvider steps={checkoutSteps} value="account" onValueChange={value => {
+        const step: CheckoutStep = value;
+        void step;
+      }} />
+      {/* @ts-expect-error Explicit provider values are constrained by the same union. */}
+      <StepperProvider steps={checkoutSteps} value="banana" />
     </>
   );
 }

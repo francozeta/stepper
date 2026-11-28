@@ -15,6 +15,7 @@ import {
   StepperList,
   StepperNext,
   StepperPrevious,
+  StepperProvider,
   StepperTrigger,
   useStepper,
   useStepperItem,
@@ -54,6 +55,79 @@ function BasicStepper({
 async function waitForSettledEffects() {
   await new Promise((resolve) => setTimeout(resolve, 20));
 }
+
+describe("Stepper presentation boundary (experimental)", () => {
+  const steps = [{ value: "account" }, { value: "billing", disabled: true }, { value: "review" }] as const;
+
+  it("needs no root element, numbered items, hidden list or inherited cursor", async () => {
+    const user = userEvent.setup();
+    function Status() {
+      const { value, currentIndex, totalSteps } = useStepper();
+      return <output>{value} ({currentIndex + 1}/{totalSteps})</output>;
+    }
+    const { container } = render(
+      <StepperProvider steps={steps} defaultValue="account">
+        <Status />
+        <StepperContent value="account" aria-label="Account details">Account content</StepperContent>
+        <StepperContent value="review" aria-label="Review details">Review content</StepperContent>
+        <StepperPrevious render={<button />}>Back</StepperPrevious>
+        <StepperNext render={<button />}>Continue</StepperNext>
+      </StepperProvider>
+    );
+    expect(container.querySelector('[data-slot="stepper"], [data-slot="stepper-list"], [data-slot="stepper-indicator"], [data-slot="stepper-separator"]')).toBeNull();
+    expect(container.querySelector('[style*="--stepper-progress"]')).toBeNull();
+    expect(screen.getByRole("region", { name: "Account details" })).not.toHaveAttribute("aria-labelledby");
+    expect(screen.getByText("account (1/3)")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("review (3/3)")).toBeVisible();
+    expect(screen.getByRole("region", { name: "Review details" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("shares the existing intent contract without a visual root", async () => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const onValueChange = vi.fn();
+    function Direct() {
+      const { setValue } = useStepper();
+      return <button onClick={() => setValue("account")}>Stay</button>;
+    }
+    render(<StepperProvider steps={steps} value="account" onValueChange={onValueChange}>
+      <StepperNext onBeforeNext={() => new Promise<boolean>(done => { resolve = done; })}>Continue</StepperNext>
+      <Direct />
+    </StepperProvider>);
+    const next = screen.getByRole("button", { name: "Continue" });
+    fireEvent.click(next);
+    expect(next).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Stay" }));
+    resolve?.(true);
+    await waitFor(() => expect(next).toBeEnabled());
+    expect(onValueChange.mock.calls).toEqual([["account"]]);
+  });
+
+  it("isolates nested explicit providers", async () => {
+    const user = userEvent.setup();
+    function Status({ label }: { label: string }) {
+      const { value } = useStepper();
+      return <output>{label}: {value}</output>;
+    }
+    render(<StepperProvider steps={steps} defaultValue="account">
+      <Status label="Outer" />
+      <StepperProvider steps={[{ value: "one" }, { value: "two" }]} defaultValue="one">
+        <Status label="Inner" />
+        <StepperNext>Inner next</StepperNext>
+      </StepperProvider>
+      <StepperNext>Outer next</StepperNext>
+    </StepperProvider>);
+    await user.click(screen.getByRole("button", { name: "Inner next" }));
+    expect(screen.getByText("Inner: two")).toBeVisible();
+    expect(screen.getByText("Outer: account")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Outer next" }));
+    expect(screen.getByText("Outer: review")).toBeVisible();
+    expect(screen.getByText("Inner: two")).toBeVisible();
+  });
+});
 
 describe("Stepper", () => {
   it("has no automated accessibility violations in the default markup", async () => {

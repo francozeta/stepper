@@ -87,6 +87,16 @@ type StepperProps<TValue extends StepperValue = StepperValue> =
     steps?: readonly StepperStepInput<TValue>[];
   };
 
+// Experimental: explicit workflow state without a visual root.
+type StepperProviderProps<TSteps extends readonly StepperStepInput[]> = {
+  steps: TSteps;
+  value?: StepperStepsValue<TSteps>;
+  defaultValue?: StepperStepsValue<TSteps>;
+  onValueChange?: (value: StepperStepsValue<TSteps>) => void;
+  orientation?: StepperOrientation;
+  children?: React.ReactNode;
+};
+
 type StepperPropsWithSteps<
   TSteps extends readonly StepperStepInput[],
 > = Omit<StepperProps<StepperStepsValue<TSteps>>, "steps"> & {
@@ -298,23 +308,13 @@ function useStepperItem<
 // Root
 // ----------------------------------------------------------------------------
 
-function Stepper<const TSteps extends readonly StepperStepInput[]>(
-  props: StepperPropsWithSteps<TSteps>
-): React.ReactElement;
-function Stepper<TValue extends StepperValue = StepperValue>(
-  props: StepperPropsWithoutSteps<TValue>
-): React.ReactElement;
-function Stepper({
+function useStepperRoot({
   value,
   defaultValue,
   onValueChange,
   orientation = "horizontal",
   steps: stepsProp,
-  className,
-  style,
-  children,
-  ...props
-}: StepperProps) {
+}: Pick<StepperProps, "value" | "defaultValue" | "onValueChange" | "orientation" | "steps">) {
   const id = React.useId();
   const [registrations, setRegistrations] = React.useState(() => new Map<string, StepperStep>());
   const register = React.useCallback((registrationId: string, step?: StepperStep) => {
@@ -384,8 +384,6 @@ function Stepper({
     if (nextValue !== undefined) setValue(nextValue);
   }, [nextValue, setValue]);
 
-  const { progress, duration } = useConnectorProgress(currentIndex);
-
   const context = React.useMemo<StepperContextValue>(() => ({
     api: {
       value: currentValue,
@@ -407,6 +405,53 @@ function Stepper({
     advanceIntent,
   }), [advanceIntent, collection, currentIndex, currentValue, getStepIndex, goNext, goPrevious, nextValue, orientation, previousValue, readIntent, setValue, steps]);
 
+  return context;
+}
+
+// Explicit steps make the workflow independent of a mounted list or rail.
+// This experimental provider intentionally does not mount the motion cursor.
+function StepperProvider<const TSteps extends readonly StepperStepInput[]>({
+  steps,
+  value,
+  defaultValue,
+  onValueChange,
+  orientation,
+  children,
+}: StepperProviderProps<TSteps>) {
+  const context = useStepperRoot({
+    steps, value, defaultValue, orientation,
+    onValueChange: onValueChange as StepperProps["onValueChange"],
+  });
+
+  return (
+    <StepperContext.Provider value={context}>
+      <StepperCollectionContext.Provider value={context.collection}>
+        {children}
+      </StepperCollectionContext.Provider>
+    </StepperContext.Provider>
+  );
+}
+
+function Stepper<const TSteps extends readonly StepperStepInput[]>(
+  props: StepperPropsWithSteps<TSteps>
+): React.ReactElement;
+function Stepper<TValue extends StepperValue = StepperValue>(
+  props: StepperPropsWithoutSteps<TValue>
+): React.ReactElement;
+function Stepper({
+  value,
+  defaultValue,
+  onValueChange,
+  orientation = "horizontal",
+  steps: stepsProp,
+  className,
+  style,
+  children,
+  ...props
+}: StepperProps) {
+  const context = useStepperRoot({ value, defaultValue, onValueChange, orientation, steps: stepsProp });
+  const { progress, duration } = useConnectorProgress(context.api.currentIndex);
+
   return (
     <StepperContext.Provider value={context}>
       <div
@@ -416,7 +461,7 @@ function Stepper({
         style={{ ...style, "--stepper-progress": progress, transitionDuration: duration + "ms" } as React.CSSProperties}
         {...props}
       >
-        <StepperCollectionContext.Provider value={collection}>
+        <StepperCollectionContext.Provider value={context.collection}>
           {children}
         </StepperCollectionContext.Provider>
       </div>
@@ -853,7 +898,7 @@ function StepperContent<TValue extends StepperValue = StepperValue>({
       legacyAsChild={asChild}
       id={getStepId(id, "content", value)}
       role="region"
-      aria-labelledby={getStepId(id, "trigger", value)}
+      aria-labelledby={props["aria-label"] ? undefined : getStepId(id, "trigger", value)}
       data-slot="stepper-content"
       data-state={isActive ? "active" : "inactive"}
       hidden={shouldKeepMounted ? !isActive : undefined}
@@ -1020,6 +1065,7 @@ export {
   StepperList,
   StepperNext,
   StepperPrevious,
+  StepperProvider,
   StepperSeparator,
   StepperTrigger,
   useStepper,
@@ -1041,6 +1087,7 @@ export type {
   StepperOrientation,
   StepperPreviousProps,
   StepperProps,
+  StepperProviderProps,
   StepperSeparatorProps,
   StepperStep,
   StepperStepInput,
