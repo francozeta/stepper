@@ -142,12 +142,16 @@ type StepperButtonProps = React.ComponentPropsWithoutRef<"button"> &
     nativeButton?: boolean;
   };
 
+type StepperGuardErrorHandler = (error: unknown) => void;
+
 type StepperPreviousProps = StepperButtonProps & {
   onBeforePrevious?: StepperNavigationGuard;
+  onGuardError?: StepperGuardErrorHandler;
 };
 
 type StepperNextProps = StepperButtonProps & {
   onBeforeNext?: StepperNavigationGuard;
+  onGuardError?: StepperGuardErrorHandler;
 };
 
 // ----------------------------------------------------------------------------
@@ -885,12 +889,14 @@ function StepperNavigationButton({
   children,
   disabled = false,
   onBeforeNavigate,
+  onGuardError,
   onClick,
   tabIndex,
   ...props
 }: StepperButtonProps & {
   direction: "previous" | "next";
   onBeforeNavigate?: StepperNavigationGuard;
+  onGuardError?: StepperGuardErrorHandler;
 }) {
   const previous = direction === "previous";
   const { api: { value, goPrevious, goNext }, previousValue, nextValue, readIntent, advanceIntent } =
@@ -900,6 +906,12 @@ function StepperNavigationButton({
   const [pending, setPending] = React.useState(false);
   const pendingRef = React.useRef(false);
   const epoch = React.useRef(0);
+  const latestAction = React.useRef({ navigate, onGuardError });
+  // Only committed callbacks may authorize the final navigation. Updating
+  // a handler alone does not invalidate an otherwise current request.
+  React.useLayoutEffect(() => {
+    latestAction.current = { navigate, onGuardError };
+  }, [navigate, onGuardError]);
 
   // A guard can resolve after the route or external disabled state changes.
   React.useLayoutEffect(() => () => { epoch.current += 1; }, [value, target, disabled]);
@@ -921,12 +933,27 @@ function StepperNavigationButton({
       return;
     }
 
+    // Guarded controls request an app-owned transition. Prevent the native
+    // default synchronously (including a composed link or submit button).
+    event.preventDefault();
     const intent = advanceIntent();
+    const isCurrent = () => request === epoch.current && intent === readIntent();
     pendingRef.current = true;
     setPending(true);
     try {
-      if ((await onBeforeNavigate()) !== false && request === epoch.current && intent === readIntent()) {
-        navigate();
+      let allowed: boolean;
+      try {
+        allowed = await onBeforeNavigate();
+      } catch (error) {
+        if (isCurrent()) {
+          const report = latestAction.current.onGuardError;
+          if (report) report(error);
+          else console.error("Stepper navigation guard failed.", error);
+        }
+        return;
+      }
+      if (allowed !== false && isCurrent()) {
+        latestAction.current.navigate();
       }
     } finally {
       pendingRef.current = false;

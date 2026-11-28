@@ -1372,6 +1372,90 @@ describe("Stepper", () => {
     expect(profile).toHaveFocus();
   });
 
+  it.each(["next", "previous"] as const)("uses the latest committed owner callback when a %s guard resolves", async (direction) => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const guard = () => new Promise<boolean>((done) => { resolve = done; });
+    const oldOwner = vi.fn();
+    const newOwner = vi.fn();
+    const steps = [{ value: "account" }, { value: "profile" }];
+    const fixture = (onValueChange: (value: string) => void) => (
+      <Stepper value={direction === "next" ? "account" : "profile"} steps={steps} onValueChange={onValueChange}>
+        {direction === "next" ? <StepperNext onBeforeNext={guard}>Go</StepperNext> :
+          <StepperPrevious onBeforePrevious={guard}>Go</StepperPrevious>}
+      </Stepper>
+    );
+    const { rerender } = render(fixture(oldOwner));
+    const button = screen.getByRole("button", { name: "Go" });
+    fireEvent.click(button);
+    rerender(fixture(newOwner));
+    resolve?.(true);
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(oldOwner).not.toHaveBeenCalled();
+    expect(newOwner).toHaveBeenCalledExactlyOnceWith(direction === "next" ? "profile" : "account");
+  });
+
+  it.each(["throw", "reject"] as const)("reports a guard %s, preserves selection and allows retry", async (kind) => {
+    const error = new Error("Validation unavailable");
+    const onGuardError = vi.fn();
+    const guard = vi.fn<() => boolean | Promise<boolean>>()
+      .mockImplementationOnce(() => {
+        if (kind === "throw") throw error;
+        return Promise.reject(error);
+      })
+      .mockResolvedValueOnce(true);
+    render(
+      <Stepper defaultValue="account" steps={[{ value: "account" }, { value: "profile" }]}>
+        <StepperContent value="account">Account content</StepperContent>
+        <StepperContent value="profile">Profile content</StepperContent>
+        <StepperNext onBeforeNext={guard} onGuardError={onGuardError}>Go</StepperNext>
+      </Stepper>
+    );
+    const button = screen.getByRole("button", { name: "Go" });
+    fireEvent.click(button);
+    await waitFor(() => expect(onGuardError).toHaveBeenCalledExactlyOnceWith(error));
+    expect(button).toBeEnabled();
+    expect(screen.getByText("Account content")).toBeVisible();
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByText("Profile content")).toBeVisible());
+  });
+
+  it("discards an obsolete guard rejection without reporting it", async () => {
+    let reject: ((error: Error) => void) | undefined;
+    const onGuardError = vi.fn();
+    render(
+      <Stepper defaultValue="profile" steps={[{ value: "account" }, { value: "profile" }, { value: "review" }]}>
+        <StepperNext onBeforeNext={() => new Promise<boolean>((_, fail) => { reject = fail; })} onGuardError={onGuardError}>Go</StepperNext>
+        <StepperPrevious>Back</StepperPrevious>
+        <StepperContent value="account">Account content</StepperContent>
+      </Stepper>
+    );
+    const button = screen.getByRole("button", { name: "Go" });
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    reject?.(new Error("Obsolete request"));
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(onGuardError).not.toHaveBeenCalled();
+    expect(screen.getByText("Account content")).toBeVisible();
+  });
+
+  it.each(["render", "asChild"] as const)("prevents native guarded %s link navigation before validation", async (composition) => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const guard = () => new Promise<boolean>((done) => { resolve = done; });
+    const onValueChange = vi.fn();
+    render(
+      <Stepper value="account" steps={[{ value: "account" }, { value: "profile" }]} onValueChange={onValueChange}>
+        {composition === "render" ?
+          <StepperNext render={<a href="#profile" />} nativeButton={false} onBeforeNext={guard}>Go</StepperNext> :
+          <StepperNext asChild onBeforeNext={guard}><a href="#profile">Go</a></StepperNext>}
+      </Stepper>
+    );
+    const link = screen.getByRole("link", { name: "Go" });
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onValueChange).not.toHaveBeenCalled();
+    resolve?.(true);
+    await waitFor(() => expect(onValueChange).toHaveBeenCalledExactlyOnceWith("profile"));
+  });
+
   it("adds separators automatically for custom trigger layouts", () => {
     const { container } = render(
       <Stepper defaultValue="account">

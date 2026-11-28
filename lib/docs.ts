@@ -278,7 +278,7 @@ const compositionMigrationCode = `<StepperTrigger
 </StepperTrigger>`;
 
 const compositionMigrationNotes = "When updating an existing copy, review the installed source diff before replacing local customizations. Existing asChild composition is supported. Prefer render for new composition. Custom hosts receive the supplied props, handlers, and ref.";
-const navigationGuardNotes = "Guards run only on their own navigation controls. A pending guard sets aria-busy and data-pending on that control. A newer eligible request supersedes pending navigation even if its guard later returns false. The app owns shared workflow validation, external cancellation, and submission.";
+const navigationGuardNotes = "Guards run only on their own navigation controls. A pending guard sets aria-busy and data-pending on that control. A newer eligible request supersedes pending navigation even if its guard later returns false. A current guard error cancels navigation and calls onGuardError (or logs an error when omitted); stale guard errors are ignored. Guarded controls prevent native link/form defaults: perform routing or submission in the application after acceptance. The app owns shared workflow validation, external cancellation, and submission.";
 const itemHookNotes = "Call useStepperItem inside a StepperItem to read its value, index, orientation, state, position and trigger/panel IDs. Use setValue for enabled-step requests.";
 
 const themeTokensSnippet = `:root {
@@ -1439,6 +1439,11 @@ const navigationProps = [
     name: "onBeforeNext",
     type: "() => boolean | Promise<boolean>",
     description: "Runs before StepperNext changes the value. Return false to cancel navigation.",
+  },
+  {
+    name: "onGuardError",
+    type: "(error: unknown) => void",
+    description: "Reports a current guard failure without advancing. Stale failures are ignored. Defaults to console.error; the application owns visible feedback.",
   },
   renderButtonProp,
   nativeButtonProp,
