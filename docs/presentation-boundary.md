@@ -21,3 +21,18 @@ References: [Base UI Tabs](https://base-ui.com/react/components/tabs), [shadcn Q
 - Keep provider experimental until independent consumer evidence shows the extra API is justified. Evaluate npm tree shaking separately; do not publish or merge yet.
 
 Private MDS bridge unavailable; checked-in DESIGN.md is the review baseline. This route is intentionally noindex.
+
+## Evidence — November 28, 2026
+
+Revision `32db0c390e0ce2175c88b3a5eb0ccd12a0e2b754`. [Verify #126](https://github.com/francozeta/stepper/actions/runs/46186548586) passed 113 tests, typecheck, lint, registry checks, production build and internal benchmark. The isolated Vercel run used the actual lab component and core with Tailwind 4.2.4, production React 19.2.5, Base UI 1.4.1 and Chromium 159.0.8154.6. Server render and hydrateRoot reported no errors, the six flows passed (three at 390px with reduced motion, three at 1280px with normal motion), no visual root or hidden rail/cursor was mounted, and no page overflow at initial render. Tested validation, draft retention, Back/Continue, Enter, and confirmation. Registry check passed.
+
+[Result](../benchmarks/browser/results/2026-11-28-presentation-boundary.json) · [Preview](https://stepper-42l3ctcgd-franco-zetas-projects.vercel.app/drafts/anatomy) (deployment READY; owner visual review pending). Sandbox stopped after 69.206s, 24.897s active CPU; 272.73 MB ingress. Monetary cost unverified. Complete compact output recovered before stopping; export of the long script was truncated, so the reproduction file was reconstructed from the authored command and not rerun after the documentation commit.
+
+```sh
+cd benchmarks/browser/attribution
+npm ci --ignore-scripts --no-audit --no-fund
+npx playwright install --with-deps --only-shell chromium
+node anatomy-contract.mjs
+```
+
+This is not a Next.js runtime hydration or live backend test. No measured speed or bundle advantage, physical Safari/AT, or actual visual parity claim. Existing classic Stepper continues using the same visual root and animation. Next research gate: compare whether an independent consumer prefers the provider over the existing explicit steps API; only then consider an optional npm headless entrypoint or moving visual recipes out of the distributed core. Keep PR #49 experimental and separate from #48 until reviewed.

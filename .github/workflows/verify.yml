@@ -44,6 +44,7 @@ jobs:
           node --check benchmarks/browser/attribution/browser.mjs
           node --check benchmarks/browser/attribution/report-compact.mjs
           node --check benchmarks/browser/attribution/navigation-contract.mjs
+          node --check benchmarks/browser/attribution/anatomy-contract.mjs
           node --test benchmarks/browser/interaction-study.test.mjs
 
       - name: Install dependencies
