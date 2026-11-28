@@ -47,6 +47,8 @@ jobs:
           node --check benchmarks/browser/attribution/anatomy-contract.mjs
           node --check benchmarks/browser/attribution/distribution-study.mjs
           node --check benchmarks/browser/attribution/guard-boundary.mjs
+          node --check benchmarks/browser/attribution/package-consumer.mjs
+          node --check scripts/build-stepper-package.mjs
           node --test benchmarks/browser/interaction-study.test.mjs
 
       - name: Install dependencies
@@ -54,6 +56,9 @@ jobs:
 
       - name: Verify
         run: pnpm check
+
+      - name: Pack private distribution candidate
+        run: node scripts/build-stepper-package.mjs
 
       - name: Benchmark
         run: pnpm benchmark
