@@ -36,3 +36,7 @@ node anatomy-contract.mjs
 ```
 
 This is not a Next.js runtime hydration or live backend test. No measured speed or bundle advantage, physical Safari/AT, or actual visual parity claim. Existing classic Stepper continues using the same visual root and animation. Next research gate: compare whether an independent consumer prefers the provider over the existing explicit steps API; only then consider an optional npm headless entrypoint or moving visual recipes out of the distributed core. Keep PR #49 experimental and separate from #48 until reviewed.
+
+## Distribution diagnostic
+
+Run `node distribution-study.mjs` in the locked attribution workspace. It builds a fixed workspace interface with native React, the classic root and the experimental provider, using custom app-owned controls and then built-in guards. Native is a size reference, not equivalent interruption semantics. A diagnostic replaces top-level display-name helper calls with direct assignments to test tree shaking. A private, disposable npm tarball then exposes one compiled ESM module through both root and styled subpaths. This is an export-resolution and bundle probe, not a package release or a validated declaration/dependency contract. The original core remains unchanged until evidence is reviewed. Report incremental gzip relative to native, bytes attributed to dependencies by esbuild, and tarball size separately.
