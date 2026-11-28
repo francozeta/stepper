@@ -68,7 +68,7 @@ body { margin:0; }
       const registry=page.getByRole("region",{name:"Registry flow"}),pkg=page.getByRole("region",{name:"Package flow"});
       const root=registry.locator('[data-slot="stepper"]'),styled=pkg.locator('[data-slot="stepper-next"]');
       assert.equal(await root.evaluate(el=>getComputedStyle(el).display),"flex");
-      assert.equal(await styled.evaluate(el=>getComputedStyle(el).display),"inline-flex");
+      assert(await styled.evaluate(el=>{const css=getComputedStyle(el);return ["flex","inline-flex"].includes(css.display)&&css.height==="36px"&&css.paddingLeft==="12px"}));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const link=registry.getByRole("link",{name:"Guarded continue"});
       await link.click();assert.equal(new URL(page.url()).hash,"");

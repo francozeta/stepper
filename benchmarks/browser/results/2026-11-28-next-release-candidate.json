@@ -1,0 +1,58 @@
+{
+  "revision": "2183edd64665f6a346baf9b2aeb392676e9d06a7",
+  "environment": {
+    "node": "24.22.3",
+    "next": "16.2.4",
+    "bundler": "webpack",
+    "react": "19.2.5",
+    "tailwind": "4.2.4",
+    "shadcn": "4.8.2",
+    "chromium": "159.0.8154.6",
+    "vcpus": 1,
+    "memoryMiB": 2048,
+    "region": "iad1"
+  },
+  "packBytes": 9842,
+  "serverMarkup": true,
+  "installedRegistry": true,
+  "cases": [
+    {
+      "width": 390,
+      "hydrated": true,
+      "registry": true,
+      "package": true,
+      "tailwind": true,
+      "nextLink": true,
+      "staleDiscard": true,
+      "keyboard": true,
+      "draft": true,
+      "errors": 0
+    },
+    {
+      "width": 1280,
+      "hydrated": true,
+      "registry": true,
+      "package": true,
+      "tailwind": true,
+      "nextLink": true,
+      "staleDiscard": true,
+      "keyboard": true,
+      "draft": true,
+      "errors": 0
+    }
+  ],
+  "sandbox": {
+    "stopped": true,
+    "durationMs": 224642,
+    "activeCpuMs": 188000,
+    "ingressBytes": 441755926,
+    "egressBytes": 1132639
+  },
+  "limitations": [
+    "First test failed on CSS blockification (flex item computes display:flex); corrected to check actual dimensions and flex display, reran successfully in same VM.",
+    "Next Link fixture uses hash URL, not cross-route authorization or backend.",
+    "No screenshot-based visual review, WebKit or physical device test in this run.",
+    "Installed Next guidance path did not resolve; relied on existing App Router pattern and production verification.",
+    "CI #134 failed a public docs registry-only assertion; moved private package instruction to contributor notes, new CI pending."
+  ]
+}

@@ -68,15 +68,6 @@ import {
   </p>
 </Section>
 
-<Section title="npm release candidate" description="The compiled ESM package is under review, not published. The registry remains the supported public installation.">
-  <p className="text-sm leading-relaxed text-muted-foreground">
-    Contributors can build a private tarball from this repository with Node.js 22+, React 19 and pnpm installed. The root and /styled entries retain Base UI and cn. /headless exposes the explicit provider and navigation hook without visual dependencies in its browser bundle.
-  </p>
-  <CodeBlock code="node scripts/build-stepper-package.mjs" filename="terminal" lang="bash" showLineNumbers={false} compact />
-  <p className="text-sm text-muted-foreground">For a locally installed tarball, add this source directive to your app/globals.css (adjust the relative path if your CSS lives elsewhere). Registry installs already reside in your application source.</p>
-  <CodeBlock code={'@source "../node_modules/@francozeta/stepper/dist";'} filename="app/globals.css" lang="css" />
-</Section>
-
 <Section title="Where to go next" description="Keep your first flow small, then add only the behavior you need.">
   <div className="grid gap-2 text-sm">
     <a className="underline underline-offset-4" href="/docs/stepper">Composition and examples</a>

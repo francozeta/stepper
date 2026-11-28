@@ -334,7 +334,7 @@ function getReactHookFormAdapterMarkdown() {
 
 function getGettingStartedMarkdown() {
   return [
-    "## Install",
+    "## 1. Install",
     "",
     "Start in an existing TypeScript React project with shadcn/ui and Tailwind CSS v4. Node.js 22 or newer is required. Keep your current preset; Base Nova is not required. Base UI is an internal composition dependency.",
     "",
@@ -358,7 +358,6 @@ function getGettingStartedMarkdown() {
     "",
     "One editable component, normally components/ui/stepper.tsx, using your components.json UI alias. The CLI installs or reuses Base UI and cn. No mandatory form library, Motion, or agent SDK. Base Nova and Radix Nova passed local registry install, TypeScript and markup checks. Other presets are unverified.",
     "",
-    "The npm ESM candidate is private and not published. Contributors can build it locally using node scripts/build-stepper-package.mjs. Root and /styled retain Base UI and cn; /headless is opt-in. Styled npm consumers must scan the package dist directory with Tailwind @source. The public install remains the registry.",
     "",
     "## Uncontrolled usage",
     "",

@@ -27,3 +27,13 @@ The tiny headless fixture was 61,973 B gzip vs 60,622 B for native React (+1,351
 ## Release boundary
 
 Close the exploratory presentation/distribution stage on this evidence. Do not open a new architecture experiment merely to reduce another number. Use the next stage for integrated review: verify #47/#48/#49 compatibility, install the combined registry and tarball in a real Next.js consumer, confirm CSS and hydration, review migration and installation docs, and decide the public package version/dist-tag with the owner. Keep the experimental package private and no production merge or publish until approved. MDS bridge remains unavailable; checked-in contracts used.
+
+## Local styled consumer CSS
+
+After installing the private tarball locally, include the package classes in Tailwind v4 scanning. In app/globals.css (adjust relative path for your project):
+
+```css
+@source "../node_modules/@francozeta/stepper/dist";
+```
+
+The registry source is already in the application. Keep this instruction in contributor/release notes until npm is public; do not advertise a public package install prematurely.
