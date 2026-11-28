@@ -25,3 +25,9 @@ The harness bundles the exact published registry source and the pinned pre-chang
 - Explore npm `@francozeta/stepper@next` separately with a local packed tarball, not public publishing. Preserve one canonical core and isolate CSS/entrypoint decisions; no new mandatory SDK or form library.
 
 Record results, rejected ideas and limitations here or link the corresponding report. MDS bridge unavailable in this workspace; checked-in DESIGN.md is the review contract.
+
+## Focused navigation result — November 28, 2026
+
+[Captured result](../benchmarks/browser/results/2026-11-28-navigation-contract.json). The pinned pre-change source passed 2/8 scenarios; candidate `06a0695` passed all 8 in the same sandbox, including the six previously failing cases (three defect categories). Registry source equality and generator check passed. CI [#123](https://github.com/francozeta/stepper/actions/runs/46185726938) completed pnpm check (110 tests, lint, types, registry, production build) and the separate internal benchmark test. No runtime dependencies added. Sandbox stopped after 47.803 seconds, 33.436 seconds active CPU; ingress 272.24 MB. Cost unverified.
+
+The test uses a controlled synthetic browser fixture, plain anchors for both composition APIs, and an emulated touch viewport with reduced motion. It does not establish real Next Link router behavior, SSR/hydration, visual parity, physical Safari or backend cancellation. The intentional contract change is that guarded link/form native defaults are prevented even on successful guards; the consumer must perform its accepted route/submission. Next step: independent V2 consumer pilot above, then experimental npm pack validation. No public publish or merge.

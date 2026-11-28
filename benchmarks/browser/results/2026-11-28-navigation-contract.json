@@ -1,0 +1,113 @@
+{
+  "baseline": "1f08c99d08d1652d72a6bf585a9e57bfaa545379",
+  "candidate": "06a06958b6b03074a8c7794e7f9d2e79edace8d0",
+  "environment": {
+    "provider": "Vercel Sandbox",
+    "region": "iad1",
+    "vcpus": 1,
+    "memoryMiB": 2048,
+    "node": "24.22.3",
+    "chromium": "159.0.8154.6",
+    "playwright": "1.65.1",
+    "react": "19.2.5",
+    "baseUi": "1.4.1",
+    "cn": "0.5.2",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "hasTouch": true,
+    "reducedMotion": "reduce"
+  },
+  "cases": [
+    {
+      "scenario": "latest-owner",
+      "baseline": {
+        "passed": false,
+        "error": "[\"guard\",\"owner:0:review\"]"
+      },
+      "candidate": {
+        "passed": true
+      }
+    },
+    {
+      "scenario": "rejection-retry",
+      "baseline": {
+        "passed": false,
+        "error": "{\"e\":[\"guard\"],\"errors\":[\"guard failure\"]}"
+      },
+      "candidate": {
+        "passed": true
+      }
+    },
+    {
+      "scenario": "sync-throw",
+      "baseline": {
+        "passed": false,
+        "error": "{\"e\":[\"guard\"],\"errors\":[\"guard failure\"]}"
+      },
+      "candidate": {
+        "passed": true
+      }
+    },
+    {
+      "scenario": "stale-rejection",
+      "baseline": {
+        "passed": false,
+        "error": "{\"e\":[\"guard\",\"owner:0:account\"],\"errors\":[\"guard failure\"]}"
+      },
+      "candidate": {
+        "passed": true
+      }
+    },
+    {
+      "scenario": "link-render",
+      "baseline": {
+        "passed": false,
+        "error": "Native navigation escaped before guard"
+      },
+      "candidate": {
+        "passed": true
+      }
+    },
+    {
+      "scenario": "link-legacy",
+      "baseline": {
+        "passed": false,
+        "error": "Native navigation escaped before guard"
+      },
+      "candidate": {
+        "passed": true
+      }
+    },
+    {
+      "scenario": "stale-success",
+      "baseline": {
+        "passed": true
+      },
+      "candidate": {
+        "passed": true
+      }
+    },
+    {
+      "scenario": "keyboard-focus",
+      "baseline": {
+        "passed": true
+      },
+      "candidate": {
+        "passed": true
+      }
+    }
+  ],
+  "sandbox": {
+    "stopped": true,
+    "durationMs": 47803,
+    "activeCpuMs": 33436,
+    "ingressBytes": 272237509,
+    "egressBytes": 386882
+  },
+  "limitations": [
+    "Controlled synthetic fixture with generated registry source, not actual Next Link, SSR/hydration, full Tailwind visual checks, physical devices, assistive technology or real backend.",
+    "Not a timing study. No monetary cost verified."
+  ]
+}
