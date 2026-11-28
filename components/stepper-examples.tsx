@@ -27,7 +27,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import { useForm, useWatch, type FieldPath } from "react-hook-form";
+import { useForm, useWatch, type FieldPath, type UseFormReturn } from "react-hook-form";
 import { z } from "zod/v3";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -415,6 +415,154 @@ function StepperActions({
   );
 }
 
+// The select and review subscriptions live inside their respective panels.
+// React Hook Form retains values across StepperContent unmounts.
+function WorkspacePreferences({
+  form,
+  fieldErrors,
+  clearFieldError,
+}: {
+  form: UseFormReturn<WorkspaceWizardValues>;
+  fieldErrors: Partial<Record<FieldPath<WorkspaceWizardValues>, string>>;
+  clearFieldError: (field: FieldPath<WorkspaceWizardValues>) => void;
+}) {
+  const [region, visibility] = useWatch({
+    control: form.control,
+    name: ["region", "visibility"],
+    exact: true,
+  });
+
+  return (
+    <FieldGroup className="grid gap-4 sm:grid-cols-2">
+      <WizardField
+        id="workspace-region"
+        label="Region"
+        description="Pick the closest default region for new projects."
+        error={fieldErrors.region}
+      >
+        <Select
+          value={region}
+          onValueChange={(nextRegion) => {
+            clearFieldError("region");
+            form.setValue(
+              "region",
+              nextRegion as WorkspaceWizardValues["region"],
+              {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              }
+            );
+          }}
+        >
+          <SelectTrigger
+            id="workspace-region"
+            aria-invalid={Boolean(fieldErrors.region)}
+            className="w-full"
+          >
+            <SelectValue placeholder="Select region" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="iad1">US East - iad1</SelectItem>
+              <SelectItem value="fra1">Europe - fra1</SelectItem>
+              <SelectItem value="sin1">Asia Pacific - sin1</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </WizardField>
+      <WizardField
+        id="workspace-visibility"
+        label="Visibility"
+        description="Control who can discover the workspace."
+        error={fieldErrors.visibility}
+      >
+        <Select
+          value={visibility}
+          onValueChange={(nextVisibility) => {
+            clearFieldError("visibility");
+            form.setValue(
+              "visibility",
+              nextVisibility as WorkspaceWizardValues["visibility"],
+              {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              }
+            );
+          }}
+        >
+          <SelectTrigger
+            id="workspace-visibility"
+            aria-invalid={Boolean(fieldErrors.visibility)}
+            className="w-full"
+          >
+            <SelectValue placeholder="Select visibility" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="private">Private</SelectItem>
+              <SelectItem value="team">Team visible</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </WizardField>
+    </FieldGroup>
+  );
+}
+
+function WorkspaceReview({
+  form,
+  submitted,
+}: {
+  form: UseFormReturn<WorkspaceWizardValues>;
+  submitted: boolean;
+}) {
+  const formValues = useWatch({ control: form.control });
+  const region = formValues.region ?? "iad1";
+  const visibility = formValues.visibility ?? "private";
+
+  return (
+    <div className="divide-y divide-border/70">
+      <WorkflowRow
+        icon={Server}
+        title="Workspace"
+        description={`${formValues.workspaceName || "Untitled"} - ${
+          formValues.workspaceSlug || "missing-slug"
+        }`}
+        status="required"
+      />
+      <WorkflowRow
+        icon={Globe2}
+        title="Preferences"
+        description={`${region.toUpperCase()} region, ${
+          visibility === "private" ? "private" : "team visible"
+        }`}
+        status="saved"
+        tone="success"
+      />
+      <WorkflowRow
+        icon={Mail}
+        title="Members"
+        description={formValues.inviteEmail || "No invite yet"}
+        status={formValues.inviteEmail ? "queued" : "skipped"}
+        tone={formValues.inviteEmail ? "success" : "default"}
+      />
+      <WorkflowRow
+        icon={submitted ? ShieldCheck : Bell}
+        title={submitted ? "Workspace created" : "Ready to create"}
+        description={
+          submitted
+            ? "The form is valid and the wizard is complete."
+            : "Submit stays local in this demo."
+        }
+        status={submitted ? "done" : "draft"}
+        tone={submitted ? "success" : "default"}
+      />
+    </div>
+  );
+}
+
 function StepperExample() {
   const [value, setValue] = React.useState<WizardStep>("workspace");
   const valueRef = React.useRef<WizardStep>("workspace");
@@ -439,26 +587,17 @@ function StepperExample() {
       inviteEmail: "",
     },
   });
-  const watchedValues = useWatch({ control: form.control });
-  const formValues = React.useMemo<WorkspaceWizardValues>(
-    () => ({
-      workspaceName: watchedValues.workspaceName ?? "",
-      workspaceSlug: watchedValues.workspaceSlug ?? "",
-      region: watchedValues.region ?? "iad1",
-      visibility: watchedValues.visibility ?? "private",
-      inviteEmail: watchedValues.inviteEmail ?? "",
-    }),
-    [
-      watchedValues.inviteEmail,
-      watchedValues.region,
-      watchedValues.visibility,
-      watchedValues.workspaceName,
-      watchedValues.workspaceSlug,
-    ]
-  );
-  const workspaceValid = workspaceStepSchema.safeParse(formValues).success;
-  const preferencesValid = preferencesStepSchema.safeParse(formValues).success;
-  const membersValid = membersStepSchema.safeParse(formValues).success;
+  // Only eligibility changes belong to the navigation owner. Raw field values
+  // are observed by the panels that actually display them.
+  const [workspaceValid, preferencesValid, membersValid] = useWatch({
+    control: form.control,
+    compute: (values: WorkspaceWizardValues) => [
+      workspaceStepSchema.safeParse(values).success,
+      preferencesStepSchema.safeParse(values).success,
+      membersStepSchema.safeParse(values).success,
+    ] as const,
+  });
+  const { getValues, setFocus } = form;
   const workspaceCompleted = Boolean(completedSteps.workspace);
   const preferencesCompleted = Boolean(completedSteps.preferences);
   const membersCompleted = Boolean(completedSteps.members);
@@ -496,7 +635,7 @@ function StepperExample() {
     const activeValue = valueRef.current;
     const activeFields = wizardStepFields[activeValue];
     const activeIndex = wizardSteps.indexOf(activeValue);
-    const latestValues = { ...formValues, ...form.getValues() };
+    const latestValues = getValues();
 
     setAttemptedSteps((current) => ({ ...current, [activeValue]: true }));
 
@@ -533,7 +672,7 @@ function StepperExample() {
           firstIssue.path[0] as FieldPath<WorkspaceWizardValues>;
 
         if (activeFields.includes(firstField)) {
-          form.setFocus(firstField);
+          setFocus(firstField);
         }
       }
 
@@ -547,10 +686,10 @@ function StepperExample() {
     if (nextStep) {
       setValue(nextStep);
     }
-  }, [form, formValues]);
+  }, [getValues, setFocus]);
 
   const completeReview = React.useCallback(async () => {
-    const latestValues = { ...formValues, ...form.getValues() };
+    const latestValues = getValues();
     const result = workspaceWizardSchema.safeParse(latestValues);
 
     if (!result.success) {
@@ -558,12 +697,12 @@ function StepperExample() {
     }
 
     setSubmitted(true);
-  }, [form, formValues]);
+  }, [getValues]);
 
   return (
-    <Stepper
+    <Stepper<WizardStep>
       value={value}
-      onValueChange={(nextValue) => setValue(nextValue as WizardStep)}
+      onValueChange={setValue}
       orientation="horizontal"
     >
       <StepperList>
@@ -651,81 +790,11 @@ function StepperExample() {
           description="These preferences are not Stepper state. They belong to the form."
           icon={Settings2}
         >
-          <FieldGroup className="grid gap-4 sm:grid-cols-2">
-            <WizardField
-              id="workspace-region"
-              label="Region"
-              description="Pick the closest default region for new projects."
-              error={fieldErrors.region}
-            >
-              <Select
-                value={formValues.region}
-                onValueChange={(nextRegion) => {
-                  clearFieldError("region");
-                  form.setValue(
-                    "region",
-                    nextRegion as WorkspaceWizardValues["region"],
-                    {
-                      shouldDirty: true,
-                      shouldTouch: true,
-                      shouldValidate: true,
-                    }
-                  );
-                }}
-              >
-                <SelectTrigger
-                  id="workspace-region"
-                  aria-invalid={Boolean(fieldErrors.region)}
-                  className="w-full"
-                >
-                  <SelectValue placeholder="Select region" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="iad1">US East - iad1</SelectItem>
-                    <SelectItem value="fra1">Europe - fra1</SelectItem>
-                    <SelectItem value="sin1">Asia Pacific - sin1</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </WizardField>
-            <WizardField
-              id="workspace-visibility"
-              label="Visibility"
-              description="Control who can discover the workspace."
-              error={fieldErrors.visibility}
-            >
-              <Select
-                value={formValues.visibility}
-                onValueChange={(nextVisibility) => {
-                  clearFieldError("visibility");
-                  form.setValue(
-                    "visibility",
-                    nextVisibility as WorkspaceWizardValues["visibility"],
-                    {
-                      shouldDirty: true,
-                      shouldTouch: true,
-                      shouldValidate: true,
-                    }
-                  );
-                }}
-              >
-                <SelectTrigger
-                  id="workspace-visibility"
-                  aria-invalid={Boolean(fieldErrors.visibility)}
-                  className="w-full"
-                >
-                  <SelectValue placeholder="Select visibility" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="private">Private</SelectItem>
-                    <SelectItem value="team">Team visible</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </WizardField>
-          </FieldGroup>
+          <WorkspacePreferences
+            form={form}
+            fieldErrors={fieldErrors}
+            clearFieldError={clearFieldError}
+          />
         </ExampleContent>
       </StepperContent>
 
@@ -764,43 +833,7 @@ function StepperExample() {
           description="The final step shows the data collected by the form before the flow finishes."
           icon={Send}
         >
-          <div className="divide-y divide-border/70">
-            <WorkflowRow
-              icon={Server}
-              title="Workspace"
-              description={`${formValues.workspaceName || "Untitled"} - ${
-                formValues.workspaceSlug || "missing-slug"
-              }`}
-              status="required"
-            />
-            <WorkflowRow
-              icon={Globe2}
-              title="Preferences"
-              description={`${formValues.region.toUpperCase()} region, ${
-                formValues.visibility === "private" ? "private" : "team visible"
-              }`}
-              status="saved"
-              tone="success"
-            />
-            <WorkflowRow
-              icon={Mail}
-              title="Members"
-              description={formValues.inviteEmail || "No invite yet"}
-              status={formValues.inviteEmail ? "queued" : "skipped"}
-              tone={formValues.inviteEmail ? "success" : "default"}
-            />
-            <WorkflowRow
-              icon={submitted ? ShieldCheck : Bell}
-              title={submitted ? "Workspace created" : "Ready to create"}
-              description={
-                submitted
-                  ? "The form is valid and the wizard is complete."
-                  : "Submit stays local in this demo."
-              }
-              status={submitted ? "done" : "draft"}
-              tone={submitted ? "success" : "default"}
-            />
-          </div>
+          <WorkspaceReview form={form} submitted={submitted} />
         </ExampleContent>
       </StepperContent>
 

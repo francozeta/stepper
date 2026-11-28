@@ -6,6 +6,8 @@ The active branch is `refactor/reduction-pass`. The [consumer installation verif
 
 The [final competitive study](./benchmarks/browser/competitive-validation.md) completed 144 production rounds comparing Stepper V2, the historical core, Stepperize, Ark UI, Dice UI Base and native React. At 4× CPU slowdown, V2's warm release measured 14.3 ms median versus 14.2 ms for the historical Stepper with a shared app gate. Stepperize had the smallest incremental bundle among the libraries. Cold-start variation and the [earlier reasoning and rejected V3 experiment](./docs/stepper-next.md#v2-release-review) remain part of the review record. Physical devices, assistive technology and a live product backend remain open before broader adoption claims.
 
+The [Cloud attribution study](./benchmarks/browser/cloud-attribution.md) isolated callback/child churn and inherited cursor style work. Follow-up candidate scopes the documentation wizard's form subscriptions to computed eligibility at the owner and field values inside the preferences/review panels, keeps a stable navigation callback and reads fresh form values for validation. Core, registry and dependencies unchanged. Behavior regression added; CI and real-route profiling pending. No new timing claim.
+
 ## Previous modernization review
 
 Active branch `refactor/base-ui-stepper`, PR #47. The final refinement from `b77468d` through `7dd530a` consolidates navigation and step lookup, reduces Trigger subscriptions, and rejects stale guard or onboarding actions after human interruption. The follow-up keeps mounted implicit steps in order when their metadata changes and gives distinct step values distinct accessibility IDs.

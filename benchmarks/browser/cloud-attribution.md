@@ -180,3 +180,9 @@ The [archived round data](results/2026-11-28-cloud-attribution.json.gz) contain 
 gzip -dc ../results/2026-11-28-cloud-attribution.json.gz |
   jq '.runs[] | select(.suite == "consumer" and .mode == "timing") | .variants["changing-30"].summary.edit'
 ```
+
+## Follow-up candidate: real consumer subscriptions
+
+The documentation workspace wizard in components/stepper-examples.tsx now uses a computed React Hook Form subscription for the three step-validity booleans, retains scoped select subscriptions in WorkspacePreferences and reads the full draft only inside the mounted WorkspaceReview panel. Validation and final confirmation read getValues at action time, and the controlled setter is stable. This changes the consumer, not the primitive. Existing completion and eligibility policies remain intact. A regression exercises invalid input, recovery, draft retention, review edits and confirmation. Compare the real route with the preceding revision before claiming a timing improvement; the candidate has not been profiled yet. The separate intent onboarding block and its published registry payload are unchanged in this pass.
+
+Next cursor experiment: compare the existing root-scoped cursor with a narrower rail-scoped cursor on an opt-in fixture. Scope changes must preserve multiple lists, standalone/custom separators and nested Steppers or explicitly fall back to the root path; preserve sequence, interruption, reverse fill, reduced motion, horizontal/vertical/RTL and exact initial semantics. Measure first presentation and post-paint style work separately with 3/10/30 steps and realistic panel DOM. No root-to-list migration in the public core before visual and behavior parity is demonstrated.
