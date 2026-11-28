@@ -35,8 +35,8 @@ function DemoFlow({ check }: { check: () => Promise<boolean> }) {
   return (
     <Stepper steps={steps} value={stage} onValueChange={setStage} className="gap-5">
       <StepperList>
-        {steps.map((step, index) => (
-          <StepperItem key={step.value} value={step.value} completed={index < steps.findIndex(item => item.value === stage)}>
+        {steps.map(step => (
+          <StepperItem key={step.value} value={step.value}>
             {labels[step.value]}
           </StepperItem>
         ))}
