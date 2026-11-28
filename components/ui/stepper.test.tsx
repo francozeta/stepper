@@ -19,6 +19,7 @@ import {
   StepperTrigger,
   useStepper,
   useStepperItem,
+  useStepperNavigation,
   type StepperItemProps,
 } from "@/components/ui/stepper";
 
@@ -126,6 +127,54 @@ describe("Stepper presentation boundary (experimental)", () => {
     await user.click(screen.getByRole("button", { name: "Outer next" }));
     expect(screen.getByText("Outer: review")).toBeVisible();
     expect(screen.getByText("Inner: two")).toBeVisible();
+  });
+});
+
+describe("Shared navigation hook (experimental)", () => {
+  const steps = [{ value: "account" }, { value: "profile" }, { value: "review" }] as const;
+  function NativeNext({ guard, onError }: { guard: () => boolean | Promise<boolean>; onError?: (error: unknown) => void }) {
+    const action = useStepperNavigation({ direction: "next", onBeforeNavigate: guard, onGuardError: onError });
+    return <button type="button" disabled={action.disabled} aria-busy={action.pending || undefined} onClick={action.onClick}>Native next</button>;
+  }
+  it("keeps custom controls on the same intent clock as styled controls", async () => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const onValueChange = vi.fn();
+    render(<StepperProvider steps={steps} value="profile" onValueChange={onValueChange}>
+      <NativeNext guard={() => new Promise<boolean>(done => { resolve = done; })} />
+      <StepperPrevious>Styled back</StepperPrevious>
+    </StepperProvider>);
+    const next = screen.getByRole("button", { name: "Native next" });
+    fireEvent.click(next);
+    expect(next).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Styled back" }));
+    resolve?.(true);
+    await waitFor(() => expect(next).toBeEnabled());
+    expect(onValueChange.mock.calls).toEqual([["account"]]);
+  });
+  it("recovers from a rejected native guard and uses the latest committed callback", async () => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const error = new Error("Unavailable");
+    const guard = vi.fn<() => boolean | Promise<boolean>>()
+      .mockRejectedValueOnce(error)
+      .mockImplementationOnce(() => new Promise<boolean>(done => { resolve = done; }));
+    const first = vi.fn(), latest = vi.fn(), onError = vi.fn();
+    const fixture = (onValueChange: (value: string) => void) =>
+      <StepperProvider steps={steps} value="profile" onValueChange={onValueChange}>
+        <NativeNext guard={guard} onError={onError} />
+      </StepperProvider>;
+    const { rerender } = render(fixture(first));
+    const next = screen.getByRole("button", { name: "Native next" });
+    fireEvent.click(next);
+    await waitFor(() => expect(onError).toHaveBeenCalledExactlyOnceWith(error));
+    expect(next).toBeEnabled();
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(guard).toHaveBeenCalledTimes(2);
+    rerender(fixture(latest));
+    resolve?.(true);
+    await waitFor(() => expect(next).toBeEnabled());
+    expect(first).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledExactlyOnceWith("review");
   });
 });
 

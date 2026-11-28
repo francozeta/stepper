@@ -925,24 +925,23 @@ function StepperNext({ onBeforeNext, ...props }: StepperNextProps) {
   return <StepperNavigationButton {...props} direction="next" onBeforeNavigate={onBeforeNext} />;
 }
 
-function StepperNavigationButton({
+// The same intent protocol is used by styled controls and native consumer buttons.
+// Consumers own the host, accessible name and focus policy.
+type StepperNavigationOptions = {
+  direction: "previous" | "next";
+  disabled?: boolean;
+  onBeforeNavigate?: StepperNavigationGuard;
+  onGuardError?: StepperGuardErrorHandler;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
+};
+
+function useStepperNavigation({
   direction,
-  asChild = false,
-  render,
-  nativeButton = !asChild,
-  className,
-  children,
   disabled = false,
   onBeforeNavigate,
   onGuardError,
   onClick,
-  tabIndex,
-  ...props
-}: StepperButtonProps & {
-  direction: "previous" | "next";
-  onBeforeNavigate?: StepperNavigationGuard;
-  onGuardError?: StepperGuardErrorHandler;
-}) {
+}: StepperNavigationOptions) {
   const previous = direction === "previous";
   const { api: { value, goPrevious, goNext }, previousValue, nextValue, readIntent, advanceIntent } =
     useStepperContext(previous ? "StepperPrevious" : "StepperNext");
@@ -962,7 +961,6 @@ function StepperNavigationButton({
   React.useLayoutEffect(() => () => { epoch.current += 1; }, [value, target, disabled]);
 
   const isDisabled = disabled || target === undefined || pending;
-  const isComposed = asChild || render !== undefined;
 
   async function handleClick(event: React.MouseEvent<HTMLButtonElement>) {
     const request = epoch.current;
@@ -1005,6 +1003,33 @@ function StepperNavigationButton({
       setPending(false);
     }
   }
+
+  return { disabled: isDisabled, pending, onClick: handleClick };
+}
+
+function StepperNavigationButton({
+  direction,
+  asChild = false,
+  render,
+  nativeButton = !asChild,
+  className,
+  children,
+  disabled = false,
+  onBeforeNavigate,
+  onGuardError,
+  onClick,
+  tabIndex,
+  ...props
+}: StepperButtonProps & {
+  direction: "previous" | "next";
+  onBeforeNavigate?: StepperNavigationGuard;
+  onGuardError?: StepperGuardErrorHandler;
+}) {
+  const previous = direction === "previous";
+  const isComposed = asChild || render !== undefined;
+  const { disabled: isDisabled, pending, onClick: handleClick } = useStepperNavigation({
+    direction, disabled, onBeforeNavigate, onGuardError, onClick,
+  });
 
   return (
     <StepperElement
@@ -1070,6 +1095,7 @@ export {
   StepperTrigger,
   useStepper,
   useStepperItem,
+  useStepperNavigation,
 };
 
 export type {
@@ -1083,6 +1109,8 @@ export type {
   StepperLabelProps,
   StepperListProps,
   StepperNavigationGuard,
+  StepperNavigationOptions,
+  StepperGuardErrorHandler,
   StepperNextProps,
   StepperOrientation,
   StepperPreviousProps,

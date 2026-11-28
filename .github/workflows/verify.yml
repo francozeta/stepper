@@ -46,6 +46,7 @@ jobs:
           node --check benchmarks/browser/attribution/navigation-contract.mjs
           node --check benchmarks/browser/attribution/anatomy-contract.mjs
           node --check benchmarks/browser/attribution/distribution-study.mjs
+          node --check benchmarks/browser/attribution/guard-boundary.mjs
           node --test benchmarks/browser/interaction-study.test.mjs
 
       - name: Install dependencies
