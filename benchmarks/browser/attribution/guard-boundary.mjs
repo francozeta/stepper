@@ -40,7 +40,7 @@ function Controls(){
   </section>
 }
 function App(){const [value,setValue]=React.useState("profile");const [owner,setOwner]=React.useState(0);swap=()=>setOwner(v=>v+1);return <StepperProvider steps={steps} value={value} onValueChange={v=>{events.push("owner:"+owner+":"+v);setValue(v)}}><p data-owner={owner}/><Controls/></StepperProvider>}
-window.study={events,resolve:v=>resolve(v),reject:()=>reject(new Error("guard failure")),swap};
+window.study={events,resolve:v=>resolve(v),reject:()=>reject(new Error("guard failure")),swap:()=>swap()};
 createRoot(document.getElementById("root")).render(<App/>);`;
 const options={absWorkingDir:here,bundle:true,platform:"browser",jsx:"automatic",minify:true,write:false,metafile:true,define:{"process.env.NODE_ENV":'"production"'},alias:{react:"react-19-2","react-dom":"react-dom-19-2"}};
 try {
@@ -84,7 +84,7 @@ try {
   for(const source of ["original","gate","pure"]){
     const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
     try{
-      const page=await context.newPage();
+      const page=await context.newPage();page.setDefaultTimeout(5000);
       await page.goto(origin+"/names-"+source);
       await page.waitForFunction(()=>window.names);
       console.log(JSON.stringify({source,names:await page.evaluate(()=>window.names)}));
@@ -100,7 +100,7 @@ try {
         await next.click();await back.click();await page.evaluate(()=>window.study.resolve(true));
         await page.waitForFunction(()=>!document.querySelector('button[aria-busy=true]'));
         assert.equal(await status.textContent(),"account");
-        await next.click();await page.evaluate(()=>window.study.swap());await page.locator('[data-owner="1"]').waitFor();await page.evaluate(()=>window.study.resolve(true));
+        await next.click();await page.evaluate(()=>window.study.swap());await page.locator('[data-owner="1"]').waitFor({state:"attached"});await page.evaluate(()=>window.study.resolve(true));
         await page.waitForFunction(()=>document.querySelector('[role=status]').textContent==="profile");
         assert((await page.evaluate(()=>window.study.events)).includes("owner:1:profile"));
         assert.deepEqual(errors,[]);page.off("pageerror",listener);
