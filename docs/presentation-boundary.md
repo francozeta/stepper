@@ -40,3 +40,18 @@ This is not a Next.js runtime hydration or live backend test. No measured speed 
 ## Distribution diagnostic
 
 Run `node distribution-study.mjs` in the locked attribution workspace. It builds a fixed workspace interface with native React, the classic root and the experimental provider, using custom app-owned controls and then built-in guards. Native is a size reference, not equivalent interruption semantics. A diagnostic replaces top-level display-name helper calls with direct assignments to test tree shaking. A private, disposable npm tarball then exposes one compiled ESM module through both root and styled subpaths. This is an export-resolution and bundle probe, not a package release or a validated declaration/dependency contract. The original core remains unchanged until evidence is reviewed. Report incremental gzip relative to native, bytes attributed to dependencies by esbuild, and tarball size separately.
+
+### Distribution evidence
+
+[Captured compact rows](../benchmarks/browser/results/2026-11-28-presentation-distribution.json). In the same locked Vercel Sandbox, production esbuild output for the custom-controls fixture was 60,938 B gzip for native React, +17,489 B for classic and +17,536 B for the provider. Simply assigning displayName directly did not materially improve elimination (+17,523 B provider). Gating the metadata assignments to development removed otherwise unused visual functions from the production bundle. The provider with app-owned controls added 817 B gzip and no attributed Base UI or cn bytes; the equivalent disposable installed npm tarball added 834 B. Built-in guard controls still added 14,666 B and 14,646 B respectively. The classic root with app-owned controls still added 12,359 B because its styling imports cn. The tarball itself was 6,628 B compressed and 27,683 B unpacked, not a browser bundle.
+
+Reproduce both diagnostics in the existing locked attribution workspace:
+
+```sh
+node distribution-study.mjs
+node distribution-study.mjs --gate-display-names
+```
+
+The gated run removes production display names. Treat it as a diagnostic, not a shipping fix: evaluate a tree-shakeable naming approach that preserves useful DevTools metadata or a true shared headless/styled module boundary. No need for a second navigation engine. A headless entry must eventually offer guarded navigation without forcing style/composition dependencies, or state clearly that app-owned actions are unguarded. Compare equivalent semantics before claiming a library-level size advantage. ESM package probe uses two aliases of one compiled file and peer-only dependencies resolved from the locked ancestor; it is not a validated final package contract, separate physical entrypoint, independent framework install, or TypeScript declarations check. No CSS or browser timing comparison here.
+
+The sandbox stopped at 42.792 s, 11.953 s CPU, 22.76 MB ingress; cost unverified. No Chromium installation needed. All compact numeric rows recovered before stop. The runner's flag and bounded output were added afterward to make the tested transformation reproducible; this follow-up was not re-executed. Canonical core/registry unchanged. Next gate: test a shared guard hook and production metadata preservation, then build/pack typed entrypoints and compare the installed consumer in Next.js or Vite. No merge or npm publish.

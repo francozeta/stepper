@@ -39,7 +39,9 @@ try {
   const core=await readFile(join(repo,"components/ui/stepper.tsx"),"utf8");
   // Diagnostic: replace opaque side-effect calls with direct component metadata
   // assignments; esbuild may discard unused components without losing names.
-  const direct=core.replace(/function setDisplayName\(component: object, displayName: string\) \{\n[\s\S]*?\n\}\n/,"").replace(/^setDisplayName\((\w+), ("[^"]+")\);$/gm,"$1.displayName = $2;");
+  const direct=core.replace(/function setDisplayName\(component: object, displayName: string\) \{\n[\s\S]*?\n\}\n/,"").replace(/^setDisplayName\((\w+), ("[^"]+")\);$/gm,process.argv.includes("--gate-display-names")
+    ? 'if (process.env.NODE_ENV !== "production") { $1.displayName = $2; }'
+    : "$1.displayName = $2;");
   assert.notEqual(direct,core);assert(!direct.includes("setDisplayName("));
   await writeFile(join(work,"original.tsx"),core);
   await writeFile(join(work,"direct.tsx"),direct);
@@ -78,6 +80,9 @@ try {
   execFileSync("npm",["install","--offline","--ignore-scripts","--legacy-peer-deps","--no-audit","--no-fund",join(work,packed.filename)],{cwd:consumer,stdio:"ignore"});
   for(const mode of modes.slice(1))rows.push(await measure(mode,"packed",mode.startsWith("classic")?"@francozeta/stepper/styled":"@francozeta/stepper",consumer));
   const base=rows[0].gzip;
-  for(const row of rows)console.log(JSON.stringify({...row,incrementalGzip:row.gzip-base}));
-  console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{cwd:repo,encoding:"utf8"}).trim(),sourceSha256:hash(core),lockSha256:hash(await readFile(join(here,"package-lock.json"))),node:process.version,pack:{bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.map(x=>x.path)},rows:rows.length}));
+  // Keep each output record bounded; do not concatenate a large JSON dump.
+  for(const source of ["native","original","direct","packed"]){
+    console.log(JSON.stringify({source,fields:["mode","bytes","gzip","baseUiBytes","cnBytes","coreBytes","incrementalGzip"],rows:rows.filter(row=>row.source===source).map(row=>[row.mode,row.bytes,row.gzip,row.dependencyBytes.baseUi,row.dependencyBytes.cn,row.dependencyBytes.core,row.gzip-base])}));
+  }
+  console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{cwd:repo,encoding:"utf8"}).trim(),sourceSha256:hash(core),lockSha256:hash(await readFile(join(here,"package-lock.json"))),node:process.version,gateDisplayNames:process.argv.includes("--gate-display-names"),pack:{bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.map(x=>x.path)},rows:rows.length}));
 }finally{await rm(work,{recursive:true,force:true})}
