@@ -53,7 +53,7 @@ export default function BenchmarkPage() {
         <p className="text-xs leading-relaxed text-muted-foreground">Development React and jsdom, Node 24.15.0. Not production browser paint, bundle size, or a comparison with another library. Source size is raw UTF-8. <a href={run} className="underline underline-offset-2">CI #100 and raw measurements</a>.</p>
       </section>
       <section aria-labelledby="browser" className="grid gap-4 border-t pt-5">
-        <h2 id="browser" className="text-lg font-medium">Production browser comparison</h2>
+        <h2 id="browser" className="text-lg font-medium">Historical controlled-update comparison</h2>
         <p className="text-xs leading-relaxed text-muted-foreground">Five integrations, 50/50 checks, same VM. Median of seven samples of 80 controlled updates; 4× CPU slowdown on the mobile profile.</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[24rem] text-left text-xs tabular-nums">
@@ -68,6 +68,33 @@ export default function BenchmarkPage() {
           </table>
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">One exploratory run; samples overlap. Mobile is emulated, not a physical device. The fastest library on the throttled profile was Stepperize. <a className="underline underline-offset-2" href="https://github.com/francozeta/stepper/blob/7a33c69c2e9db40cf6880f9d75d5785cd18c2945/benchmarks/browser/results/2026-11-27-vercel-v2.json">Captured measurements</a>.</p>
+      </section>
+      <section aria-labelledby="competitive" className="grid gap-4 border-t pt-5">
+        <div className="grid gap-1">
+          <h2 id="competitive" className="text-lg font-medium">Competitive interaction study</h2>
+          <p className="text-xs text-muted-foreground">144 production rounds · 390 px · 4× CPU slowdown · 24 warm samples per implementation.</p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[28rem] text-left text-xs tabular-nums">
+            <thead><tr className="border-b text-muted-foreground"><th scope="col" className="py-2 font-medium">Implementation</th><th scope="col" className="py-2 text-right font-medium">Release median / p90</th><th scope="col" className="py-2 text-right font-medium">Added gzip with cn</th></tr></thead>
+            <tbody>{[
+              ["Native", "9.0 / 10.9 ms", "0 B"],
+              ["Stepperize", "12.5 / 17.2 ms", "5,290 B"],
+              ["Earlier Stepper", "14.2 / 19.1 ms", "5,888 B"],
+              ["Stepper V2", "14.3 / 18.9 ms", "5,921 B"],
+              ["Dice UI Base", "15.7 / 19.9 ms", "6,349 B"],
+              ["Ark UI", "17.4 / 30.9 ms", "8,100 B"],
+            ].map(([name, latency, gzip]) => <tr key={name} className="border-b"><th scope="row" className="py-3 font-medium">{name}</th><td className="text-right">{latency}</td><td className="text-right">{gzip}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">Guard release to React commit; visible panel verified afterward. All variants passed the fixture flows with a shared app gate. Stepperize leads the library group in this case. Incremental gzip is relative to the matching native fixture with cn; V2 adds 17,086 B in the plain fixture. Not real-device or field INP data.</p>
+        <a href="https://github.com/francozeta/stepper/blob/5b7843522504cc2f8f561ebe513a76d9fcba5968/benchmarks/browser/competitive-validation.md" className="w-fit text-sm underline underline-offset-2">Protocol and complete comparison</a>
+      </section>
+      <section aria-labelledby="attribution" className="grid gap-3 border-t pt-5">
+        <h2 id="attribution" className="text-lg font-medium">Where the work happens.</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">In the 30-step Cloud fixture, changing a consumer callback increased median React render work per edit from 1.0 to 6.55 ms. Moving field state below the progress UI reduced it to 0.1 ms. Normal cursor motion also generated 120.7 ms of median post-paint style work in a separate diagnostic; making the cursor instant reduced that to 17.6 ms but removed the approved transition.</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">Different profiling passes, not a latency sum. A localized subscription candidate is in review. The narrower cursor boundary passed its settled-state checks, but complete timing export was lost; no optimization claim.</p>
+        <a href="https://github.com/francozeta/stepper/blob/refactor/reduction-pass/benchmarks/browser/cloud-attribution.md" className="w-fit text-sm underline underline-offset-2">Attribution experiments and limitations</a>
       </section>
       <section aria-labelledby="mobile-study" className="grid gap-3 border-t pt-5">
         <h2 id="mobile-study" className="text-lg font-medium">An optimization we chose not to ship.</h2>
@@ -113,7 +140,7 @@ export default function BenchmarkPage() {
       <section aria-labelledby="reproduce" className="grid gap-3 border-t pt-5">
         <h2 id="reproduce" className="text-lg font-medium">Reproduce it.</h2>
         <pre className="overflow-x-auto rounded-lg border bg-muted/30 p-3 text-sm"><code>pnpm benchmark</code></pre>
-        <p className="text-xs leading-relaxed text-muted-foreground">Full Git checkout and installed dependencies required. The local individual-interaction study completed 50 rotated rounds. At 4× CPU slowdown, guard release to visible panel took 26.8 ms median for the current Stepper and 21.6 ms for the historical baseline. The study used simulated validation and Chromium emulation.</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">Full Git checkout and installed dependencies required. The internal benchmark uses development React. For production interaction measurements, use the linked competitive protocol with its committed lockfile. The earlier 50-round study observed 26.8 vs 21.6 ms; the later matched guard probe did not reproduce that gap.</p>
         <Link href="/drafts/onboarding" className="w-fit text-sm underline underline-offset-2">Explore the optional UI SDK experiment</Link>
       </section>
     </main>

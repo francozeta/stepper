@@ -40,6 +40,9 @@ jobs:
           node --check benchmarks/browser/competitive.mjs
           node --check benchmarks/browser/competitive-browser.mjs
           node --check benchmarks/browser/competitive-adapters.mjs
+          node --check benchmarks/browser/attribution/run.mjs
+          node --check benchmarks/browser/attribution/browser.mjs
+          node --check benchmarks/browser/attribution/report-compact.mjs
           node --test benchmarks/browser/interaction-study.test.mjs
 
       - name: Install dependencies
