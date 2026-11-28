@@ -156,11 +156,36 @@ export async function runRound(browser, url, variant, { mode, cpuRate, cycles, v
     // Warm code paths and retain an application-owned draft across step changes.
     await act("edit", "a", "a", false);
     await act("forward", "1", undefined, false);
-    if (variant.cursor) {
+    if (variant.cursor && !variant.boundaryStudy) {
       css.forwardCursor = await page.locator('[data-slot="stepper"]').evaluate(el =>
         getComputedStyle(el).getPropertyValue("--stepper-progress").trim()
       );
       assert.equal(css.forwardCursor, variant.cursor === "frozen" ? "0" : "1");
+    }
+    // Boundary variants keep the original rail value, and the only visual
+    // consumer of that value (the connector fill) must still reach its target.
+    if (variant.boundaryStudy) {
+      // A normal cursor transition takes 110 ms for this one-step jump.
+      // The timing mode already observes 180 ms; in profiling modes this
+      // read is outside the measured samples.
+      if (variant.motion) await page.waitForTimeout(120);
+      css.cursorBoundary = await page.evaluate(() => {
+        const root = document.querySelector('[data-slot="stepper"]');
+        const list = root.querySelector('[data-slot="stepper-list"]');
+        const panel = root.querySelector('[data-bench-panel]:not([hidden])');
+        const footer = root.querySelector("footer");
+        const connector = list.querySelector('[data-slot="stepper-separator"]');
+        const progress = el => getComputedStyle(el).getPropertyValue("--stepper-progress").trim();
+        return {
+          rail: progress(list), panel: progress(panel), footer: progress(footer),
+          fill: new DOMMatrixReadOnly(getComputedStyle(connector, "::after").transform).a,
+        };
+      });
+      assert.equal(css.cursorBoundary.rail, "1");
+      assert.equal(css.cursorBoundary.fill, 1, "Connector must finish filling");
+      const expected = variant.cursor === "boundary" ? "0" : "1";
+      assert.equal(css.cursorBoundary.panel, expected);
+      assert.equal(css.cursorBoundary.footer, expected);
     }
     await act("back", "0", undefined, false);
     assert.equal(await field.inputValue(), "a");

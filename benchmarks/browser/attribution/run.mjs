@@ -52,6 +52,14 @@ const suites = {
     variant("motion-30", { count: 30, motion: true }),
     variant("instant-cursor-30", { count: 30, cursor: "instant", motion: true }),
   ],
+  // A boundary outside the rail keeps the inherited cursor fixed on panels
+  // and controls. The rail still receives the original animated root value.
+  "cursor-boundary": [
+    stepper(30, { boundaryStudy: true }),
+    variant("boundary-30", { count: 30, cursor: "boundary", boundaryStudy: true }),
+    variant("motion-30", { count: 30, motion: true, boundaryStudy: true }),
+    variant("motion-boundary-30", { count: 30, motion: true, cursor: "boundary", boundaryStudy: true }),
+  ],
   "forms-30": [
     native(30), stepper(30), variant("changing-30", { count: 30, callbacks: "changing" }),
     variant("field-local-30", { count: 30, fieldScope: "field" }),
@@ -218,6 +226,7 @@ ${globals.slice(startTokens, endTokens)}`),
     const diagnosticCss = {
       frozen: '[data-slot="stepper"]{--stepper-progress:0!important}',
       instant: '[data-slot="stepper"]{transition-property:none!important}',
+      boundary: '[data-slot="stepper"] > [data-slot="stepper-content"],[data-slot="stepper"] > footer{--stepper-progress:0}',
     }[item.cursor];
     await put(item.name + ".html", `<!doctype html><html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
