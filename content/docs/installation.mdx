@@ -20,7 +20,7 @@ import {
 } from "@/lib/docs";
 
 <Section
-  title="Install"
+  title="1. Install"
   description="Start in an existing TypeScript React project configured with shadcn/ui and Tailwind CSS v4. Use Node.js 22 or newer. The CLI copies the source into your app."
 >
   <CodeBlockCommand {...registryInstallCommands} />
@@ -36,14 +36,14 @@ import {
 </Section>
 
 <Section
-  title="Your first flow"
+  title="2. Compose"
   description="Copy this complete client component, then render SetupStepper in your page. Explicit step IDs infer the allowed values in TypeScript. This is a navigation example, not a form-validation policy."
 >
   <CodeBlock code={controlledSnippet} filename="setup-stepper.tsx" />
 </Section>
 
 <Section
-  title="What gets added"
+  title="3. Make it yours"
   description="One editable Stepper file, plus Base UI and cn if your app needs them. No mandatory Motion, form library, or agent SDK."
 >
   <Files>
@@ -66,6 +66,15 @@ import {
   <p className="text-sm leading-relaxed text-muted-foreground">
     In controlled mode, a missing or disabled value displays the first enabled step without calling onValueChange. Keep field state, validation, permissions and final submission in your application. A guard on Continue alone does not validate every possible navigation path.
   </p>
+</Section>
+
+<Section title="npm release candidate" description="The compiled ESM package is under review, not published. The registry remains the supported public installation.">
+  <p className="text-sm leading-relaxed text-muted-foreground">
+    Contributors can build a private tarball from this repository with Node.js 22+, React 19 and pnpm installed. The root and /styled entries retain Base UI and cn. /headless exposes the explicit provider and navigation hook without visual dependencies in its browser bundle.
+  </p>
+  <CodeBlock code="node scripts/build-stepper-package.mjs" filename="terminal" lang="bash" showLineNumbers={false} compact />
+  <p className="text-sm text-muted-foreground">For a locally installed tarball, add this source directive to your app/globals.css (adjust the relative path if your CSS lives elsewhere). Registry installs already reside in your application source.</p>
+  <CodeBlock code={'@source "../node_modules/@francozeta/stepper/dist";'} filename="app/globals.css" lang="css" />
 </Section>
 
 <Section title="Where to go next" description="Keep your first flow small, then add only the behavior you need.">

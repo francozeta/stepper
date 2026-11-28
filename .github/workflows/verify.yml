@@ -48,6 +48,7 @@ jobs:
           node --check benchmarks/browser/attribution/distribution-study.mjs
           node --check benchmarks/browser/attribution/guard-boundary.mjs
           node --check benchmarks/browser/attribution/package-consumer.mjs
+          node --check benchmarks/browser/attribution/next-release-consumer.mjs
           node --check scripts/build-stepper-package.mjs
           node --test benchmarks/browser/interaction-study.test.mjs
 

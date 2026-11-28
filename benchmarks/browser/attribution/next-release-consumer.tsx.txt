@@ -1,0 +1,28 @@
+"use client";
+import * as React from "react";
+import Link from "next/link";
+import {Stepper,StepperList,StepperItem,StepperContent,StepperNext,StepperPrevious,useStepper as useRegistry} from "@/components/ui/stepper";
+import {StepperProvider,useStepper,useStepperNavigation} from "@francozeta/stepper/headless";
+import {StepperNext as StyledNext,StepperPrevious as StyledPrevious} from "@francozeta/stepper/styled";
+const steps=[{value:"account"},{value:"profile"},{value:"review"}] as const;
+function useGuard(){
+  const pending=React.useRef<((v:boolean)=>void)|null>(null);
+  const guard=()=>new Promise<boolean>(resolve=>{pending.current=resolve});
+  const settle=(v:boolean)=>{pending.current?.(v);pending.current=null};
+  return {guard,settle};
+}
+function RegistryControls(){
+  const {value}=useRegistry();const {guard,settle}=useGuard();const [draft,setDraft]=React.useState("");
+  return <><p role="status">{value}</p><label>Draft<input className="border p-2 text-base" value={draft} onChange={e=>setDraft(e.target.value)}/></label>
+  <div className="flex flex-wrap gap-2"><StepperPrevious>Back</StepperPrevious><StepperNext nativeButton={false} render={<Link href="#escaped"/>} onBeforeNext={guard}>Guarded continue</StepperNext>
+  <button type="button" onClick={()=>settle(false)}>Deny</button><button type="button" onClick={()=>settle(true)}>Allow</button></div></>
+}
+export function RegistryFlow(){
+  return <section aria-label="Registry flow" className="grid gap-4"><h1>Registry flow</h1><Stepper steps={steps} defaultValue="profile"><StepperList>{steps.map(s=><StepperItem key={s.value} value={s.value}>{s.value}</StepperItem>)}</StepperList>{steps.map(s=><StepperContent key={s.value} value={s.value}>{s.value} content</StepperContent>)}<RegistryControls/></Stepper></section>
+}
+function PackageControls(){
+  const {value}=useStepper();const {guard,settle}=useGuard();const next=useStepperNavigation({direction:"next",onBeforeNavigate:guard});const [ready,setReady]=React.useState(false);
+  React.useEffect(()=>setReady(true),[]);
+  return <div data-ready={ready}><p role="status">{value}</p><div className="flex flex-wrap gap-2"><StyledPrevious>Back</StyledPrevious><button type="button" disabled={next.disabled} aria-busy={next.pending||undefined} onClick={next.onClick}>Native continue</button><StyledNext>Styled continue</StyledNext><button type="button" onClick={()=>settle(false)}>Deny</button><button type="button" onClick={()=>settle(true)}>Allow</button></div></div>
+}
+export function PackageFlow(){return <section aria-label="Package flow" className="grid gap-4"><h2>Package flow</h2><StepperProvider steps={steps} defaultValue="profile"><PackageControls/></StepperProvider></section>}
