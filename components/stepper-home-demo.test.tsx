@@ -9,7 +9,7 @@ describe("Landing demo", () => {
     let resolve: (allowed: boolean) => void = () => {};
     const check = vi.fn(() => new Promise<boolean>(done => { resolve = done; }));
     render(<StepperHomeDemo check={check} />);
-    const next = screen.getByRole("button", { name: "Continue" });
+    const next = screen.getByRole("button", { name: /Continue|Checking/ });
     const back = screen.getByRole("button", { name: "Back" });
     await user.clear(screen.getByLabelText("Workspace name"));
     await user.type(screen.getByLabelText("Workspace name"), "Soma");
@@ -40,12 +40,12 @@ describe("Landing demo", () => {
     const { container } = render(<StepperHomeDemo check={check} />);
     await user.clear(screen.getByLabelText("Workspace name"));
     await user.type(screen.getByLabelText("Workspace name"), "Studio 02");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: /Continue|Checking/ }));
+    await user.click(screen.getByRole("button", { name: /Continue|Checking/ }));
     await user.click(screen.getByRole("radio", { name: "Meter" }));
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
     expect(container.querySelector('[data-slot="stepper-list"]')).toBeNull();
-    expect(screen.getByRole("button", { name: "Continue" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: /Continue|Checking/ })).toHaveAttribute("aria-busy", "true");
     await act(async () => { resolve(true); });
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
     expect(screen.getByText("Studio 02")).toBeVisible();

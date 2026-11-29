@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+function verifyPreset(style, aliases) {
 const dir = mkdtempSync(join(tmpdir(), "stepper-consumer-"));
 const env = { ...process.env, npm_config_ignore_scripts: "true", npm_config_audit: "false", npm_config_fund: "false", npm_config_prefer_offline: "true", CI: "true" };
 const put = (path, source) => writeFileSync(join(dir, path), source);
@@ -49,10 +50,6 @@ try {
   const docs = readFileSync(join(root, "lib/docs.ts"), "utf8");
   const quickstart = docs.match(/const controlledSnippet = `([\s\S]*?)`;/)?.[1];
   assert.ok(quickstart, "Missing controlled quickstart");
-  for (const [style, aliases] of [
-    ["base-nova", { ui: "@/components/ui", components: "@/components" }],
-    ["radix-nova", { ui: "@/ui", components: "@/widgets" }],
-  ]) {
     const { ui, components } = aliases;
     const target = "src/" + ui.slice(2) + "/stepper.tsx";
     if (style === "radix-nova") {
@@ -107,8 +104,14 @@ for (const Example of [StepperDemo, StepperIntentOnboardingExample]) {
     runBin("esbuild", "esbuild", ["src/smoke.tsx", "--bundle", "--platform=node", "--format=cjs", "--outfile=smoke.cjs"]);
     run(process.execPath, ["smoke.cjs"]);
     console.log("CONSUMER_PASS", style, target, items.join(","));
-  }
   runNpm(["ls", "@base-ui/react", "cn", "shadcn", "--depth=0"]);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
+
+}
+
+for (const [style, aliases] of [
+  ["base-nova", { ui: "@/components/ui", components: "@/components" }],
+  ["radix-nova", { ui: "@/ui", components: "@/widgets" }],
+]) verifyPreset(style, aliases);

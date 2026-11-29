@@ -36,19 +36,7 @@ jobs:
 
       - name: Check benchmark protocol
         run: |
-          node --check benchmarks/browser/run.mjs
-          node --check benchmarks/browser/competitive.mjs
-          node --check benchmarks/browser/competitive-browser.mjs
-          node --check benchmarks/browser/competitive-adapters.mjs
-          node --check benchmarks/browser/attribution/run.mjs
-          node --check benchmarks/browser/attribution/browser.mjs
-          node --check benchmarks/browser/attribution/report-compact.mjs
-          node --check benchmarks/browser/attribution/navigation-contract.mjs
-          node --check benchmarks/browser/attribution/anatomy-contract.mjs
-          node --check benchmarks/browser/attribution/distribution-study.mjs
-          node --check benchmarks/browser/attribution/guard-boundary.mjs
-          node --check benchmarks/browser/attribution/package-consumer.mjs
-          node --check benchmarks/browser/attribution/next-release-consumer.mjs
+          find benchmarks/browser -name '*.mjs' -not -path '*/node_modules/*' -print0 | xargs -0 -n 1 node --check
           node --check scripts/build-stepper-package.mjs
           node --test benchmarks/browser/interaction-study.test.mjs
 
@@ -58,7 +46,10 @@ jobs:
       - name: Verify
         run: pnpm check
 
-      - name: Pack private distribution candidate
+      - name: Verify isolated registry consumers
+        run: pnpm registry:consumer
+
+      - name: Pack private distribution candidate (pack only)
         run: node scripts/build-stepper-package.mjs
 
       - name: Benchmark

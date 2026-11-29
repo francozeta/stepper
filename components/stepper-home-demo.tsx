@@ -100,7 +100,6 @@ function DemoFlow({ check, presentation }: { check: () => Promise<boolean>; pres
         <StepperPrevious className={controlClass}>Back</StepperPrevious>
         <StepperNext
           className={controlClass + " group"}
-          aria-label="Continue"
           onBeforeNext={stage === "preferences" ? check : undefined}
         >
           <span className="group-data-[pending]:hidden">Continue</span>

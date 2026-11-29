@@ -11,6 +11,7 @@
     "url": "https://github.com/francozeta/stepper/issues"
   },
   "homepage": "https://francozeta-stepper.vercel.app",
+  "engines": { "node": ">=22" },
   "packageManager": "pnpm@9.15.3",
   "scripts": {
     "dev": "next dev",
@@ -22,6 +23,7 @@
     "lint": "eslint",
     "postinstall": "fumadocs-mdx",
     "registry:build": "node scripts/build-stepper-registry.mjs && shadcn registry validate && shadcn build --output public",
+    "registry:consumer": "node scripts/verify-consumer-install.mjs",
     "registry:check": "node scripts/build-stepper-registry.mjs --check && shadcn registry validate && shadcn build --output public",
     "test": "vitest run",
     "benchmark": "node scripts/benchmark-stepper.mjs",

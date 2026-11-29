@@ -10,7 +10,6 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const require=createRequire(import.meta.url);
 const destination=resolve(process.argv[2] ?? join(root,"build","package"));
 await mkdir(destination,{recursive:true});
-const work=await mkdtemp(join(root,"node_modules",".stepper-package-"));
 const source=await readFile(join(root,"components/ui/stepper.tsx"),"utf8");
 const ast=ts.createSourceFile("stepper.tsx",source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
 
@@ -43,11 +42,12 @@ for(const node of ast.statements){
 for(const name of [...coreTypes,...coreValues])assert(found.has(name),"Missing core declaration: "+name);
 const preamble='"use client";\n\nimport * as React from "react";\n';
 const exportList=(names,type=false)=>"export "+(type?"type ":"")+"{ "+names.join(", ")+" };";
-const coreSource=preamble+core.join("\n\n")+'\n\nStepperProvider.displayName = "StepperProvider";\n'+exportList(sharedValues)+"\n"+exportList(sharedTypes)+"\n";
+const coreSource=preamble+core.join("\n\n")+'\n\nObject.assign(StepperProvider, { displayName: "StepperProvider" });\n'+exportList(sharedValues)+"\n"+exportList(sharedTypes)+"\n";
 // The second export list is type-only (do not export erased runtime symbols).
 const fixedCore=coreSource.replace(exportList(sharedTypes),exportList(sharedTypes,true));
 const styledSource=preamble+'import { '+sharedValues.join(", ")+' } from "./core.js";\nimport type { '+sharedTypes.join(", ")+' } from "./core.js";\n'+styled.join("\n\n")+"\n";
 const headlessSource='"use client";\nexport { '+publicValues.join(", ")+' } from "./core.js";\nexport type { '+publicTypes.join(", ")+' } from "./core.js";\n';
+const work=await mkdtemp(join(root,"node_modules",".stepper-package-"));
 try{
   const src=join(work,"src"),dist=join(work,"dist");
   await mkdir(src);

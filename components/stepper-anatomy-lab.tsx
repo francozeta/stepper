@@ -16,6 +16,14 @@ function Flow({ surface }: { surface: Surface }) {
   const [error, setError] = React.useState(false);
   const [complete, setComplete] = React.useState(false);
   const id = React.useId();
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  const previous = React.useRef({ value, complete });
+  React.useEffect(() => {
+    if (previous.current.value !== value || previous.current.complete !== complete) {
+      heading.current?.focus();
+      previous.current = { value, complete };
+    }
+  }, [value, complete]);
   const valid = () => {
     const allowed = value === "workspace" ? name.trim().length > 0 : value === "location" ? location.trim().length > 0 : true;
     setError(!allowed);
@@ -35,14 +43,14 @@ function Flow({ surface }: { surface: Surface }) {
         </li>)}
       </ol>}
       <div className="grid min-h-36 content-start gap-3">
-        <h3 className="text-lg font-medium tracking-tight">{complete ? "Workspace ready" : value === "workspace" ? "Name your workspace" : value === "location" ? "Where do you operate?" : "Review your setup"}</h3>
+        <h3 ref={heading} tabIndex={-1} className="text-lg font-medium tracking-tight">{complete ? "Workspace ready" : value === "workspace" ? "Name your workspace" : value === "location" ? "Where do you operate?" : "Review your setup"}</h3>
         {!complete && value === "workspace" && <div className="grid gap-1">
           <label htmlFor={id + "-name"} className="text-sm">Workspace name</label>
-          <input id={id + "-name"} value={name} onChange={event => { setName(event.target.value); setError(false); }} aria-invalid={error || undefined} aria-describedby={error ? id + "-error" : undefined} className="min-h-11 rounded-md border bg-background px-3 text-base" />
+          <input id={id + "-name"} required value={name} onChange={event => { setName(event.target.value); setError(false); }} aria-invalid={error || undefined} aria-describedby={error ? id + "-error" : undefined} className="min-h-11 rounded-md border bg-background px-3 text-base" />
         </div>}
         {!complete && value === "location" && <div className="grid gap-1">
           <label htmlFor={id + "-location"} className="text-sm">Location</label>
-          <input id={id + "-location"} value={location} onChange={event => { setLocation(event.target.value); setError(false); }} aria-invalid={error || undefined} aria-describedby={error ? id + "-error" : undefined} className="min-h-11 rounded-md border bg-background px-3 text-base" />
+          <input id={id + "-location"} required value={location} onChange={event => { setLocation(event.target.value); setError(false); }} aria-invalid={error || undefined} aria-describedby={error ? id + "-error" : undefined} className="min-h-11 rounded-md border bg-background px-3 text-base" />
         </div>}
         {!complete && value === "review" && <dl className="grid gap-1 text-sm"><dt className="text-muted-foreground">Workspace</dt><dd>{name}</dd><dt className="text-muted-foreground">Location</dt><dd>{location}</dd></dl>}
         {error && <p id={id + "-error"} role="alert" className="text-xs text-destructive">Enter a value before continuing.</p>}

@@ -145,7 +145,7 @@ export function StepperAgentOnboarding() {
         <h1 className="text-2xl font-medium tracking-tight">Set up your business.</h1>
         <p className="text-sm text-muted-foreground">Complete it yourself or ask for help.</p>
       </header>
-      <section onPointerDownCapture={(event) => { if (event.nativeEvent.isTrusted) stop(); }} onKeyDownCapture={(event) => { if (event.nativeEvent.isTrusted) stop(); }} className="rounded-2xl border border-border p-4 sm:p-6">
+      <section onPointerDownCapture={(event) => { if (event.nativeEvent.isTrusted && !(event.target instanceof Element && event.target.closest("[data-assistant-control]"))) stop(); }} onKeyDownCapture={(event) => { if (event.nativeEvent.isTrusted && !(event.target instanceof Element && event.target.closest("[data-assistant-control]"))) stop(); }} className="rounded-2xl border border-border p-4 sm:p-6">
         <AgentProgress aria-label="Onboarding progress" value={stage} onValueChange={(value, details) => {
           if (acceptChange(details) && !requestStage(value)) details.cancel();
         }}>
@@ -198,7 +198,7 @@ export function StepperAgentOnboarding() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
               <StepperPrevious className="rounded-full">Back</StepperPrevious>
               <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-                <button type="button" aria-label={busy ? "Stop assistant" : "Fill with assistant"} disabled={!busy && stage === "review"} onClick={busy ? stop : prepare} className="h-9 rounded-full border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{busy ? "Stop" : message.startsWith("Paused") ? "Resume" : "Assist"}</button>
+                <button type="button" data-assistant-control disabled={!busy && stage === "review"} onClick={busy ? stop : prepare} className="h-9 rounded-full border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{busy ? "Stop" : message.startsWith("Paused") ? "Resume" : "Assist"}</button>
               {stage === "review" ? (
                 <button type="button" onClick={() => setConfirmed(true)} disabled={confirmed} className="inline-flex h-9 min-w-24 items-center justify-center rounded-full border border-primary bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none disabled:opacity-50">{confirmed ? "Confirmed locally" : "Confirm setup"}</button>
               ) : <StepperNext className="rounded-full">Continue</StepperNext>}

@@ -29,7 +29,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/stepper-comparison"
           cp -R benchmarks/browser/. "$RUNNER_TEMP/stepper-comparison/"
           cd "$RUNNER_TEMP/stepper-comparison"
-          npm install --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npx --no-install playwright install --with-deps --only-shell chromium
       - name: Run production React in Chromium
         env:

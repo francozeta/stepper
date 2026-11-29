@@ -5,7 +5,7 @@ import { StepperHomeDemo } from "@/components/stepper-home-demo";
 import { StepperLogo } from "@/components/stepper-logo";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
-const registry = absoluteUrl("/r/stepper.json");
+const registry = absoluteUrl(siteConfig.registryItem);
 const installCommands = {
   pnpm: `pnpm dlx shadcn@latest add ${registry}`,
   npm: `npx shadcn@latest add ${registry}`,
