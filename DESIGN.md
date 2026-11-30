@@ -36,3 +36,7 @@ Keep the consumer's existing preset, component aliases, theme and workflow owner
 - Serif display type is reserved for the landing and research; Geist is primary in documentation. No emoji, redundant eyebrow, decorative badge, all-caps microcopy or unrelated promotional card. Use icons with accessible names for actions, and retain labels that explain real behavior.
 - Keep the live component neutral and isolated from brand styles. Anatomy annotations must identify actual slots and be opt-in/scoped; no duplicated content or overlay on documentation. Preserve the original logo.
 - Validate the real rendered homepage and docs at mobile/desktop widths and with keyboard/reduced motion before visual sign-off. The user-reported red duplicated text screenshot is not yet reproduced; do not call it fixed solely because styles changed.
+
+### Homepage specimen refinement
+
+Unify the separate anatomy example and primary demo: Inspect changes only annotation visibility, never the workflow instance or its guard. Use the same real Stepper slots across presentations. Reserve label space, use pointer-transparent annotation marks, keep focus visible, and show actual stage numbers with tabular digits. The editorial headline may be expressive; controls remain neutral. Use a single primary install and complete code example. No decorative duplicate component or new dependency. Review against the MDS code-native identity and design-review guides; verify narrow touch targets and pending validation before sign-off.

@@ -139,7 +139,7 @@ describe("release and AI documentation surfaces", () => {
     expect(actions).not.toContain("window.location.href");
     expect(navigation).toContain("source.getPageTree()");
     expect(sidebar).toContain("shouldScaleBackground={false}");
-    expect(sidebar).toContain("after:bg-white/10");
+    expect(sidebar).toContain("after:bg-border");
     expect(sidebar).not.toContain("after:bg-gradient-to-r");
     expect(sidebar).not.toContain("border-dashed");
     expect(toc).toContain("MutationObserver");

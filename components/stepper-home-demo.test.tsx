@@ -46,6 +46,13 @@ describe("Landing demo", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
     expect(container.querySelector('[data-slot="stepper-list"]')).toBeNull();
     expect(screen.getByRole("button", { name: /Continue|Checking/ })).toHaveAttribute("aria-busy", "true");
+    const inspector = screen.getByRole("button", { name: "Inspect" });
+    await user.click(inspector);
+    expect(inspector).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
+    expect(screen.getByRole("button", { name: /Continue|Checking/ })).toHaveAttribute("aria-busy", "true");
+    await user.click(inspector);
+    expect(inspector).toHaveAttribute("aria-pressed", "true");
     await act(async () => { resolve(true); });
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
     expect(screen.getByText("Studio 02")).toBeVisible();

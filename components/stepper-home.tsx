@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Stepper, StepperList, StepperItem, StepperTrigger, StepperIndicator, StepperLabel, StepperSeparator, StepperContent, StepperPrevious, StepperNext } from "@/components/ui/stepper";
 
 import { CodeBlockCommand } from "@/components/code-block-command";
 import { CopyButton } from "@/components/copy-button";
@@ -16,52 +15,17 @@ const installCommands = {
   bun: `bunx shadcn@latest add ${registry}`,
 };
 const linkStyle = "underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4";
-const principles = [
-  ["Compose the presentation.", "Use a numbered rail, a progress meter, or your own interface. The workflow stays the same."],
-  ["Respect the latest intent.", "A newer navigation request can supersede a pending guard. Your application owns validation and external side effects."],
-  ["Own the source.", "One editable file, typed React APIs, Base UI composition and your existing shadcn theme."],
-] as const;
 const resources = [
-  ["Anatomy", "Learn how the parts fit together.", "/drafts/anatomy"],
+  ["Composition", "Explore the component anatomy.", "/docs/stepper"],
   ["Interactions", "Explore focus, interruption and spatial stability.", "/drafts/interactions"],
   ["API reference", "Props, hooks and navigation contracts.", "/docs/api"],
   ["Styling", "Compose with your own tokens and layout.", "/docs/styling"],
 ] as const;
 
-const anatomySteps = [{ value: "account" }, { value: "details" }, { value: "review" }] as const;
-
-function HomeAnatomy() {
-  return (
-    <div className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-7">
-      <Stepper steps={anatomySteps} defaultValue="details" className="gap-5">
-        <div className="grid grid-cols-3 gap-1 pb-1 text-center font-mono text-[11px] text-[var(--stepper-brand)]" aria-hidden="true">
-          {["Indicator", "Trigger", "Label"].map(label => <span key={label} className="grid justify-items-center gap-1">{label}<span className="h-4 w-px bg-[var(--stepper-brand)]/50" /></span>)}
-        </div>
-        <StepperList aria-label="Stepper anatomy" className="[&>li]:min-w-0">
-          {anatomySteps.map(({ value }, i) => (
-            <StepperItem key={value} value={value} defaultTrigger={false} separator={false}>
-              <StepperTrigger>
-                <StepperIndicator className={i === 0 ? "outline outline-offset-2 outline-[var(--stepper-brand)]/60" : undefined}/>
-                <StepperLabel className={i === 2 ? "underline decoration-[var(--stepper-brand)] decoration-dotted underline-offset-4" : undefined}>{["Account","Details","Review"][i]}</StepperLabel>
-              </StepperTrigger>
-              {i < 2 && <StepperSeparator />}
-            </StepperItem>
-          ))}
-        </StepperList>
-        <div className="grid min-w-0 gap-1">
-          <span className="font-mono text-[11px] text-[var(--stepper-brand)]" aria-hidden="true">Panel</span>
-          {anatomySteps.map(({value}, i) => <StepperContent key={value} value={value} aria-label={["Account","Details","Review"][i]} className="border border-dashed border-[var(--stepper-brand)]/40 bg-background text-sm">{["Create your account.","Enter your details.","Review your setup."][i]}</StepperContent>)}
-        </div>
-        <div className="flex items-center justify-between gap-2"><StepperPrevious>Back</StepperPrevious><StepperNext>Continue</StepperNext></div>
-      </Stepper>
-    </div>
-  );
-}
-
 function StepperHome() {
   return (
     <main className="stepper-editorial min-h-dvh px-5 text-foreground sm:px-8">
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="mx-auto w-full max-w-[76rem]">
         <header className="flex flex-wrap items-center justify-between gap-4 stepper-brand-rule border-b py-5">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4">
             <StepperLogo className="stepper-brand h-7 w-auto" />
@@ -74,13 +38,15 @@ function StepperHome() {
           </nav>
         </header>
 
-        <section aria-labelledby="home-title" className="grid gap-8 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:items-center lg:gap-12">
-          <div className="grid min-w-0 gap-5">
-            <h1 id="home-title" className="stepper-brand max-w-lg text-balance font-[Georgia,serif] text-[clamp(3rem,7vw,5.25rem)] font-normal leading-[0.98] tracking-[-0.055em]">Make progress feel natural.</h1>
-            <p className="max-w-md text-pretty text-base leading-7 text-muted-foreground">A composable React stepper for multi-step forms and workflows. One shared state, your own interface.</p>
+        <section aria-labelledby="home-title" className="grid gap-8 py-8 sm:py-12 lg:gap-10">
+          <div className="stepper-specimen-heading relative grid min-w-0 gap-5 border-b border-[var(--stepper-brand)]/25 pb-7 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.38fr)] sm:items-end sm:gap-8">
+            <h1 id="home-title" className="stepper-brand min-w-0 font-[Georgia,serif] text-[clamp(3.1rem,8.8vw,8rem)] font-normal leading-[0.91] tracking-[-0.065em]">Progress is<br/><em className="font-normal">not a shape.</em></h1>
+            <div className="grid content-end gap-4 pb-1">
+            <p className="max-w-md text-pretty text-base leading-7 text-muted-foreground">A composable React stepper. One workflow, your own interface.</p>
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <a href="#installation" className="inline-flex min-h-10 items-center stepper-brand-action rounded-full px-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-4">Get started</a>
               <Link href="/docs/stepper" className={linkStyle}>Documentation</Link>
+            </div>
             </div>
           </div>
           <StepperHomeDemo />
@@ -114,32 +80,11 @@ function StepperHome() {
           </div>
         </section>
 
-        <section aria-labelledby="anatomy-heading" className="stepper-brand-rule grid gap-5 border-t py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-8">
-          <div className="grid content-start gap-2">
-            <h2 id="anatomy-heading" className="text-xl font-medium tracking-tight">Anatomy</h2>
-            <p className="text-sm leading-6 text-muted-foreground">Compose the actual trigger, indicator, label, connector and panel.</p>
-            <Link href="/docs/stepper" className={linkStyle + " w-fit text-sm"}>Component API</Link>
-          </div>
-          <HomeAnatomy />
-        </section>
-
-        <section aria-labelledby="principles-heading" className="grid gap-5 stepper-brand-rule border-t py-9">
-          <h2 id="principles-heading" className="text-xl font-medium tracking-tight">Composition</h2>
-          <dl className="grid gap-5 sm:grid-cols-3">
-            {principles.map(([title, description]) => (
-              <div key={title} className="grid content-start gap-2">
-                <dt className="text-sm font-medium">{title}</dt>
-                <dd className="text-sm leading-6 text-muted-foreground">{description}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
         <section aria-labelledby="resources-heading" className="grid gap-5 stepper-brand-rule border-t py-9">
           <h2 id="resources-heading" className="text-xl font-medium tracking-tight">Documentation</h2>
-          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+          <div className="grid grid-cols-1 divide-y divide-border border-y border-border sm:grid-cols-2 sm:divide-y-0">
             {resources.map(([title, description, href]) => (
-              <Link key={href} href={href} className="group grid gap-1 bg-background p-4 hover:bg-muted/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]">
+              <Link key={href} href={href} className="group grid gap-1 p-4 hover:bg-card/60 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]">
                 <span className="flex items-center justify-between gap-3 text-sm font-medium">{title}<ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" /></span>
                 <span className="text-sm leading-6 text-muted-foreground">{description}</span>
               </Link>

@@ -420,3 +420,22 @@ body {
 .stepper-docs .docs-page-title { color: var(--foreground); }
 .stepper-docs [data-docs-content] { overflow-wrap: break-word; }
 .stepper-docs [data-docs-content] :is(pre,code) { overflow-wrap: normal; }
+
+/* Homepage specimen: annotation space is reserved; overlays never intercept input. */
+.stepper-specimen-heading::before, .stepper-specimen-heading::after { content: ""; position: absolute; width: 9px; height: 9px; border: 1px solid var(--stepper-brand); border-radius: 50%; bottom: -5px; background: var(--stepper-paper); pointer-events: none; }
+.stepper-specimen-heading::before { left: -4px; }
+.stepper-specimen-heading::after { right: -4px; }
+.stepper-specimen[data-inspecting="true"] .stepper-specimen-canvas { background-image: radial-gradient(color-mix(in srgb, var(--stepper-brand) 15%, transparent) .6px, transparent .6px); background-size: 12px 12px; }
+.stepper-specimen-rail [data-slot="stepper-list"] { overflow: visible; }
+.stepper-specimen .specimen-note, .stepper-specimen .specimen-panel-note, .stepper-specimen .specimen-nav-note { pointer-events: none; color: var(--stepper-brand); font: 10px/1.25 var(--font-geist-mono), monospace; white-space: nowrap; }
+.stepper-specimen .specimen-note { position: absolute; z-index: 2; background: var(--card); padding-inline: 3px; left: 50%; transform: translateX(-50%); }
+.stepper-specimen .specimen-note-above { bottom: calc(100% + 8px); }
+.stepper-specimen .specimen-note-above::after { content: ""; position: absolute; top: 100%; left: 50%; height: 8px; border-left: 1px solid var(--stepper-brand); }
+.stepper-specimen .specimen-note-below { top: calc(100% + 8px); }
+.stepper-specimen .specimen-note-below::after { content: ""; position: absolute; bottom: 100%; left: 50%; height: 8px; border-left: 1px solid var(--stepper-brand); }
+.stepper-specimen .specimen-connector-note { left: 100%; top: calc(var(--stepper-separator-y) + 9px); }
+.stepper-specimen .specimen-connector-note::before { content: ""; position: absolute; bottom: 100%; left: 50%; height: 8px; border-left: 1px solid var(--stepper-brand); }
+.stepper-specimen .specimen-panel-note, .stepper-specimen .specimen-nav-note { position: absolute; right: 4px; top: -7px; padding-inline: 4px; background: var(--card); visibility: hidden; }
+.stepper-specimen[data-inspecting="true"] :is(.specimen-panel-note,.specimen-nav-note) { visibility: visible; }
+.stepper-specimen[data-inspecting="true"] [data-slot="stepper-item"]:first-child [data-slot="stepper-indicator"], .stepper-specimen[data-inspecting="true"] [data-slot="stepper-item"]:nth-child(2) [data-slot="stepper-trigger"]:not(:focus-visible), .stepper-specimen[data-inspecting="true"] [data-specimen-meter], .stepper-specimen[data-inspecting="true"] [data-specimen-outline], .stepper-specimen[data-inspecting="true"] [data-specimen-panel], .stepper-specimen[data-inspecting="true"] [data-specimen-navigation] { outline: 1px dashed color-mix(in srgb, var(--stepper-brand) 65%, transparent); outline-offset: 3px; }
+.stepper-specimen[data-inspecting="true"] [data-slot="stepper-item"]:last-child [data-slot="stepper-label"] { text-decoration: underline dotted var(--stepper-brand); text-underline-offset: 4px; }
