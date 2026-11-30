@@ -145,7 +145,7 @@ function SidebarBrand({ compact = false }: { compact?: boolean }) {
         "flex min-w-0 items-center gap-2 outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]",
         compact
           ? "py-1"
-          : "relative pb-3 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-muted"
+          : "relative pb-3 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-border"
       )}
     >
       <span

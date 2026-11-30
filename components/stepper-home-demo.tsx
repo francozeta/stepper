@@ -64,7 +64,6 @@ function DemoFlow({ check, presentation, inspect }: { check: () => Promise<boole
           <div className="grid gap-3">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-lg font-medium tracking-tight">{labels[stage]}</span>
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">0{index + 1} / 0{steps.length}</span>
             </div>
             <div role="progressbar" aria-label="Current stage" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={index + 1} className="relative grid grid-cols-3 gap-1" data-specimen-meter="">
               {steps.map((step, position) => (
@@ -73,7 +72,7 @@ function DemoFlow({ check, presentation, inspect }: { check: () => Promise<boole
                 </span>
               ))}
             </div>
-            {inspect && <div aria-hidden="true" className="flex justify-between font-mono text-[11px] text-[var(--stepper-brand)]"><span>Fill</span><span>Track</span></div>}
+            <div aria-hidden="true" className={`flex justify-between font-mono text-[11px] text-[var(--stepper-brand)] ${inspect ? "" : "invisible"}`}><span>Fill</span><span>Track</span></div>
           </div>
         )}
         {presentation === "outline" && (
@@ -135,7 +134,7 @@ export function StepperHomeDemo({ check = checkPreferences }: { check?: () => Pr
     <section aria-label="Interactive demo" data-inspecting={inspect ? "true" : "false"} className="stepper-specimen min-w-0 rounded-sm border border-[var(--stepper-brand)]/45 bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--stepper-brand)]/25 px-4 py-2 sm:px-6">
         <button type="button" aria-pressed={inspect} onClick={() => setInspect(value => !value)} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--stepper-brand)] focus-visible:outline-2 focus-visible:outline-offset-2"><ScanLine aria-hidden="true" className="size-4" />Inspect</button>
-        <button type="button" onClick={() => setRevision(value => value + 1)} className="min-h-9 text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
+        <button type="button" onClick={() => setRevision(value => value + 1)} className="min-h-11 text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
           Reset
         </button>
       </div>

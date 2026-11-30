@@ -439,3 +439,5 @@ body {
 .stepper-specimen[data-inspecting="true"] :is(.specimen-panel-note,.specimen-nav-note) { visibility: visible; }
 .stepper-specimen[data-inspecting="true"] [data-slot="stepper-item"]:first-child [data-slot="stepper-indicator"], .stepper-specimen[data-inspecting="true"] [data-slot="stepper-item"]:nth-child(2) [data-slot="stepper-trigger"]:not(:focus-visible), .stepper-specimen[data-inspecting="true"] [data-specimen-meter], .stepper-specimen[data-inspecting="true"] [data-specimen-outline], .stepper-specimen[data-inspecting="true"] [data-specimen-panel], .stepper-specimen[data-inspecting="true"] [data-specimen-navigation] { outline: 1px dashed color-mix(in srgb, var(--stepper-brand) 65%, transparent); outline-offset: 3px; }
 .stepper-specimen[data-inspecting="true"] [data-slot="stepper-item"]:last-child [data-slot="stepper-label"] { text-decoration: underline dotted var(--stepper-brand); text-underline-offset: 4px; }
+
+.stepper-specimen .specimen-nav-note { right: auto; left: 50%; transform: translateX(-50%); }
