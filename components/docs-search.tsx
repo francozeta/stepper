@@ -44,7 +44,7 @@ function DocsSearchTrigger({
         type="button"
         variant="ghost"
         size="icon-lg"
-        className={cn("size-10 rounded-none text-zinc-500 hover:bg-white/[0.045] hover:text-zinc-100", className)}
+        className={cn("size-10 rounded-none text-muted-foreground hover:bg-muted hover:text-foreground", className)}
         onClick={onClick}
         aria-label="Search documentation"
       >
@@ -59,14 +59,14 @@ function DocsSearchTrigger({
       variant="outline"
       size="sm"
       className={cn(
-        "h-9 w-full justify-start gap-2 rounded-none border-white/10 bg-[#070707] px-2 text-zinc-500 hover:bg-white/[0.035] hover:text-zinc-100",
+        "h-9 w-full justify-start gap-2 rounded-none border-border bg-background px-2 text-muted-foreground hover:bg-muted hover:text-foreground",
         className
       )}
       onClick={onClick}
     >
       <Search data-icon="inline-start" />
       <span className="min-w-0 flex-1 truncate text-left">Search docs</span>
-      <kbd className="border border-white/10 bg-white/[0.035] px-1.5 py-0.5 font-mono text-[0.65rem] font-medium text-zinc-600">
+      <kbd className="border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.65rem] font-medium text-muted-foreground">
         Ctrl K
       </kbd>
     </Button>
@@ -122,10 +122,10 @@ function DocsSearchDialog({
       onOpenChange={onOpenChange}
       title="Search documentation"
       description="Search Stepper docs, API, guides, and release notes."
-      className="top-[18%] max-w-[calc(100%-2rem)] rounded-none border border-white/20 bg-[#050505] text-zinc-100 ring-1 ring-white/10 sm:max-w-2xl"
+      className="top-[18%] max-w-[calc(100%-2rem)] rounded-none border border-border bg-background text-foreground ring-1 ring-ring/30 sm:max-w-2xl"
       showCloseButton
     >
-      <Command shouldFilter={false} className="rounded-none bg-[#050505]">
+      <Command shouldFilter={false} className="rounded-none bg-background">
         <CommandInput
           value={search}
           onValueChange={setSearch}
@@ -162,7 +162,7 @@ function SearchResults({
 }) {
   if (error) {
     return (
-          <CommandEmpty className="text-zinc-500">
+          <CommandEmpty className="text-muted-foreground">
             Search is unavailable right now.
           </CommandEmpty>
     );
@@ -170,7 +170,7 @@ function SearchResults({
 
   if (isLoading) {
     return (
-      <CommandEmpty className="text-zinc-500">
+      <CommandEmpty className="text-muted-foreground">
         Searching documentation...
       </CommandEmpty>
     );
@@ -178,7 +178,7 @@ function SearchResults({
 
   if (results.length === 0) {
     return (
-      <CommandEmpty className="text-zinc-500">
+      <CommandEmpty className="text-muted-foreground">
         No results found.
       </CommandEmpty>
     );
@@ -198,18 +198,18 @@ function SearchResults({
             onSelect={() => onSelect(item.url)}
             className="items-start gap-3 py-2.5"
           >
-            <Icon className="mt-0.5 text-zinc-500" />
+            <Icon className="mt-0.5 text-muted-foreground" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-zinc-100">
+              <span className="block truncate text-sm font-medium text-foreground">
                 <MarkedText value={title} />
               </span>
               {crumbs?.length ? (
-                <span className="mt-0.5 block truncate text-xs text-zinc-600">
+                <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                   {crumbs.join(" / ")}
                 </span>
               ) : null}
               {item.type === "text" && cleanText(item.content) !== cleanText(title) ? (
-                <span className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-500">
+                <span className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
                   <MarkedText value={item.content} />
                 </span>
               ) : null}
@@ -243,9 +243,9 @@ function QuickLinks({
                   onSelect={() => onSelect(item.href)}
                 >
                   {item.href.includes("#") ? (
-                    <Hash className="text-zinc-500" />
+                    <Hash className="text-muted-foreground" />
                   ) : (
-                    <FileText className="text-zinc-500" />
+                    <FileText className="text-muted-foreground" />
                   )}
                   <span>{item.title}</span>
                   <CommandShortcut>{item.href}</CommandShortcut>

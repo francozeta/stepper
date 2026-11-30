@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 import { CodeBlockCommand } from "@/components/code-block-command";
 import { CopyButton } from "@/components/copy-button";
@@ -28,11 +29,11 @@ const resources = [
 
 function StepperHome() {
   return (
-    <main className="min-h-dvh bg-background px-5 text-foreground sm:px-8">
+    <main className="stepper-editorial min-h-dvh px-5 text-foreground sm:px-8">
       <div className="mx-auto w-full max-w-5xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border py-5">
+        <header className="flex flex-wrap items-center justify-between gap-4 stepper-brand-rule border-b py-5">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4">
-            <StepperLogo className="h-6 w-auto" />
+            <StepperLogo className="stepper-brand h-7 w-auto" />
             Stepper
           </Link>
           <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -44,20 +45,19 @@ function StepperHome() {
 
         <section aria-labelledby="home-title" className="grid gap-8 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:items-center lg:gap-12">
           <div className="grid min-w-0 gap-5">
-            <p className="font-mono text-xs text-muted-foreground">Open source · V2 preview</p>
-            <h1 id="home-title" className="max-w-lg text-balance text-4xl font-medium leading-[1.1] tracking-[-0.055em] sm:text-5xl">Make progress feel natural.</h1>
-            <p className="max-w-md text-pretty text-base leading-7 text-muted-foreground">Stepper is a composable progress and navigation primitive for React. Build multi-step forms and workflows with one shared state, your own interface, and application-owned validation.</p>
+            <h1 id="home-title" className="stepper-brand max-w-lg text-balance font-[Georgia,serif] text-[clamp(3rem,7vw,5.25rem)] font-normal leading-[0.98] tracking-[-0.055em]">Make progress feel natural.</h1>
+            <p className="max-w-md text-pretty text-base leading-7 text-muted-foreground">A composable React stepper for multi-step forms and workflows. One shared state, your own interface.</p>
             <div className="flex flex-wrap items-center gap-3 text-sm">
-              <a href="#installation" className="inline-flex min-h-10 items-center rounded-full bg-foreground px-5 font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-4">Get started</a>
-              <Link href="/docs/stepper" className={linkStyle}>Explore the API</Link>
+              <a href="#installation" className="inline-flex min-h-10 items-center stepper-brand-action rounded-full px-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-4">Get started</a>
+              <Link href="/docs/stepper" className={linkStyle}>Documentation</Link>
             </div>
           </div>
           <StepperHomeDemo />
         </section>
 
-        <section aria-labelledby="install-heading" id="installation" className="scroll-mt-6 grid gap-5 border-t border-border py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-8">
+        <section aria-labelledby="install-heading" id="installation" className="scroll-mt-6 grid gap-5 stepper-brand-rule border-t py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-8">
           <div className="grid content-start gap-2">
-            <h2 id="install-heading" className="text-xl font-medium tracking-tight">Install one primitive.</h2>
+            <h2 id="install-heading" className="text-xl font-medium tracking-tight">Installation</h2>
             <p className="text-sm leading-6 text-muted-foreground">The shadcn registry copies the source into your project. Start with TypeScript, Node.js 22+, Tailwind CSS v4 and an existing shadcn configuration.</p>
             <Link href="/docs/installation" className={linkStyle + " w-fit text-sm"}>Installation guide</Link>
           </div>
@@ -67,9 +67,9 @@ function StepperHome() {
           </div>
         </section>
 
-        <section aria-labelledby="usage-heading" className="grid gap-5 border-t border-border py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-8">
+        <section aria-labelledby="usage-heading" className="grid gap-5 stepper-brand-rule border-t py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-8">
           <div className="grid content-start gap-2">
-            <h2 id="usage-heading" className="text-xl font-medium tracking-tight">Compose your first flow.</h2>
+            <h2 id="usage-heading" className="text-xl font-medium tracking-tight">Usage</h2>
             <p className="text-sm leading-6 text-muted-foreground">Copy this client component and render it in your page. The explicit step IDs infer the allowed values; change the import to match your UI alias.</p>
             <p className="text-sm leading-6 text-muted-foreground">Your app owns the form data, validation, permissions and final submission.</p>
             <Link href="/docs/api" className={linkStyle + " w-fit text-sm"}>Read the API reference</Link>
@@ -83,8 +83,8 @@ function StepperHome() {
           </div>
         </section>
 
-        <section aria-labelledby="principles-heading" className="grid gap-5 border-t border-border py-9">
-          <h2 id="principles-heading" className="text-xl font-medium tracking-tight">One primitive, many compositions.</h2>
+        <section aria-labelledby="principles-heading" className="grid gap-5 stepper-brand-rule border-t py-9">
+          <h2 id="principles-heading" className="text-xl font-medium tracking-tight">Composition</h2>
           <dl className="grid gap-5 sm:grid-cols-3">
             {principles.map(([title, description]) => (
               <div key={title} className="grid content-start gap-2">
@@ -95,12 +95,12 @@ function StepperHome() {
           </dl>
         </section>
 
-        <section aria-labelledby="resources-heading" className="grid gap-5 border-t border-border py-9">
-          <h2 id="resources-heading" className="text-xl font-medium tracking-tight">Explore the details.</h2>
+        <section aria-labelledby="resources-heading" className="grid gap-5 stepper-brand-rule border-t py-9">
+          <h2 id="resources-heading" className="text-xl font-medium tracking-tight">Documentation</h2>
           <div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
             {resources.map(([title, description, href]) => (
               <Link key={href} href={href} className="group grid gap-1 bg-background p-4 hover:bg-muted/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]">
-                <span className="flex items-center justify-between gap-3 text-sm font-medium">{title}<span aria-hidden="true" className="text-muted-foreground">↗</span></span>
+                <span className="flex items-center justify-between gap-3 text-sm font-medium">{title}<ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" /></span>
                 <span className="text-sm leading-6 text-muted-foreground">{description}</span>
               </Link>
             ))}

@@ -47,7 +47,7 @@ function DocsPageActions({ slug = [], title }: DocsPageActionsProps) {
         hideLabelOnMobile={false}
         variant="outline"
         size="sm"
-        className="rounded-none! border-white/10 bg-[#050505] text-zinc-300 hover:bg-white/[0.045] hover:text-zinc-100"
+        className="rounded-none! border-border bg-background text-foreground hover:bg-muted hover:text-foreground"
       />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -55,7 +55,7 @@ function DocsPageActions({ slug = [], title }: DocsPageActionsProps) {
             type="button"
             variant="outline"
             size="icon-sm"
-            className="rounded-none! border-l-0 border-white/10 bg-[#050505] text-zinc-500 hover:bg-white/[0.045] hover:text-zinc-100"
+            className="rounded-none! border-l-0 border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Open page actions"
           >
             <ChevronDown />
@@ -63,44 +63,44 @@ function DocsPageActions({ slug = [], title }: DocsPageActionsProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
-          className="w-auto rounded-none border-white/10 bg-[#050505] text-zinc-300 shadow-none"
+          className="w-auto rounded-none border-border bg-background text-foreground shadow-none"
         >
           <DropdownMenuItem
             asChild
-            className="rounded-none hover:bg-white/[0.045] focus:bg-white/[0.045] focus:text-zinc-100"
+            className="rounded-none hover:bg-muted focus:bg-muted focus:text-foreground"
           >
             <a href={markdownPath} target="_blank" rel="noreferrer">
-              <FaMarkdown className="size-4 text-zinc-500" />
+              <FaMarkdown className="size-4 text-muted-foreground" />
               View as Markdown
             </a>
           </DropdownMenuItem>
-          <DropdownMenuSeparator className="bg-white/10" />
+          <DropdownMenuSeparator className="bg-muted" />
           <DropdownMenuItem
             asChild
-            className="rounded-none hover:bg-white/[0.045] focus:bg-white/[0.045] focus:text-zinc-100"
+            className="rounded-none hover:bg-muted focus:bg-muted focus:text-foreground"
           >
             <a href={v0Url} target="_blank" rel="noreferrer">
               <span className="flex size-4 items-center justify-center font-mono text-[0.65rem] font-semibold">
-                <SiV0 className="size-4 text-zinc-500" />
+                <SiV0 className="size-4 text-muted-foreground" />
               </span>
               Open in v0
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem
             asChild
-            className="rounded-none hover:bg-white/[0.045] focus:bg-white/[0.045] focus:text-zinc-100"
+            className="rounded-none hover:bg-muted focus:bg-muted focus:text-foreground"
           >
             <a href={chatGptUrl} target="_blank" rel="noreferrer">
-              <BsOpenai className="size-4 text-zinc-500" />
+              <BsOpenai className="size-4 text-muted-foreground" />
               Open in ChatGPT
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem
             asChild
-            className="rounded-none hover:bg-white/[0.045] focus:bg-white/[0.045] focus:text-zinc-100"
+            className="rounded-none hover:bg-muted focus:bg-muted focus:text-foreground"
           >
             <a href={claudeUrl} target="_blank" rel="noreferrer">
-              <BsClaude className="size-4 text-zinc-500" />
+              <BsClaude className="size-4 text-muted-foreground" />
               Open in Claude
             </a>
           </DropdownMenuItem>

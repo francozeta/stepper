@@ -11,7 +11,7 @@ function Heading2({
   return (
     <h2
       className={cn(
-        "scroll-mt-24 text-xl font-medium tracking-tight text-zinc-100",
+        "scroll-mt-24 text-xl font-medium tracking-tight text-foreground",
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ function Heading3({
   return (
     <h3
       className={cn(
-        "scroll-mt-24 text-lg font-medium tracking-tight text-zinc-100",
+        "scroll-mt-24 text-lg font-medium tracking-tight text-foreground",
         className
       )}
       {...props}
@@ -41,7 +41,7 @@ function Paragraph({
   return (
     <p
       className={cn(
-        "max-w-3xl text-pretty text-sm leading-6 text-zinc-500 sm:text-base",
+        "max-w-3xl text-pretty text-sm leading-6 text-muted-foreground sm:text-base",
         className
       )}
       {...props}
@@ -56,7 +56,7 @@ function UnorderedList({
   return (
     <ul
       className={cn(
-        "flex max-w-3xl list-disc flex-col gap-2 pl-5 text-sm leading-6 text-zinc-500",
+        "flex max-w-3xl list-disc flex-col gap-2 pl-5 text-sm leading-6 text-muted-foreground",
         className
       )}
       {...props}
@@ -71,7 +71,7 @@ function OrderedList({
   return (
     <ol
       className={cn(
-        "flex max-w-3xl list-decimal flex-col gap-2 pl-5 text-sm leading-6 text-zinc-500",
+        "flex max-w-3xl list-decimal flex-col gap-2 pl-5 text-sm leading-6 text-muted-foreground",
         className
       )}
       {...props}
@@ -86,7 +86,7 @@ function InlineCode({
   return (
     <code
       className={cn(
-        "border border-white/10 bg-white/[0.035] px-1.5 py-0.5 font-mono text-xs text-zinc-200",
+        "border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground",
         className
       )}
       {...props}
@@ -101,7 +101,7 @@ function Anchor({
   return (
     <a
       className={cn(
-        "font-medium text-zinc-100 underline underline-offset-4 decoration-white/25 hover:decoration-white/70",
+        "font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-border",
         className
       )}
       {...props}
