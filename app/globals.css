@@ -418,5 +418,5 @@ body {
 .stepper-docs :is(a,button,input,textarea,select):focus-visible, .stepper-editorial :is(a,button):focus-visible { outline-color: var(--stepper-brand); }
 .stepper-docs nav a[aria-current="page"], .stepper-docs nav a[data-active="true"] { color: var(--stepper-brand); font-weight: 600; }
 .stepper-docs .docs-page-title { color: var(--foreground); }
-.stepper-docs [data-docs-content] { overflow-wrap: anywhere; }
+.stepper-docs [data-docs-content] { overflow-wrap: break-word; }
 .stepper-docs [data-docs-content] :is(pre,code) { overflow-wrap: normal; }

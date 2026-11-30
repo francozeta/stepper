@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Stepper, StepperList, StepperItem, StepperTrigger, StepperIndicator, StepperLabel, StepperSeparator, StepperContent, StepperPrevious, StepperNext } from "@/components/ui/stepper";
 
 import { CodeBlockCommand } from "@/components/code-block-command";
 import { CopyButton } from "@/components/copy-button";
@@ -26,6 +27,36 @@ const resources = [
   ["API reference", "Props, hooks and navigation contracts.", "/docs/api"],
   ["Styling", "Compose with your own tokens and layout.", "/docs/styling"],
 ] as const;
+
+const anatomySteps = [{ value: "account" }, { value: "details" }, { value: "review" }] as const;
+
+function HomeAnatomy() {
+  return (
+    <div className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-7">
+      <Stepper steps={anatomySteps} defaultValue="details" className="gap-5">
+        <div className="grid grid-cols-3 gap-1 pb-1 text-center font-mono text-[11px] text-[var(--stepper-brand)]" aria-hidden="true">
+          {["Indicator", "Trigger", "Label"].map(label => <span key={label} className="grid justify-items-center gap-1">{label}<span className="h-4 w-px bg-[var(--stepper-brand)]/50" /></span>)}
+        </div>
+        <StepperList aria-label="Stepper anatomy" className="[&>li]:min-w-0">
+          {anatomySteps.map(({ value }, i) => (
+            <StepperItem key={value} value={value} defaultTrigger={false} separator={false}>
+              <StepperTrigger>
+                <StepperIndicator className={i === 0 ? "outline outline-offset-2 outline-[var(--stepper-brand)]/60" : undefined}/>
+                <StepperLabel className={i === 2 ? "underline decoration-[var(--stepper-brand)] decoration-dotted underline-offset-4" : undefined}>{["Account","Details","Review"][i]}</StepperLabel>
+              </StepperTrigger>
+              {i < 2 && <StepperSeparator />}
+            </StepperItem>
+          ))}
+        </StepperList>
+        <div className="grid min-w-0 gap-1">
+          <span className="font-mono text-[11px] text-[var(--stepper-brand)]" aria-hidden="true">Panel</span>
+          {anatomySteps.map(({value}, i) => <StepperContent key={value} value={value} aria-label={["Account","Details","Review"][i]} className="border border-dashed border-[var(--stepper-brand)]/40 bg-background text-sm">{["Create your account.","Enter your details.","Review your setup."][i]}</StepperContent>)}
+        </div>
+        <div className="flex items-center justify-between gap-2"><StepperPrevious>Back</StepperPrevious><StepperNext>Continue</StepperNext></div>
+      </Stepper>
+    </div>
+  );
+}
 
 function StepperHome() {
   return (
@@ -81,6 +112,15 @@ function StepperHome() {
             </div>
             <pre tabIndex={0} aria-label="Complete Stepper usage example" className="overflow-x-auto p-4 font-mono text-xs leading-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"><code>{controlledSnippet}</code></pre>
           </div>
+        </section>
+
+        <section aria-labelledby="anatomy-heading" className="stepper-brand-rule grid gap-5 border-t py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-8">
+          <div className="grid content-start gap-2">
+            <h2 id="anatomy-heading" className="text-xl font-medium tracking-tight">Anatomy</h2>
+            <p className="text-sm leading-6 text-muted-foreground">Compose the actual trigger, indicator, label, connector and panel.</p>
+            <Link href="/docs/stepper" className={linkStyle + " w-fit text-sm"}>Component API</Link>
+          </div>
+          <HomeAnatomy />
         </section>
 
         <section aria-labelledby="principles-heading" className="grid gap-5 stepper-brand-rule border-t py-9">

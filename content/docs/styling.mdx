@@ -7,7 +7,6 @@ navIcon: "palette"
 ---
 
 import { CodeBlock, Section } from "@/components/docs-content";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -38,11 +37,12 @@ export const tokens = [
   title="Theme tokens"
   description="The copied component avoids one-off color values and leans on semantic Tailwind tokens."
 >
-  <div className="flex flex-wrap gap-2">
+  <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
     {tokens.map((token) => (
-      <Badge key={token} variant="outline" className="rounded-none border-white/10 bg-white/[0.025] font-mono text-zinc-500">
-        {token}
-      </Badge>
+      <div key={token} className="min-w-0 bg-card p-3">
+        <div aria-hidden="true" className="mb-3 h-12 rounded-md border border-border" style={{ backgroundColor: `var(--${token})` }} />
+        <code className="break-words font-mono text-xs text-foreground">{token}</code>
+      </div>
     ))}
   </div>
 </Section>
@@ -70,7 +70,7 @@ export const tokens = [
   title="Customize by composition"
   description="Because Stepper is copied into your app, you can pass className, target data attributes, or edit components/ui/stepper.tsx directly."
 >
-  <Card className="rounded-none border border-white/10 bg-white/[0.018] shadow-none ring-0">
+  <Card className="rounded-lg border border-border bg-card shadow-none ring-0">
     <CardHeader>
       <CardTitle>Indicator slot</CardTitle>
       <CardDescription>
