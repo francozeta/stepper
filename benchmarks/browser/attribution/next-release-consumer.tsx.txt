@@ -15,6 +15,7 @@ function useGuard(){
   const pending=React.useRef<((v:boolean)=>void)|null>(null);
   const [requests, setRequests] = React.useState(0);
   const guard=()=>new Promise<boolean>(resolve=>{
+    pending.current?.(false);
     pending.current=resolve;
     setRequests(count => count + 1);
   });
@@ -69,6 +70,7 @@ export function PackageFlow(){
         <h3 id={heading}>Package profile</h3>
       </StyledContent>
       <StyledContent value="account" aria-label="Package account">Account content</StyledContent>
+      <StyledContent value="review" aria-label="Package review">Review content</StyledContent>
       <PackageControls/>
     </StepperProvider>
   </section>;

@@ -110,12 +110,16 @@ for (const Example of [StepperDemo, StepperIntentOnboardingExample]) {
     run(process.execPath, ["smoke.cjs"]);
     console.log("CONSUMER_PASS", style, target, items.join(","));
     runNpm(["ls", "@base-ui/react", "cn", "shadcn", "--depth=0"]);
-    if (evidenceDir) {
-      mkdirSync(evidenceDir, { recursive: true });
-      copyFileSync(join(dir, "package-lock.json"), join(evidenceDir, style + "-consumer-lock.json"));
-    }
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    try {
+      const lock = join(dir, "package-lock.json");
+      if (evidenceDir && existsSync(lock)) {
+        mkdirSync(evidenceDir, { recursive: true });
+        copyFileSync(lock, join(evidenceDir, style + "-consumer-lock.json"));
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 }
 

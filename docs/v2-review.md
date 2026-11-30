@@ -57,3 +57,15 @@ Audited all 106 unresolved inline threads at `52764988635348b7e51ecd603a29a912e7
 | Deferred | [#4729285458](https://github.com/francozeta/stepper/pull/50#discussion_r4729285458) | Kept the historical notebook in place and linked its header to the current checklist. Moving historical entries is editorial work outside stabilization. |
 | Valid | [#4729285480](https://github.com/francozeta/stepper/pull/50#discussion_r4729285480), [#4729285484](https://github.com/francozeta/stepper/pull/50#discussion_r4729285484) | The pilot labels the older navigation JSON as a transcription. Attribution docs identify local result storage and the explicit archive step. |
 | Valid | [#4729291928](https://github.com/francozeta/stepper/pull/50#discussion_r4729291928), [#4732589164](https://github.com/francozeta/stepper/pull/50#discussion_r4732589164) | The public landing no longer routes first-time readers to the anatomy lab. The preset verifier scopes and indents its lifecycle clearly. |
+
+## Follow-up on the verification fixtures
+
+| Disposition | Thread | Evidence and decision |
+| --- | --- | --- |
+| Valid | [#4740877039](https://github.com/francozeta/stepper/pull/50#discussion_r4740877039) | The focused benchmark has its own output directory. Timing and profiling remain distinct within that directory. |
+| Valid | [#4740877052](https://github.com/francozeta/stepper/pull/50#discussion_r4740877052) | Context creation is included in per-profile failure reporting. |
+| Valid | [#4740877062](https://github.com/francozeta/stepper/pull/50#discussion_r4740877062) | CDP readings are named as unforced heap snapshots. Forcing collection would disturb the matched timing run. |
+| Valid | [#4740877073](https://github.com/francozeta/stepper/pull/50#discussion_r4740877073) | A newer fixture guard settles the previous simulated decision. The browser test overlaps a guarded link with a composed submit control and checks that both leave busy state. |
+| Valid | [#4740877120](https://github.com/francozeta/stepper/pull/50#discussion_r4740877120) | Archive an available lock during cleanup, including when installation or validation fails. |
+| False positive | [#4740877133](https://github.com/francozeta/stepper/pull/50#discussion_r4740877133) | The two published demo and onboarding URLs are compatibility endpoints under the V2 distribution decision. The instructions now name the items and distinguish their installation from host composition. |
+| Valid | [#4740877151](https://github.com/francozeta/stepper/pull/50#discussion_r4740877151) | Added a named review panel and asserted the final state from the installed styled controls. |

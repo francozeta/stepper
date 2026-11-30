@@ -85,8 +85,9 @@ body { margin:0; }
       continue;
     }
     for (const { name, width, height, touch } of profiles) {
-      const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, reducedMotion: touch ? "reduce" : "no-preference" });
+      let context;
       try{
+        context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, reducedMotion: touch ? "reduce" : "no-preference" });
         const page=await context.newPage();page.setDefaultTimeout(5000);
         const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error"&&/hydrat|server render|react error/i.test(m.text()))errors.push(m.text())});
         await page.goto(origin);await page.locator("[data-ready=true]").waitFor({state:"attached"});
@@ -139,6 +140,17 @@ body { margin:0; }
         assert.equal(new URL(page.url()).hash,"");
         assert.equal(await registry.getByRole("textbox").inputValue(),"Soma");
 
+        // The fixture can hold one simulated decision. Starting a different
+        // guard must settle the first control without navigating.
+        await link.click();
+        const legacySubmit = form.getByRole("button", { name: "Legacy guarded submit" });
+        await legacySubmit.click();
+        await page.waitForFunction(() => !document.querySelector('[data-slot="stepper-next"][href]').hasAttribute("aria-busy"));
+        assert.equal(await legacySubmit.getAttribute("aria-busy"), "true");
+        await form.getByRole("button", { name: "Deny" }).click();
+        await page.waitForFunction(() => !document.querySelector('[aria-busy=true]'));
+        assert.equal(await registry.getByRole("status").textContent(), "profile");
+
         for (const [name, allowed] of [["Legacy guarded submit", false], ["Guarded submit", true]]) {
           const submit = form.getByRole("button", { name, exact: true });
           const before = Number(await form.getAttribute("data-requests"));
@@ -169,6 +181,9 @@ body { margin:0; }
         assert.equal(await pkg.getByRole("status").textContent(),"account");
         assert(await pkg.getByRole("region", { name: "Package account" }).isVisible());
         await styled.click();await page.waitForFunction(()=>document.querySelector('[aria-label="Package flow"] [role=status]').textContent==="profile");
+        await styled.click();
+        await pkg.getByRole("region", { name: "Package review" }).waitFor();
+        assert(await styled.isDisabled());
         assert.deepEqual(errors,[]);
         passed++;
         console.log(JSON.stringify({engine,browser:browser.version(),profile:name,width,height,touch,hydrated:true,registry:true,package:true,tailwind:true,nextLink:true,formDefaults:true,staleDiscard:true,keyboard:true,draft:true,focusIsolation:true,layoutStable:true,errors:0}));
@@ -176,7 +191,7 @@ body { margin:0; }
         failed++;
         console.error(JSON.stringify({ engine, browser: browser.version(), profile: name, width, height, error: error.message }));
       } finally {
-        await context.close();
+        await context?.close();
       }
     }
     await browser.close();

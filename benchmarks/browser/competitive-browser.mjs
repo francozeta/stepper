@@ -90,7 +90,7 @@ export async function runRound(browser, url, { mobile, audit, captureCpu }) {
     const startup = {
       domMs: await page.evaluate(() => window.__timing.mounted),
       cdpMs: delta(openMetrics, mountedMetrics),
-      heapUsedBytes: mountedMetrics.JSHeapUsedSize ?? null,
+      unforcedHeapUsedBytes: mountedMetrics.JSHeapUsedSize ?? null,
     };
     await page.locator('[data-bench-field="business"]').fill("Café Studio");
 
@@ -137,7 +137,7 @@ export async function runRound(browser, url, { mobile, audit, captureCpu }) {
 
     const cycles = [await cycle("cold"), await cycle("warm"), await cycle("warm")];
     const cpu = captureCpu ? (await cdp.send("Profiler.stop")).profile : undefined;
-    const warmHeapUsedBytes = (await snapshot()).JSHeapUsedSize ?? null;
+    const warmUnforcedHeapUsedBytes = (await snapshot()).JSHeapUsedSize ?? null;
     await interaction(0, "checking", "next");
     await interaction(1, "ready");
     await page.locator('[data-bench-field="currency"]').fill("USD");
@@ -173,7 +173,7 @@ export async function runRound(browser, url, { mobile, audit, captureCpu }) {
       accessibility = { initialNextEnabled, rejectsEmptyInput: true, ...await inspectAccessibility(page) };
     }
     assert.deepEqual(errors, []);
-    return { startup, cycles, warmHeapUsedBytes, interrupt, discard, accessibility, cpu };
+    return { startup, cycles, warmUnforcedHeapUsedBytes, interrupt, discard, accessibility, cpu };
   } finally {
     await context.close();
   }
@@ -192,9 +192,9 @@ export function summarizeRounds(rounds) {
     });
     const results = { startup: metrics(group.map(round => round.startup)) };
     const heapSummary = values => values.every(Number.isFinite) ? summarize(values) : null;
-    results.heapUsedBytes = {
-      mounted: heapSummary(group.map(round => round.startup.heapUsedBytes)),
-      afterWarmCycles: heapSummary(group.map(round => round.warmHeapUsedBytes)),
+    results.unforcedHeapUsedBytes = {
+      mounted: heapSummary(group.map(round => round.startup.unforcedHeapUsedBytes)),
+      afterWarmCycles: heapSummary(group.map(round => round.warmUnforcedHeapUsedBytes)),
     };
     for (const temp of ["cold", "warm"]) {
       const cycles = group.flatMap(round => round.cycles.filter(cycle => cycle.temp === temp));

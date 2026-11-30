@@ -14,7 +14,6 @@ import { rotatedOrder } from "./interaction-study.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = process.env.STEPPER_REPO ?? join(here, "../..");
-const out = join(here, "results", "competitive");
 const historical = "5cd44a9512fa92c979dddaa30beefdd74fcd218c";
 const diceRevision = "391f1ef1a015e34666b25aa00c07de4a80feeea1";
 const smoke = process.argv.includes("--smoke");
@@ -22,6 +21,8 @@ const react = process.argv.includes("--react");
 const cpu = process.argv.includes("--cpu");
 const guard = process.argv.includes("--guard");
 const stepperOnly = process.argv.includes("--stepper-only");
+const resultsDirectory = join(here, "results", "competitive");
+const out = stepperOnly ? join(resultsDirectory, "stepper-only") : resultsDirectory;
 assert(Number(smoke) + Number(react) + Number(cpu) + Number(guard) <= 1, "Select at most one measurement mode");
 const mode = smoke ? "smoke" : react ? "react" : cpu ? "cpu" : guard ? "guard" : "timing";
 const captureCpu = cpu || guard;
@@ -159,6 +160,7 @@ try {
   await put(mode + ".json", JSON.stringify({
     revision: git("rev-parse", "HEAD"), currentCoreSha256: hash(current.replaceAll("\r\n", "\n")),
     coreMatchesHead: current.trimEnd() === git("show", "HEAD:" + sourcePath),
+    stepperOnly,
     historical, diceRevision, diceHashes, lockSha256: hash(lock.toString().replaceAll("\r\n", "\n")), mode,
     node: process.version, platform: process.platform, browser: browser.version(),
     versions: Object.fromEntries(["react", "react-dom", "@stepperize/react", "@ark-ui/react", "@base-ui/react",
