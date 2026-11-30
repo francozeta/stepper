@@ -8,12 +8,12 @@ import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
 const itemVariants = cva(
-  'flex min-h-7 flex-row items-center gap-2 px-2 py-1 font-mono text-xs text-zinc-400 transition-colors hover:bg-white/[0.035] hover:text-zinc-100 [&_svg]:size-3.5 [&_svg]:shrink-0',
+  'flex min-h-7 flex-row items-center gap-2 px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0',
 );
 
 export function Files({ className, ...props }: HTMLAttributes<HTMLDivElement>): ReactElement {
   return (
-    <div className={cn('not-prose border border-white/10 bg-[#040404] p-2', className)} {...props}>
+    <div className={cn('not-prose border border-border bg-background p-2', className)} {...props}>
       {props.children}
     </div>
   );
@@ -39,7 +39,7 @@ export interface FolderProps extends HTMLAttributes<HTMLDivElement> {
 
 export function File({
   name,
-  icon = <FileIcon className="text-zinc-600" />,
+  icon = <FileIcon className="text-muted-foreground" />,
   className,
   ...rest
 }: FileProps): ReactElement {
@@ -59,19 +59,19 @@ export function Folder({ name, defaultOpen = false, ...props }: FolderProps): Re
       <CollapsibleTrigger className={cn(itemVariants({ className: 'w-full text-left' }))}>
         <ChevronRight
           className={cn(
-            'text-zinc-700 transition-transform',
-            open && 'rotate-90 text-zinc-500',
+            'text-muted-foreground transition-transform',
+            open && 'rotate-90 text-muted-foreground',
           )}
         />
         {open ? (
-          <FolderOpen className="text-zinc-500" />
+          <FolderOpen className="text-muted-foreground" />
         ) : (
-          <FolderIcon className="text-zinc-600" />
+          <FolderIcon className="text-muted-foreground" />
         )}
         {name}
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="ms-3 flex flex-col border-l border-white/10 ps-2">
+        <div className="ms-3 flex flex-col border-l border-border ps-2">
           {props.children}
         </div>
       </CollapsibleContent>

@@ -19,7 +19,7 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug = [] } = await params;
 
-  return createDocMetadata(slug);
+  return { ...createDocMetadata(slug), alternates: { canonical: slug.length ? "/docs/" + slug.join("/") : "/docs" } };
 }
 
 export default async function DocsPage({ params }: PageProps) {

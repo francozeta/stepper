@@ -4,7 +4,8 @@ import { StepperHome } from "@/components/stepper-home";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: siteConfig.name,
+  title: { absolute: "Stepper — Composable React stepper" },
+  alternates: { canonical: "/" },
   description: siteConfig.description,
 };
 

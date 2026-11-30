@@ -27,14 +27,6 @@ type DocFrontmatter = {
   toc?: TableOfContents;
 };
 
-function resolveBadge(badge?: string) {
-  if (badge === "registry-version") {
-    return "Registry";
-  }
-
-  return badge;
-}
-
 function getDoc(slug: string[]) {
   const page = source.getPage(slug);
 
@@ -54,7 +46,7 @@ function getCopyImportAction(data: DocFrontmatter) {
       hideLabelOnMobile={false}
       variant="outline"
       size="sm"
-      className="rounded-none! border-white/10 bg-[#050505] text-zinc-300 hover:bg-white/[0.045] hover:text-zinc-100"
+      className="rounded-none! border-border bg-background text-foreground hover:bg-muted hover:text-foreground"
     />
   ) : null;
 }
@@ -85,7 +77,7 @@ function MdxDocPage({ slug = [] }: { slug?: string[] }) {
           asChild
           variant="outline"
           size="sm"
-          className="rounded-none! border-white/10 bg-[#050505] text-zinc-300 hover:bg-white/[0.045] hover:text-zinc-100"
+          className="rounded-none! border-border bg-background text-foreground hover:bg-muted hover:text-foreground"
         >
           <a href="/rss.xml">
             <Rss data-icon="inline-start" />
@@ -100,19 +92,15 @@ function MdxDocPage({ slug = [] }: { slug?: string[] }) {
   return (
     <DocsTocProvider toc={toc}>
       <DocsMobileTableOfContents />
-      <div className="mx-auto grid w-full max-w-[82rem] grid-cols-1 px-4 py-5 sm:px-6 sm:py-7 md:px-8 lg:min-h-screen lg:grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] lg:px-0 lg:py-0">
-        <div className="stepper-docs-side-pattern hidden lg:block" aria-hidden="true" />
-        <div className="min-w-0 border-x border-white/10 bg-[#050505]">
-          <div className="grid w-full min-w-0 grid-cols-1 gap-10 px-4 py-5 sm:px-6 sm:py-7 md:px-8 lg:py-7 xl:grid-cols-[minmax(0,52rem)_10rem] xl:gap-12">
+      <div className="mx-auto w-full max-w-[82rem] px-5 py-7 sm:px-8 sm:py-10 lg:px-12">
+        <div className="grid min-w-0 gap-10 xl:grid-cols-[minmax(0,48rem)_10rem] xl:gap-12">
             <main
               data-docs-content
-              className="flex w-full min-w-0 max-w-full flex-col gap-10 text-zinc-300 sm:max-w-3xl xl:max-w-none"
+              className="flex w-full min-w-0 max-w-full flex-col gap-9 text-foreground"
             >
               <PageHeader
-                eyebrow={data.eyebrow}
                 title={data.title}
                 description={data.description ?? ""}
-                badge={resolveBadge(data.badge)}
                 action={action}
               />
               <div className="flex flex-col gap-10">
@@ -120,9 +108,7 @@ function MdxDocPage({ slug = [] }: { slug?: string[] }) {
               </div>
             </main>
             <DocsTableOfContents />
-          </div>
         </div>
-        <div className="stepper-docs-side-pattern hidden lg:block" aria-hidden="true" />
       </div>
     </DocsTocProvider>
   );

@@ -89,7 +89,7 @@ function CodeBlockCommand({
   return (
     <div
       className={cn(
-        "relative min-w-0 overflow-hidden border border-white/[0.12] bg-[#050505] text-left",
+        "relative min-w-0 overflow-hidden border border-border bg-background text-left",
         className
       )}
     >
@@ -98,16 +98,16 @@ function CodeBlockCommand({
         onValueChange={handleValueChange}
         className="min-w-0 gap-0"
       >
-        <div className="flex h-9 min-w-0 items-center justify-between gap-2 border-b border-white/10 px-2.5">
+        <div className="flex h-9 min-w-0 items-center justify-between gap-2 border-b border-border px-2.5">
           <TabsList
             variant="line"
-            className="docs-scrollbar-muted h-8 min-w-0 gap-0 overflow-x-auto overflow-y-hidden rounded-none p-0 text-zinc-500"
+            className="docs-scrollbar-muted h-8 min-w-0 gap-0 overflow-x-auto overflow-y-hidden rounded-none p-0 text-muted-foreground"
           >
             {tabs.map(([key]) => (
               <TabsTrigger
                 key={key}
                 value={key}
-                className="h-7 flex-none rounded-none border border-transparent px-2 font-mono text-[0.68rem] text-zinc-500 after:hidden hover:text-zinc-200 data-active:border-white/15 data-active:bg-zinc-100 data-active:text-zinc-950 sm:px-2.5"
+                className="h-7 flex-none rounded-none border border-transparent px-2 font-mono text-xs text-muted-foreground after:hidden hover:text-foreground data-active:border-border data-active:bg-primary data-active:text-primary-foreground sm:px-2.5"
               >
                 {getPackageManagerIcon(key)}
                 {key}
@@ -120,7 +120,7 @@ function CodeBlockCommand({
             variant="ghost"
             size="icon-xs"
             iconOnly
-            className="size-7 shrink-0 rounded-none text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100 active:scale-[0.96]"
+            className="size-7 shrink-0 rounded-none text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.96]"
             onCopySuccess={(copiedCommand) => {
               onCopySuccess?.({
                 packageManager: selectedPackageManager,
@@ -137,10 +137,10 @@ function CodeBlockCommand({
               data-prompt={key === "prompt" ? "" : undefined}
               className="docs-scrollbar-muted w-full min-w-0 overflow-x-auto px-3 py-3 sm:px-4"
             >
-              <code className="flex w-max min-w-0 items-start gap-1.5 font-mono text-[0.64rem] leading-5 text-zinc-300 sm:gap-2 sm:text-xs">
+              <code className="flex w-max min-w-0 items-start gap-1.5 font-mono text-xs leading-5 text-foreground sm:gap-2 sm:text-xs">
                 <span
                   aria-hidden="true"
-                  className="select-none text-zinc-600 data-[prompt]:hidden"
+                  className="select-none text-muted-foreground data-[prompt]:hidden"
                   data-prompt={key === "prompt" ? "" : undefined}
                 >
                   $

@@ -126,41 +126,6 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-  }
-}
 
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
@@ -187,9 +152,10 @@ body {
 }
 
 .docs-page-title {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.125rem, 9vw, 4.25rem);
-  line-height: 0.92;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
 }
 
 .stepper-home-frame {
@@ -240,7 +206,7 @@ body {
 }
 
 * {
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent) transparent;
   scrollbar-width: thin;
 }
 
@@ -256,12 +222,12 @@ body {
 *::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
   background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: color-mix(in oklab, var(--foreground) 28%, transparent);
   background-clip: content-box;
 }
 
@@ -436,3 +402,21 @@ body {
     @apply font-sans;
   }
 }
+
+/* Editorial identity belongs to the website, never to registry source. */
+:root {
+  --stepper-brand: #bd171c;
+  --stepper-paper: #f2efeb;
+  color-scheme: light;
+}
+.dark { color-scheme: dark; }
+.stepper-editorial { background: var(--stepper-paper); }
+.stepper-brand { color: var(--stepper-brand); }
+.stepper-brand-action { background: var(--stepper-brand); color: white; }
+.stepper-brand-rule { border-color: color-mix(in srgb, var(--stepper-brand) 22%, transparent); }
+.stepper-editorial ::selection, .stepper-docs ::selection { background: var(--stepper-brand); color: white; }
+.stepper-docs :is(a,button,input,textarea,select):focus-visible, .stepper-editorial :is(a,button):focus-visible { outline-color: var(--stepper-brand); }
+.stepper-docs nav a[aria-current="page"], .stepper-docs nav a[data-active="true"] { color: var(--stepper-brand); font-weight: 600; }
+.stepper-docs .docs-page-title { color: var(--foreground); }
+.stepper-docs [data-docs-content] { overflow-wrap: break-word; }
+.stepper-docs [data-docs-content] :is(pre,code) { overflow-wrap: normal; }
