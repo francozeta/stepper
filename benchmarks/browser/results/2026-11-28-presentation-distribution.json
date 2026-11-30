@@ -1,0 +1,274 @@
+{
+  "revision": "d6f8c6f83f8c827ae7fdb3558071a3f1bb10c327",
+  "sourceSha256": "ccdbd1b8df48dcfc8ecea45a17f29d082a6954691a3ef2f0f18088442ea9b25d",
+  "lockSha256": "bf85017a2141936667b1ed3896f831270c46a0f4407f1e866904ecbcbca79266",
+  "environment": {
+    "node": "24.22.3",
+    "esbuild": "0.28.1",
+    "react": "19.2.5",
+    "baseUi": "1.4.1",
+    "cn": "0.5.2",
+    "provider": "Vercel Sandbox",
+    "region": "iad1",
+    "vcpus": 1,
+    "memoryMiB": 2048
+  },
+  "fields": [
+    "source",
+    "mode",
+    "bytes",
+    "gzip",
+    "baseUiBytes",
+    "cnBytes",
+    "coreBytes",
+    "incrementalGzip"
+  ],
+  "ungated": {
+    "rows": [
+      [
+        "native",
+        "native",
+        195029,
+        60938,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "original",
+        "classic-hooks",
+        241284,
+        78427,
+        4436,
+        26844,
+        14652,
+        17489
+      ],
+      [
+        "original",
+        "provider-hooks",
+        241549,
+        78474,
+        4436,
+        26844,
+        14917,
+        17536
+      ],
+      [
+        "original",
+        "classic-guards",
+        241471,
+        78467,
+        4436,
+        26844,
+        14652,
+        17529
+      ],
+      [
+        "original",
+        "provider-guards",
+        241736,
+        78521,
+        4436,
+        26844,
+        14917,
+        17583
+      ],
+      [
+        "direct",
+        "classic-hooks",
+        241339,
+        78411,
+        4436,
+        26844,
+        14707,
+        17473
+      ],
+      [
+        "direct",
+        "provider-hooks",
+        241604,
+        78461,
+        4436,
+        26844,
+        14972,
+        17523
+      ],
+      [
+        "direct",
+        "classic-guards",
+        241526,
+        78440,
+        4436,
+        26844,
+        14707,
+        17502
+      ],
+      [
+        "direct",
+        "provider-guards",
+        241791,
+        78491,
+        4436,
+        26844,
+        14972,
+        17553
+      ],
+      [
+        "packed",
+        "classic-hooks",
+        241339,
+        78398,
+        4436,
+        26844,
+        14707,
+        17460
+      ],
+      [
+        "packed",
+        "provider-hooks",
+        241604,
+        78438,
+        4436,
+        26844,
+        14972,
+        17500
+      ],
+      [
+        "packed",
+        "classic-guards",
+        241526,
+        78414,
+        4436,
+        26844,
+        14707,
+        17476
+      ],
+      [
+        "packed",
+        "provider-guards",
+        241791,
+        78479,
+        4436,
+        26844,
+        14972,
+        17541
+      ]
+    ],
+    "pack": {
+      "bytes": 6613,
+      "unpackedBytes": 27144,
+      "files": [
+        "index.mjs",
+        "package.json"
+      ]
+    }
+  },
+  "gated": {
+    "rows": [
+      [
+        "direct",
+        "classic-hooks",
+        225232,
+        73297,
+        0,
+        26857,
+        3052,
+        12359
+      ],
+      [
+        "direct",
+        "provider-hooks",
+        197289,
+        61755,
+        0,
+        0,
+        2282,
+        817
+      ],
+      [
+        "direct",
+        "classic-guards",
+        232467,
+        75866,
+        4436,
+        26844,
+        5648,
+        14928
+      ],
+      [
+        "direct",
+        "provider-guards",
+        231691,
+        75604,
+        4436,
+        26844,
+        4872,
+        14666
+      ],
+      [
+        "packed",
+        "classic-hooks",
+        225232,
+        73298,
+        0,
+        26857,
+        3052,
+        12360
+      ],
+      [
+        "packed",
+        "provider-hooks",
+        197289,
+        61772,
+        0,
+        0,
+        2282,
+        834
+      ],
+      [
+        "packed",
+        "classic-guards",
+        232467,
+        75860,
+        4436,
+        26844,
+        5648,
+        14922
+      ],
+      [
+        "packed",
+        "provider-guards",
+        231691,
+        75584,
+        4436,
+        26844,
+        4872,
+        14646
+      ]
+    ],
+    "pack": {
+      "bytes": 6628,
+      "unpackedBytes": 27683,
+      "files": [
+        "index.mjs",
+        "package.json"
+      ]
+    }
+  },
+  "sandbox": {
+    "durationMs": 42792,
+    "activeCpuMs": 11953,
+    "ingressBytes": 22756117,
+    "egressBytes": 123954,
+    "stopped": true
+  },
+  "limitations": [
+    "Static esbuild bundle probe, not runtime performance or browser smoke.",
+    "Native/hooks use app-owned validation rather than built-in async guards.",
+    "Peer-only disposable local package, no type declarations, no independent framework install, no publish.",
+    "Gated experiment removes production display names, changes devtools metadata; canonical source unchanged.",
+    "Gated output retained changed variants only; native and original source references are identical input."
+  ]
+}

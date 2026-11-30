@@ -15,7 +15,7 @@ type BlockDemoBarProps = {
 function BlockDemoBar({
   name,
   backHref = "/docs/blocks",
-  backLabel = "Blocks",
+  backLabel = "Examples",
   className,
 }: BlockDemoBarProps) {
   return (

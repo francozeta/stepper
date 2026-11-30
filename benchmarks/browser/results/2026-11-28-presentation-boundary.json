@@ -1,0 +1,63 @@
+{
+  "revision": "32db0c390e0ce2175c88b3a5eb0ccd12a0e2b754",
+  "base": "820732505d00aebe1b366214561b1740a3451001",
+  "browser": "159.0.8154.6",
+  "tailwind": "4.2.4",
+  "react": "19.2.5",
+  "baseUi": "1.4.1",
+  "cn": "0.5.2",
+  "ssr": true,
+  "hydration": true,
+  "rootless": true,
+  "overflow": false,
+  "flows": [
+    {
+      "width": 390,
+      "surface": "No rail",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "surface": "Progress as information",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "surface": "Outline",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "surface": "No rail",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "surface": "Progress as information",
+      "passed": true
+    },
+    {
+      "width": 1280,
+      "surface": "Outline",
+      "passed": true
+    }
+  ],
+  "ci": {
+    "run": 46186548586,
+    "tests": 113,
+    "conclusion": "success"
+  },
+  "sandbox": {
+    "stopped": true,
+    "durationMs": 69206,
+    "activeCpuMs": 24897,
+    "ingressBytes": 272730503,
+    "egressBytes": 407755
+  },
+  "executedHarnessSha256": "0c18eaa3e39704168cb83fa4c669211a7001fb77cba452ae3db529a30748463a",
+  "limitations": [
+    "Production React renderToString/hydrateRoot fixture with compiled CSS, not Next.js router/hydration test.",
+    "No timings, screenshot-based parity or physical-device/assistive-technology claims.",
+    "Sandbox file export truncated; reproduction script reconstructed from authored command, not re-executed after commit. Complete compact results retained."
+  ]
+}

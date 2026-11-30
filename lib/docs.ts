@@ -1,4 +1,5 @@
 import packageJson from "@/package.json";
+import { absoluteUrl } from "@/lib/site";
 
 const registryVersion = packageJson.version;
 
@@ -6,7 +7,7 @@ const quickFacts = [
   "Controlled and uncontrolled",
   "Horizontal and vertical",
   "Composed primitives",
-  "Radix Slot for asChild",
+  "Base UI render (legacy asChild supported)",
   "Public useStepper hook",
   "No Motion in core",
   "shadcn/ui tokens",
@@ -16,10 +17,12 @@ const releaseItems = [
   "The registry output is generated from components/ui/stepper.tsx.",
   "GitHub Actions verifies the registry, docs, tests, and production build.",
   "The public install command copies @stepper/stepper from the official shadcn registry namespace.",
-  "The component is copied into the user's app instead of installed as a runtime dependency.",
+  "The Stepper source is copied into the app. Its Base UI and cn runtime dependencies are installed or reused.",
 ];
 
-const gettingStartedSnippet = `import {
+const gettingStartedSnippet = `"use client";
+
+import {
   Stepper,
   StepperContent,
   StepperItem,
@@ -32,11 +35,11 @@ export function CheckoutStepper() {
   return (
     <Stepper defaultValue="account">
       <StepperList>
-        <StepperItem value="account" completed>
+        <StepperItem value="account">
           Account
         </StepperItem>
         <StepperItem value="profile">Profile</StepperItem>
-        <StepperItem value="payment" disabled>
+        <StepperItem value="payment">
           Payment
         </StepperItem>
       </StepperList>
@@ -53,19 +56,34 @@ export function CheckoutStepper() {
   );
 }`;
 
-const controlledSnippet = `const [step, setStep] = React.useState("details");
+const controlledSnippet = `"use client";
 
-<Stepper value={step} onValueChange={setStep}>
-  <StepperList>
-    <StepperItem value="details">Details</StepperItem>
-    <StepperItem value="review">Review</StepperItem>
-    <StepperItem value="confirm">Confirm</StepperItem>
-  </StepperList>
+import { useState } from "react";
+import {
+  Stepper, StepperContent, StepperItem, StepperList,
+  StepperNext, StepperPrevious, type StepperStepsValue,
+} from "@/components/ui/stepper";
 
-  <StepperContent value="details">Collect details.</StepperContent>
-  <StepperContent value="review">Review the request.</StepperContent>
-  <StepperContent value="confirm">Confirm the flow.</StepperContent>
-</Stepper>;`;
+const steps = [{ value: "details" }, { value: "review" }] as const;
+type Step = StepperStepsValue<typeof steps>;
+
+export function SetupStepper() {
+  const [step, setStep] = useState<Step>("details");
+  return (
+    <Stepper steps={steps} value={step} onValueChange={setStep}>
+      <StepperList>
+        <StepperItem value="details">Details</StepperItem>
+        <StepperItem value="review">Review</StepperItem>
+      </StepperList>
+      <StepperContent value="details">Enter your details.</StepperContent>
+      <StepperContent value="review">Review your details.</StepperContent>
+      <div className="flex justify-between">
+        <StepperPrevious />
+        <StepperNext />
+      </div>
+    </Stepper>
+  );
+}`;
 
 const usageSnippet = `import {
   Stepper,
@@ -82,6 +100,9 @@ const usageSnippet = `import {
 } from "@/components/ui/stepper";`;
 
 const registryInstallSnippet = `pnpm dlx shadcn@latest add @stepper/stepper`;
+const registryNamespaceConfig = JSON.stringify({
+  registries: { "@stepper": absoluteUrl("/r/{name}.json") },
+}, null, 2);
 
 const registryInstallCommands = {
   pnpm: registryInstallSnippet,
@@ -185,7 +206,7 @@ const worksWith = [
   {
     label: "Next.js",
     value: "Routes",
-    help: "Use StepperTrigger asChild with Link for route-based flows.",
+    help: "Use StepperTrigger render with Link and nativeButton={false} for route-based flows.",
   },
   {
     label: "shadcn/ui Form",
@@ -198,9 +219,9 @@ const worksWith = [
     help: "Keep persistence outside the Stepper while the UI reflects progress.",
   },
   {
-    label: "Radix Slot",
-    value: "asChild",
-    help: "Used only for custom trigger/content composition.",
+    label: "Base UI",
+    value: "render",
+    help: "Used for custom trigger/content composition; asChild remains a compatibility alias.",
   },
 ];
 
@@ -208,12 +229,12 @@ const controlledBehaviorNotes = [
   {
     label: "Missing value",
     value: "First enabled step",
-    help: "When value points to a step that does not exist, Stepper renders the first enabled step and calls onValueChange with that fallback.",
+    help: "When value points to a step that does not exist, Stepper renders the first enabled step without emitting onValueChange. The controlled owner can explicitly reconcile its value.",
   },
   {
     label: "Disabled value",
     value: "Skipped",
-    help: "When the selected step becomes disabled, Stepper moves to the first enabled step so controls and content stay coherent.",
+    help: "When the selected step becomes disabled, Stepper displays the first enabled step; if all are disabled, there is no active step. The controlled owner keeps its value.",
   },
   {
     label: "Real flows",
@@ -226,7 +247,7 @@ const asChildRequirements = [
   {
     label: "Focusable child",
     value: "button or link",
-    help: "StepperTrigger asChild should render a focusable element that can receive keyboard focus.",
+    help: "Use a focusable host for custom triggers and controls. Set nativeButton={false} for a link.",
   },
   {
     label: "Prop forwarding",
@@ -235,10 +256,30 @@ const asChildRequirements = [
   },
   {
     label: "Refs and events",
-    value: "forwardRef",
-    help: "Forward refs for custom components and avoid preventDefault unless you intentionally block navigation.",
+    value: "props and ref to the host",
+    help: "Forward the ref to the DOM element. An event handler can call preventDefault to block Stepper navigation.",
   },
 ];
+
+const anatomyParts = [
+  { label: "Indicator", value: "StepperIndicator", help: "Number or status symbol." },
+  { label: "Connector", value: "StepperSeparator", help: "Track and Fill between adjacent steps." },
+  { label: "Trigger", value: "StepperTrigger", help: "Interactive target. Its focus outline identifies keyboard focus." },
+  { label: "Label / Description", value: "StepperLabel / StepperDescription", help: "Visible step name and supporting text." },
+  { label: "Panel", value: "StepperContent", help: "Content associated with the active step." },
+  { label: "Navigation", value: "StepperPrevious / StepperNext", help: "Persistent previous and next controls." },
+];
+
+const compositionMigrationCode = `<StepperTrigger
+  nativeButton={false}
+  render={<a href="/setup/preferences" />}
+>
+  Preferences
+</StepperTrigger>`;
+
+const compositionMigrationNotes = "When updating an existing copy, review the installed source diff before replacing local customizations. Existing asChild composition is supported. Prefer render for new composition. Custom hosts receive the supplied props, handlers, and ref.";
+const navigationGuardNotes = "Guards run only on their own navigation controls. While a guard is pending, the styled control stays focusable if available, exposes aria-busy and aria-disabled, and ignores repeat activation. A newer eligible request supersedes pending navigation even if its guard later returns false. A current guard error cancels navigation and calls onGuardError or logs an error if omitted. Obsolete errors are ignored. Guarded controls prevent native link and form defaults. Perform routing or submission in your app after accepting the change. The app also owns shared workflow validation and cancellation of external work.";
+const itemHookNotes = "Call useStepperItem inside a StepperItem to read its value, index, orientation, state, position and trigger/panel IDs. Use setValue for enabled-step requests.";
 
 const themeTokensSnippet = `:root {
   --background: oklch(1 0 0);
@@ -1235,7 +1276,7 @@ const rootProps = [
   {
     name: "onValueChange",
     type: "(value: string) => void",
-    description: "Called when the selected step changes, including controlled fallbacks to the first enabled step.",
+    description: "Called for valid navigation requests. Rendering a fallback does not emit onValueChange.",
   },
   {
     name: "orientation",
@@ -1337,23 +1378,43 @@ const contentProps = [
     name: "asChild",
     type: "boolean",
     defaultValue: "false",
-    description: "Render the content props onto a child element with Radix Slot.",
+    description: "Render the content props onto a child element with Base UI composition (legacy API).",
+  },
+  {
+    name: "render",
+    type: "ReactElement or Base UI render callback",
+    description: "Renders a custom content host with the panel's attributes.",
   },
 ];
+
+const renderButtonProp = {
+  name: "render",
+  type: "ReactElement or Base UI render callback",
+  description: "Renders a custom interactive host with Stepper's props and handlers.",
+};
+
+const nativeButtonProp = {
+  name: "nativeButton",
+  type: "boolean",
+  defaultValue: "!asChild",
+  description: "Set false for a link or other non-button host. Unavailable non-button hosts use aria-disabled and leave the tab order.",
+};
 
 const triggerProps = [
   {
     name: "asChild",
     type: "boolean",
     defaultValue: "false",
-    description: "Render the trigger props onto a custom button or link with Radix Slot.",
+    description: "Render the trigger props onto a custom button or link with Base UI composition (legacy API).",
   },
   {
     name: "disabled",
     type: "boolean",
     defaultValue: "false",
-    description: "Disables the trigger in addition to the parent StepperItem disabled state. With asChild, aria-disabled and tabIndex are applied instead of a native disabled attribute.",
+    description: "Disables the trigger in addition to the parent StepperItem disabled state.",
   },
+  renderButtonProp,
+  nativeButtonProp,
 ];
 
 const navigationProps = [
@@ -1361,7 +1422,7 @@ const navigationProps = [
     name: "asChild",
     type: "boolean",
     defaultValue: "false",
-    description: "Render StepperPrevious or StepperNext onto a custom button primitive with Radix Slot.",
+    description: "Render StepperPrevious or StepperNext onto a custom button primitive with Base UI composition (legacy API).",
   },
   {
     name: "disabled",
@@ -1379,6 +1440,13 @@ const navigationProps = [
     type: "() => boolean | Promise<boolean>",
     description: "Runs before StepperNext changes the value. Return false to cancel navigation.",
   },
+  {
+    name: "onGuardError",
+    type: "(error: unknown) => void",
+    description: "Reports a current guard failure without advancing. Stale failures are ignored. Defaults to console.error; the application owns visible feedback.",
+  },
+  renderButtonProp,
+  nativeButtonProp,
 ];
 
 const useStepperRows = [
@@ -1391,6 +1459,11 @@ const useStepperRows = [
     name: "steps",
     type: "{ value: string; disabled: boolean }[]",
     description: "Registered step order used by navigation helpers.",
+  },
+  {
+    name: "orientation",
+    type: '"horizontal" | "vertical"',
+    description: "The configured direction of the list and connectors.",
   },
   {
     name: "currentIndex",
@@ -1406,6 +1479,11 @@ const useStepperRows = [
     name: "setValue",
     type: "(value: string) => void",
     description: "Selects an enabled step by value.",
+  },
+  {
+    name: "getStepIndex",
+    type: "(value: string) => number",
+    description: "Looks up a step's zero-based index. Returns -1 for unknown values.",
   },
   {
     name: "canGoPrevious / canGoNext",
@@ -1433,7 +1511,7 @@ const accessibilityNotes = [
   {
     label: "Panels",
     value: "aria-labelledby",
-    help: "StepperContent renders a region labelled by its trigger and can stay mounted with forceMount.",
+    help: "A region uses its matching trigger as its name by default. If there is no trigger, supply aria-label or aria-labelledby. keepMounted preserves the DOM and keeps inactive panels hidden and inert.",
   },
   {
     label: "Semantics",
@@ -1478,7 +1556,7 @@ const apiComponents = [
   },
   {
     name: "StepperTrigger",
-    element: "button / Slot",
+    element: "button / render",
     description: "Real button by default. Can use asChild for custom triggers while keeping step selection logic.",
   },
   {
@@ -1499,16 +1577,16 @@ const apiComponents = [
   {
     name: "StepperSeparator",
     element: "span",
-    description: "Connector line between steps. Hidden automatically when rendered in the final item.",
+    description: "Connector (Track + Fill) between steps. Hidden automatically when rendered in the final item.",
   },
   {
     name: "StepperContent",
-    element: "div / Slot",
+    element: "div / render",
     description: "Associated panel for a step value. Can stay mounted with forceMount or render asChild.",
   },
   {
     name: "StepperPrevious / StepperNext",
-    element: "button / Slot",
+    element: "button / render",
     description: "Navigation helpers that skip disabled steps, support asChild, and can run async guards.",
   },
   {
@@ -1535,11 +1613,14 @@ const v2Roadmap = [
 
 export {
   accessibilityNotes,
+  anatomyParts,
   apiComponents,
   asChildRequirements,
   checkoutExampleCode,
   circleProgressRecipeSnippet,
   compositionCode,
+  compositionMigrationCode,
+  compositionMigrationNotes,
   contentProps,
   controlledBehaviorNotes,
   controlledExampleCode,
@@ -1550,12 +1631,15 @@ export {
   gettingStartedSnippet,
   indicatorCode,
   itemProps,
+  itemHookNotes,
   listProps,
   mobileDrawerPatternSnippet,
   navigationProps,
+  navigationGuardNotes,
   registryVersion,
   registryInstallCommands,
   registryInstallSnippet,
+  registryNamespaceConfig,
   registryNotes,
   quickFacts,
   reactHookFormAdapterPreviewCode,

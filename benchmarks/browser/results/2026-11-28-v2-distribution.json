@@ -1,0 +1,81 @@
+{
+  "revision": "7bcf48c8179f52641dba8265107187ff6ff5e53e",
+  "environment": {
+    "provider": "Vercel Sandbox",
+    "region": "iad1",
+    "vcpus": 1,
+    "memoryMiB": 2048,
+    "chromium": "159.0.8154.6",
+    "react": "19.2.5",
+    "baseUi": "1.4.1",
+    "cn": "0.5.2",
+    "typescript": "5.9.3",
+    "esbuild": "0.28.1"
+  },
+  "pack": {
+    "bytes": 9842,
+    "unpackedBytes": 41096,
+    "files": [
+      "LICENSE",
+      "README.md",
+      "dist/core.d.ts",
+      "dist/core.js",
+      "dist/headless.d.ts",
+      "dist/headless.js",
+      "dist/styled.d.ts",
+      "dist/styled.js",
+      "package.json"
+    ]
+  },
+  "consumer": {
+    "names": 12,
+    "identity": true,
+    "ssr": true,
+    "types": true,
+    "mixed": true,
+    "guardRecovery": true,
+    "staleDiscard": true,
+    "keyboard": true,
+    "errors": 0
+  },
+  "bundles": [
+    {
+      "mode": "mixed",
+      "bytes": 241769,
+      "gzip": 78704,
+      "baseUiBytes": 4436,
+      "cnBytes": 26844
+    },
+    {
+      "mode": "headless",
+      "bytes": 197672,
+      "gzip": 61973,
+      "baseUiBytes": 0,
+      "cnBytes": 0
+    },
+    {
+      "mode": "native",
+      "bytes": 194234,
+      "gzip": 60622,
+      "baseUiBytes": 0,
+      "cnBytes": 0
+    }
+  ],
+  "sandbox": {
+    "stopped": true,
+    "durationMs": 62422,
+    "activeCpuMs": 37389,
+    "ingressBytes": 305874108,
+    "egressBytes": 511178
+  },
+  "ci": {
+    "run": 46200668988,
+    "conclusion": "success"
+  },
+  "limits": [
+    "Private ESM package, not npm published. Root remains styled for compatibility; React 19 peer range, actual tested 19.2.5.",
+    "Independent consumer pins direct versions but no separate frozen consumer lock. Builder tested via attribution dependencies plus pinned compiler/types; CI uses root frozen pnpm lock.",
+    "Headless and native reference fixtures are small and not behavior-equivalent. Mixed bundle uses a different fixture, not comparable with headless. No timing claim.",
+    "SSR is renderToString, no Next.js hydration, physical devices, visual validation, other bundler or CJS checks. Styled CSS must be included by consumer."
+  ]
+}

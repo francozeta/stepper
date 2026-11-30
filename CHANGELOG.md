@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Stepper V2 registry candidate
+
+- Stepper uses Base UI for `render` composition and keeps legacy `asChild` hosts. Composed controls forward refs and retain native button defaults.
+- Next and Previous guards share a navigation intent with native controls. Obsolete decisions are discarded, current errors are reported, and pending styled controls retain keyboard focus.
+- Inactive mounted panels preserve form state and stay out of the focus order. Long step labels wrap inside their triggers.
+- `stepper` is the only catalog entry. Previously published demo and onboarding URLs are deprecated compatibility endpoints. Examples remain available in the docs.
+- See the [upgrade guide](https://francozeta-stepper.vercel.app/docs/installation#upgrade-from-the-previous-registry) and [release checklist](docs/v2-release-candidate.md).
+
 ## [0.8.0](https://github.com/francozeta/stepper/compare/v0.7.2...v0.8.0) (2026-05-04)
 
 

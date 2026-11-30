@@ -5,7 +5,6 @@ const siteConfig = {
   url: "https://francozeta-stepper.vercel.app",
   repository: "https://github.com/francozeta/stepper",
   registryItem: "/stepper.json",
-  registryDemoItem: "/stepper-demo.json",
 };
 
 function absoluteUrl(pathname: string) {

@@ -3,16 +3,27 @@ import path from "node:path";
 
 import {
   accessibilityNotes,
+  anatomyParts,
   apiComponents,
   checkoutExampleCode,
+  compositionMigrationCode,
+  compositionMigrationNotes,
+  contentProps,
   controlledSnippet,
   flowArchitecture,
   gettingStartedSnippet,
+  itemHookNotes,
+  itemProps,
+  listProps,
+  navigationGuardNotes,
+  navigationProps,
   reactHookFormAdapterPreviewCode,
   registryInstallSnippet,
+  registryNamespaceConfig,
+  rootProps,
   stepperCompositionTree,
   stepperUsageSnippet,
-  usageSnippet,
+  triggerProps,
   useStepperRows,
   worksWith,
 } from "@/lib/docs";
@@ -43,7 +54,7 @@ const markdownDocs: MarkdownDoc[] = [
     href: "/docs/installation",
     title: "Installation",
     description:
-      "Install Stepper through the shadcn registry and copy the source into your app.",
+      "Install Stepper, run a two-step flow, and choose who owns navigation.",
     file: "installation.mdx",
     body: getGettingStartedMarkdown,
   },
@@ -85,10 +96,11 @@ const markdownDocs: MarkdownDoc[] = [
   {
     slug: "blocks",
     href: "/docs/blocks",
-    title: "Blocks",
+    title: "Examples",
     description:
-      "Copyable Stepper surfaces built around real product workflows.",
+      "Interactive checkout and onboarding examples composed from the Stepper primitive.",
     file: "blocks.mdx",
+    body: getBlocksMarkdown,
   },
   {
     slug: "forms",
@@ -322,35 +334,68 @@ function getReactHookFormAdapterMarkdown() {
 
 function getGettingStartedMarkdown() {
   return [
-    "## Install",
+    "## 1. Install",
     "",
-    "Stepper is installed through the shadcn registry. The CLI copies the component source into your project, so you can customize it directly.",
+    "Start in an existing TypeScript React project with shadcn/ui and Tailwind CSS v4. Use Node.js 22 or newer. Base Nova and Radix Nova have passed installation, TypeScript and server markup checks. Other presets are unverified.",
     "",
     codeBlock("bash", registryInstallSnippet),
     "",
-    "## What gets added",
+    "If the namespace cannot be resolved, merge this entry into the registries object in components.json.",
     "",
-    "The registry installs the Stepper source into your app:",
+    codeBlock("json", registryNamespaceConfig),
     "",
-    "- `components/ui/stepper.tsx`",
+    "You can also install from the direct registry URL.",
     "",
-    "Import it from your local app code:",
+    codeBlock("bash", "npx shadcn@latest add " + absoluteUrl(siteConfig.registryItem)),
     "",
-    codeBlock("tsx", usageSnippet),
+    "## 2. Compose",
     "",
-    "Stepper does not install as a runtime package. After installation, the source belongs to your project.",
+    codeBlock("tsx", controlledSnippet),
+    "",
+    "Render SetupStepper in your page. This example demonstrates navigation, not form validation.",
+    "",
+    "## 3. Make it yours",
+    "",
+    "One editable component, normally components/ui/stepper.tsx, using your components.json UI alias. The CLI installs or reuses Base UI and cn. No mandatory form library, Motion, or agent SDK. Base Nova and Radix Nova passed local registry install, TypeScript and markup checks. Other presets are unverified.",
+    "",
     "",
     "## Uncontrolled usage",
     "",
     codeBlock("tsx", gettingStartedSnippet),
     "",
-    "## Controlled usage",
+    "## Workflow ownership",
     "",
-    codeBlock("tsx", controlledSnippet),
+    "Use steps, value and onValueChange for dynamic or externally controlled flows. A missing or disabled controlled value displays the first enabled step without emitting onValueChange. Keep field state, authorization and submission in the app. onBeforeNext only guards that control.",
+    "",
+    "## Upgrade from the previous registry",
+    "",
+    "1. Save any customized Stepper source, install the primitive on a temporary branch, and carry forward your changes after reviewing the diff. The CLI uses your existing UI alias.",
+    "2. Existing asChild compositions are supported. Use Base UI render for new code. Forward props, handlers and ref, and set nativeButton=false for links.",
+    "3. Guarded navigation prevents native link and form defaults, including when accepted. Handle routing and submission in your app. Supply an explicit aria-label or aria-labelledby for panels without matching triggers.",
+    "4. The old stepper-demo and stepper-intent-onboarding item URLs and /r/ aliases are deprecated and available for compatibility through V2. For new flows, install stepper and adapt an [example](" + absoluteUrl("/docs/blocks") + ").",
+  ].join("\n");
+}
+
+function getBlocksMarkdown() {
+  return [
+    "Install the Stepper primitive once and adapt these examples to your application.",
+    "",
+    "- [Compact checkout](" + absoluteUrl("/docs/stepper#checkout-flow") + ") uses local state.",
+    "- [Subscription checkout](" + absoluteUrl("/blocks/subscription-checkout") + ") previews account, payment and confirmation screens with sample data.",
+    "- [Intent onboarding](" + absoluteUrl("/docs/blocks#intent-onboarding") + ") uses local form state and simulated setup.",
   ].join("\n");
 }
 
 function getApiMarkdown() {
+  const propTables = [
+    ["Root props", rootProps],
+    ["List props", listProps],
+    ["Item props", itemProps],
+    ["Trigger props", triggerProps],
+    ["Content props", contentProps],
+    ["Navigation props", navigationProps],
+  ] as const;
+
   return [
     "## Components",
     "",
@@ -359,11 +404,40 @@ function getApiMarkdown() {
         `- \`${component.name}\` (${component.element}): ${component.description}`
     ),
     "",
+    "## Anatomy",
+    "",
+    ...anatomyParts.map((part) => `- **${part.label}** (${part.value}). ${part.help}`),
+    "",
+    "## Updating existing copies",
+    "",
+    compositionMigrationNotes,
+    "",
+    codeBlock("tsx", compositionMigrationCode),
+    "",
+    "## Controlled fallback",
+    "",
+    "A missing or disabled controlled value displays the first enabled step without emitting onValueChange. A guard attached to Continue does not validate direct requests or every other navigation control. The app owns validation and final submission.",
+    "",
+    navigationGuardNotes,
+    "",
+    ...propTables.flatMap(([title, rows]) => [
+      "## " + title,
+      "",
+      ...rows.map((row) => {
+        const defaultValue = "defaultValue" in row ? ` (default \`${row.defaultValue}\`)` : "";
+        return `- \`${row.name}\` (${row.type})${defaultValue}. ${row.description}`;
+      }),
+      "",
+    ]),
     "## useStepper",
     "",
     ...useStepperRows.map(
       (row) => `- \`${row.name}\` - ${row.type}: ${row.description}`
     ),
+    "",
+    "## useStepperItem",
+    "",
+    itemHookNotes,
     "",
     "## Accessibility model",
     "",

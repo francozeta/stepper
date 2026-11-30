@@ -1,0 +1,179 @@
+{
+  "revision": "8339e68a4dc72cf2ce91a01242afdc80b23971a5",
+  "environment": {
+    "browser": "159.0.8154.6",
+    "node": "24.22.3",
+    "react": "19.2.5",
+    "baseUi": "1.4.1",
+    "cn": "0.5.2",
+    "esbuild": "0.28.1",
+    "sandbox": "Vercel",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "reducedMotion": "reduce"
+  },
+  "fields": [
+    "key",
+    "bytes",
+    "gzip",
+    "baseUiBytes",
+    "cnBytes",
+    "coreBytes",
+    "incrementalGzip"
+  ],
+  "rows": [
+    [
+      "native",
+      194428,
+      60681,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      "original-hook",
+      241842,
+      78596,
+      4436,
+      26844,
+      15150,
+      17915
+    ],
+    [
+      "original-styled",
+      241670,
+      78559,
+      4436,
+      26844,
+      15150,
+      17878
+    ],
+    [
+      "gate-hook",
+      198324,
+      62152,
+      0,
+      0,
+      3257,
+      1471
+    ],
+    [
+      "gate-styled",
+      231623,
+      75601,
+      4436,
+      26857,
+      5119,
+      14920
+    ],
+    [
+      "pure-hook",
+      198324,
+      62156,
+      0,
+      0,
+      3257,
+      1475
+    ],
+    [
+      "pure-styled",
+      231721,
+      75643,
+      4436,
+      26857,
+      5217,
+      14962
+    ]
+  ],
+  "metadata": [
+    {
+      "source": "original",
+      "bytes": 55537,
+      "gzip": 21094,
+      "baseUi": 4436,
+      "cn": 26691,
+      "core": 15118,
+      "names": [
+        "StepperNext",
+        null,
+        "It",
+        "wr"
+      ]
+    },
+    {
+      "source": "gate",
+      "bytes": 45402,
+      "gzip": 18159,
+      "baseUi": 4436,
+      "cn": 26678,
+      "core": 4996,
+      "names": [
+        null,
+        null,
+        "dr",
+        "fr"
+      ]
+    },
+    {
+      "source": "pure",
+      "bytes": 45472,
+      "gzip": 18181,
+      "baseUi": 4436,
+      "cn": 26678,
+      "core": 5066,
+      "names": [
+        "StepperNext",
+        null,
+        "fi",
+        "fr"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "source": "original",
+      "mode": "hook",
+      "passed": true
+    },
+    {
+      "source": "original",
+      "mode": "styled",
+      "passed": true
+    },
+    {
+      "source": "gate",
+      "mode": "hook",
+      "passed": true
+    },
+    {
+      "source": "gate",
+      "mode": "styled",
+      "passed": true
+    },
+    {
+      "source": "pure",
+      "mode": "hook",
+      "passed": true
+    },
+    {
+      "source": "pure",
+      "mode": "styled",
+      "passed": true
+    }
+  ],
+  "sandbox": {
+    "stopped": true,
+    "durationMs": 97452,
+    "activeCpuMs": 38170,
+    "ingressBytes": 272287554,
+    "egressBytes": 384041
+  },
+  "limitations": [
+    "Two harness failures corrected in the same VM: deferred swap and attached rather than visible marker; final run passed 6/6.",
+    "No timing, full visual or real backend claims. Native is not equivalent guard semantics.",
+    "Pure aliases preserve StepperNext explicit displayName, not all internal names or StepperProvider (which had no explicit metadata). Metadata variants remain diagnostic."
+  ]
+}

@@ -1,0 +1,77 @@
+"use client";
+import * as React from "react";
+import Link from "next/link";
+import {Stepper,StepperList,StepperItem,StepperContent,StepperNext,StepperPrevious,useStepper as useRegistry} from "@/components/ui/stepper";
+import {StepperProvider,useStepper,useStepperNavigation} from "@francozeta/stepper/headless";
+import {StepperContent as StyledContent,StepperNext as StyledNext,StepperPrevious as StyledPrevious} from "@francozeta/stepper/styled";
+const steps=[{value:"account"},{value:"profile"},{value:"review"}] as const;
+const labels = {
+  account: "Account",
+  profile: "Profile",
+  review: "Review " + "VeryLongWorkspaceIdentifier".repeat(4),
+};
+
+function useGuard(){
+  const pending=React.useRef<((v:boolean)=>void)|null>(null);
+  const [requests, setRequests] = React.useState(0);
+  const guard=()=>new Promise<boolean>(resolve=>{
+    pending.current?.(false);
+    pending.current=resolve;
+    setRequests(count => count + 1);
+  });
+  const settle=(v:boolean)=>{pending.current?.(v);pending.current=null};
+  return {guard,settle,requests};
+}
+function RegistryControls(){
+  const {value}=useRegistry();
+  const {guard,settle,requests}=useGuard();
+  const [submissions, setSubmissions] = React.useState(0);
+  return <>
+    <p role="status">{value}</p>
+    <form aria-label="Navigation controls" data-submissions={submissions} data-requests={requests}
+      className="flex flex-wrap gap-2" onSubmit={event => {
+        event.preventDefault();
+        setSubmissions(count => count + 1);
+      }}>
+      <StepperPrevious>Back</StepperPrevious>
+      <StepperNext nativeButton={false} render={<Link href="#escaped"/>} onBeforeNext={guard}>Guarded continue</StepperNext>
+      <StepperNext render={<button type="submit" />} onBeforeNext={guard}>Guarded submit</StepperNext>
+      <StepperNext asChild onBeforeNext={guard}><button type="submit">Legacy guarded submit</button></StepperNext>
+      <StepperPrevious render={<button type="submit" />}>Unguarded submit</StepperPrevious>
+      <button type="button" onClick={()=>settle(false)}>Deny</button>
+      <button type="button" onClick={()=>settle(true)}>Allow</button>
+    </form>
+  </>;
+}
+export function RegistryFlow(){
+  return <section aria-label="Registry flow" className="grid min-w-0 gap-4">
+    <h1>Registry flow</h1>
+    <Stepper steps={steps} defaultValue="profile" className="min-w-0">
+      <StepperList>{steps.map(s=><StepperItem key={s.value} value={s.value}>{labels[s.value]}</StepperItem>)}</StepperList>
+      {steps.map(step => <StepperContent key={step.value} value={step.value} keepMounted className="min-h-32">
+        <p>{step.value} content</p>
+        {step.value === "profile" && <label>Draft <input className="border p-2 text-base" defaultValue="" /></label>}
+      </StepperContent>)}
+      <RegistryControls/>
+    </Stepper>
+  </section>;
+}
+function PackageControls(){
+  const {value}=useStepper();const {guard,settle}=useGuard();const next=useStepperNavigation({direction:"next",onBeforeNavigate:guard});const [ready,setReady]=React.useState(false);
+  React.useEffect(()=>setReady(true),[]);
+  return <div data-ready={ready}><p role="status">{value}</p><div className="flex flex-wrap gap-2"><StyledPrevious>Back</StyledPrevious><button type="button" disabled={next.disabled} aria-busy={next.pending||undefined} onClick={next.onClick}>Native continue</button><StyledNext>Styled continue</StyledNext><button type="button" onClick={()=>settle(false)}>Deny</button><button type="button" onClick={()=>settle(true)}>Allow</button></div></div>
+}
+export function PackageFlow(){
+  const heading = React.useId();
+  return <section aria-label="Package flow" className="grid gap-4">
+    <h2>Package flow</h2>
+    <StepperProvider steps={steps} defaultValue="profile">
+      <StyledContent value="profile" aria-labelledby={heading}>
+        <h3 id={heading}>Package profile</h3>
+      </StyledContent>
+      <StyledContent value="account" aria-label="Package account">Account content</StyledContent>
+      <StyledContent value="review" aria-label="Package review">Review content</StyledContent>
+      <PackageControls/>
+    </StepperProvider>
+  </section>;
+}

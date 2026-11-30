@@ -47,6 +47,10 @@ export const tokens = [
   </div>
 </Section>
 
+<Section title="Keep your design system" description="Base Nova and Radix Nova have been tested; other presets are unverified. Use your existing theme tokens, className overrides and local component source. The Stepper core uses Base UI for composition.">
+  <p className="text-sm leading-relaxed text-muted-foreground">The default registry uses cn for class conflict resolution. Reuse the same cn package when your app already imports it. If you supply a matching compiled helper, include installed Stepper classes in its scan and use that implementation throughout the route to avoid bundling both. Legacy merge helpers can differ on logical inset overrides. Preserve visible keyboard focus, disabled states and reduced motion when restyling.</p>
+</Section>
+
 <Section
   title="Theme token overrides"
   description="Stepper reads the same semantic tokens as the rest of your shadcn/ui project."

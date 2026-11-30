@@ -1,18 +1,27 @@
 ---
-title: "Blocks"
-description: "Copyable Stepper surfaces built around real product workflows."
+title: "Examples"
+description: "Interactive checkout and onboarding examples composed from the Stepper primitive."
 eyebrow: "api"
-navTitle: "Blocks"
+navTitle: "Examples"
 navIcon: "boxes"
 ---
 
 import { BlockPreviewCard } from "@/components/block-preview-card";
+import { DocsExample } from "@/components/docs-example";
 import { Section } from "@/components/docs-content";
+import { StepperIntentOnboardingExample } from "@/components/stepper-intent-onboarding";
+import Link from "next/link";
 
 <div className="flex flex-col gap-6">
   <Section
-    title="Checkout block"
-    description="A full product surface that shows Stepper doing real workflow work, without embedding a large demo route in the page."
+    title="Build with Stepper"
+    description="Install the primitive once and adapt these examples to your application."
+  >
+    <Link href="/docs/stepper#checkout-flow" className="text-sm underline underline-offset-4">Try the compact checkout flow</Link>
+  </Section>
+  <Section
+    title="Checkout preview"
+    description="A research preview with account, payment and confirmation screens using sample data."
   >
     <BlockPreviewCard
       imageSrc="/previews/stepper-checkout@2x.png"
@@ -20,12 +29,13 @@ import { Section } from "@/components/docs-content";
       demoHref="/blocks/subscription-checkout"
       codePath="components/stepper-checkout-draft.tsx"
       filename="stepper-checkout.tsx"
-      installCommands={{
-        pnpm: "pnpm dlx shadcn@latest add @stepper/stepper-checkout",
-        npm: "npx shadcn@latest add @stepper/stepper-checkout",
-        yarn: "yarn dlx shadcn@latest add @stepper/stepper-checkout",
-        bun: "bunx --bun shadcn@latest add @stepper/stepper-checkout",
-      }}
     />
   </Section>
+  <DocsExample
+    title="Intent onboarding"
+    description="A workspace flow with local form state and simulated setup."
+    codePath="components/stepper-intent-onboarding.tsx"
+    filename="stepper-intent-onboarding.tsx"
+    preview={<StepperIntentOnboardingExample />}
+  />
 </div>

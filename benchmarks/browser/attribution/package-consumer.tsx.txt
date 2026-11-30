@@ -1,0 +1,30 @@
+import * as React from "react";
+import {createRoot} from "react-dom/client";
+import {StepperProvider,useStepper,useStepperNavigation} from "@francozeta/stepper/headless";
+import {StepperPrevious,StepperNext} from "@francozeta/stepper/styled";
+import {StepperNext as RootNext} from "@francozeta/stepper";
+const steps=[{value:"account"},{value:"profile"},{value:"review"}] as const;
+const events:string[]=[];
+let resolveGuard:(allowed:boolean)=>void;
+let rejectGuard:(error:Error)=>void;
+const guard=()=>{events.push("guard");return new Promise<boolean>((resolve,reject)=>{resolveGuard=resolve;rejectGuard=reject})};
+function Controls(){
+  const {value}=useStepper<"account"|"profile"|"review">();
+  const next=useStepperNavigation({direction:"next",onBeforeNavigate:guard,onGuardError:()=>events.push("error")});
+  return <section aria-label="Setup"><p role="status">{value}</p>
+    <StepperPrevious render={<button/>}>Back</StepperPrevious>
+    <button type="button" disabled={next.disabled} aria-busy={next.pending||undefined} onClick={next.onClick}>Continue</button>
+    <StepperNext render={<button/>}>Styled continue</StepperNext>
+  </section>
+}
+function App(){return <StepperProvider steps={steps} defaultValue="profile" onValueChange={value=>{const stage:"account"|"profile"|"review"=value;events.push(stage)}}><Controls/></StepperProvider>}
+function TypeOnly(){
+  const api=useStepper<"account"|"profile"|"review">();
+  // @ts-expect-error Invalid workflow value.
+  api.setValue("invalid");
+  // @ts-expect-error Explicit steps constrain the initial value.
+  return <StepperProvider steps={steps} defaultValue="invalid"/>;
+}
+void TypeOnly;
+Object.assign(window,{probe:{events,resolve:(v:boolean)=>resolveGuard(v),reject:()=>rejectGuard(new Error("unavailable")),same:RootNext===StepperNext}});
+createRoot(document.getElementById("root")!).render(<App/>);

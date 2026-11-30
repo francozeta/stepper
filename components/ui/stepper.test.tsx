@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { describe, expect, it, vi } from "vitest";
@@ -15,9 +15,11 @@ import {
   StepperList,
   StepperNext,
   StepperPrevious,
+  StepperProvider,
   StepperTrigger,
   useStepper,
   useStepperItem,
+  useStepperNavigation,
   type StepperItemProps,
 } from "@/components/ui/stepper";
 
@@ -54,6 +56,129 @@ function BasicStepper({
 async function waitForSettledEffects() {
   await new Promise((resolve) => setTimeout(resolve, 20));
 }
+
+describe("Stepper presentation boundary (experimental)", () => {
+  const steps = [{ value: "account" }, { value: "billing", disabled: true }, { value: "review" }] as const;
+
+  it("needs no root element, numbered items, hidden list or inherited cursor", async () => {
+    const user = userEvent.setup();
+    function Status() {
+      const { value, currentIndex, totalSteps } = useStepper();
+      return <output>{value} ({currentIndex + 1}/{totalSteps})</output>;
+    }
+    const { container } = render(
+      <StepperProvider steps={steps} defaultValue="account">
+        <Status />
+        <StepperContent value="account" aria-label="Account details">Account content</StepperContent>
+        <StepperContent value="review" aria-labelledby="review-title">
+          <h2 id="review-title">Review details</h2>
+        </StepperContent>
+        <StepperPrevious render={<button />}>Back</StepperPrevious>
+        <StepperNext render={<button />}>Continue</StepperNext>
+      </StepperProvider>
+    );
+    expect(container.querySelector('[data-slot="stepper"], [data-slot="stepper-list"], [data-slot="stepper-indicator"], [data-slot="stepper-separator"]')).toBeNull();
+    expect(container.querySelector('[style*="--stepper-progress"]')).toBeNull();
+    expect(screen.getByRole("region", { name: "Account details" })).not.toHaveAttribute("aria-labelledby");
+    expect(screen.getByText("account (1/3)")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("review (3/3)")).toBeVisible();
+    expect(screen.getByRole("region", { name: "Review details" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("shares the existing intent contract without a visual root", async () => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const onValueChange = vi.fn();
+    function Direct() {
+      const { setValue } = useStepper();
+      return <button onClick={() => setValue("account")}>Stay</button>;
+    }
+    render(<StepperProvider steps={steps} value="account" onValueChange={onValueChange}>
+      <StepperNext onBeforeNext={() => new Promise<boolean>(done => { resolve = done; })}>Continue</StepperNext>
+      <Direct />
+    </StepperProvider>);
+    const next = screen.getByRole("button", { name: "Continue" });
+    fireEvent.click(next);
+    expect(next).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Stay" }));
+    resolve?.(true);
+    await waitFor(() => expect(next).not.toHaveAttribute("aria-busy"));
+    expect(onValueChange.mock.calls).toEqual([["account"]]);
+  });
+
+  it("isolates nested explicit providers", async () => {
+    const user = userEvent.setup();
+    function Status({ label }: { label: string }) {
+      const { value } = useStepper();
+      return <output>{label}: {value}</output>;
+    }
+    render(<StepperProvider steps={steps} defaultValue="account">
+      <Status label="Outer" />
+      <StepperProvider steps={[{ value: "one" }, { value: "two" }]} defaultValue="one">
+        <Status label="Inner" />
+        <StepperNext>Inner next</StepperNext>
+      </StepperProvider>
+      <StepperNext>Outer next</StepperNext>
+    </StepperProvider>);
+    await user.click(screen.getByRole("button", { name: "Inner next" }));
+    expect(screen.getByText("Inner: two")).toBeVisible();
+    expect(screen.getByText("Outer: account")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Outer next" }));
+    expect(screen.getByText("Outer: review")).toBeVisible();
+    expect(screen.getByText("Inner: two")).toBeVisible();
+  });
+});
+
+describe("Shared navigation hook (experimental)", () => {
+  const steps = [{ value: "account" }, { value: "profile" }, { value: "review" }] as const;
+  function NativeNext({ guard, onError }: { guard: () => boolean | Promise<boolean>; onError?: (error: unknown) => void }) {
+    const action = useStepperNavigation({ direction: "next", onBeforeNavigate: guard, onGuardError: onError });
+    return <button type="button" disabled={action.disabled} aria-busy={action.pending || undefined} onClick={action.onClick}>Native next</button>;
+  }
+  it("keeps custom controls on the same intent clock as styled controls", async () => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const onValueChange = vi.fn();
+    render(<StepperProvider steps={steps} value="profile" onValueChange={onValueChange}>
+      <NativeNext guard={() => new Promise<boolean>(done => { resolve = done; })} />
+      <StepperPrevious>Styled back</StepperPrevious>
+    </StepperProvider>);
+    const next = screen.getByRole("button", { name: "Native next" });
+    fireEvent.click(next);
+    expect(next).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Styled back" }));
+    resolve?.(true);
+    await waitFor(() => expect(next).toBeEnabled());
+    expect(onValueChange.mock.calls).toEqual([["account"]]);
+  });
+  it("recovers from a rejected native guard and uses the latest committed callback", async () => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const error = new Error("Unavailable");
+    const guard = vi.fn<() => boolean | Promise<boolean>>()
+      .mockRejectedValueOnce(error)
+      .mockImplementationOnce(() => new Promise<boolean>(done => { resolve = done; }));
+    const first = vi.fn(), latest = vi.fn(), onError = vi.fn();
+    const fixture = (onValueChange: (value: string) => void) =>
+      <StepperProvider steps={steps} value="profile" onValueChange={onValueChange}>
+        <NativeNext guard={guard} onError={onError} />
+      </StepperProvider>;
+    const { rerender } = render(fixture(first));
+    const next = screen.getByRole("button", { name: "Native next" });
+    fireEvent.click(next);
+    await waitFor(() => expect(onError).toHaveBeenCalledExactlyOnceWith(error));
+    expect(next).toBeEnabled();
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(guard).toHaveBeenCalledTimes(2);
+    rerender(fixture(latest));
+    resolve?.(true);
+    await waitFor(() => expect(next).toBeEnabled());
+    expect(first).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledExactlyOnceWith("review");
+  });
+});
 
 describe("Stepper", () => {
   it("has no automated accessibility violations in the default markup", async () => {
@@ -112,6 +237,31 @@ describe("Stepper", () => {
     expect(
       payment?.querySelector('[data-slot="stepper-indicator"]')
     ).toHaveTextContent("3");
+  });
+
+  it("keeps item actions current when the controlled owner replaces its callback", () => {
+    const steps = [{ value: "account" }, { value: "profile" }];
+    const first = vi.fn();
+    const latest = vi.fn();
+    function Action() {
+      const { setValue } = useStepperItem();
+      return <button onClick={() => setValue("profile")}>Custom action</button>;
+    }
+    const children = (
+      <StepperList>
+        <StepperItem value="account" defaultTrigger={false}><StepperTrigger>Account</StepperTrigger><Action /></StepperItem>
+        <StepperItem value="profile">Profile</StepperItem>
+      </StepperList>
+    );
+    const view = (onValueChange: (value: string) => void) => (
+      <Stepper steps={steps} value="account" onValueChange={onValueChange}>{children}</Stepper>
+    );
+    const { rerender } = render(view(first));
+    rerender(view(latest));
+    fireEvent.click(screen.getByRole("button", { name: "Custom action" }));
+    fireEvent.click(screen.getByRole("button", { name: /Profile/ }));
+    expect(first).not.toHaveBeenCalled();
+    expect(latest.mock.calls).toEqual([["profile"], ["profile"]]);
   });
 
   it("exposes item state for custom composed indicators", async () => {
@@ -388,6 +538,115 @@ describe("Stepper", () => {
     expect(screen.getByText("Profile content")).toBeVisible();
   });
 
+  it("keeps implicit numbering and navigation when a mounted step is disabled and re-enabled", async () => {
+    const user = userEvent.setup();
+    const fixture = (disabled: boolean) => (
+      <React.StrictMode>
+        <Stepper defaultValue="account">
+          <StepperList>
+            <StepperItem value="account">Account</StepperItem>
+            <StepperItem value="profile" disabled={disabled}>Profile</StepperItem>
+            <StepperItem value="payment">Payment</StepperItem>
+          </StepperList>
+          <StepperNext>Continue</StepperNext>
+          <StepperPrevious>Back</StepperPrevious>
+        </Stepper>
+      </React.StrictMode>
+    );
+
+    const { rerender } = render(fixture(false));
+    const account = screen.getByRole("button", { name: /Account/ });
+    const profile = screen.getByRole("button", { name: /Step 2:\s*Profile/ });
+    const payment = screen.getByRole("button", { name: /Step 3:\s*Payment/ });
+    rerender(fixture(true));
+
+    expect(profile).toHaveAccessibleName(/Step 2:\s*Profile/);
+    expect(profile).toBeDisabled();
+    expect(payment).toHaveAccessibleName(/Step 3:\s*Payment/);
+    account.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(payment).toHaveFocus();
+    expect(account).toHaveAttribute("aria-current", "step");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(payment).toHaveAttribute("aria-current", "step");
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(account).toHaveAttribute("aria-current", "step");
+
+    rerender(fixture(false));
+    account.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(profile).toHaveFocus();
+    expect(account).toHaveAttribute("aria-current", "step");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(profile).toHaveAttribute("aria-current", "step");
+  });
+
+  it("replaces a mounted implicit step value in the same position", async () => {
+    const user = userEvent.setup();
+    const fixture = (value: string) => (
+      <Stepper defaultValue="account">
+        <StepperList>
+          <StepperItem value="account">Account</StepperItem>
+          <StepperItem value={value}>Details</StepperItem>
+          <StepperItem value="payment">Payment</StepperItem>
+        </StepperList>
+        <StepperContent value={value}>{value} content</StepperContent>
+        <StepperNext>Continue</StepperNext>
+        <StepperPrevious>Back</StepperPrevious>
+      </Stepper>
+    );
+
+    const { rerender } = render(fixture("profile"));
+    const account = screen.getByRole("button", { name: /Account/ });
+    const details = screen.getByRole("button", { name: /Step 2:\s*Details/ });
+    const payment = screen.getByRole("button", { name: /Step 3:\s*Payment/ });
+    rerender(fixture("shipping"));
+
+    expect(details).toHaveAccessibleName(/Step 2:\s*Details/);
+    expect(payment).toHaveAccessibleName(/Step 3:\s*Payment/);
+    account.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(details).toHaveFocus();
+    const next = screen.getByRole("button", { name: "Continue" });
+    await user.click(next);
+    expect(screen.getByText("shipping content")).toBeVisible();
+    await user.click(next);
+    expect(payment).toHaveAttribute("aria-current", "step");
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(details).toHaveAttribute("aria-current", "step");
+  });
+
+  it("keeps keyboard and panel relationships distinct for punctuated and empty step values", async () => {
+    const user = userEvent.setup();
+    render(
+      <Stepper defaultValue="payment/card">
+        <StepperList>
+          <StepperItem value="payment/card">Card</StepperItem>
+          <StepperItem value="payment-card">Transfer</StepperItem>
+          <StepperItem value="">Summary</StepperItem>
+        </StepperList>
+        <StepperContent value="payment/card">Card content</StepperContent>
+        <StepperContent value="payment-card">Transfer content</StepperContent>
+      </Stepper>
+    );
+
+    const card = screen.getByRole("button", { name: /Card/ });
+    const transfer = screen.getByRole("button", { name: /Transfer/ });
+    const summary = screen.getByRole("button", { name: /Summary/ });
+    expect(card.id).not.toBe(transfer.id);
+    expect(card).toHaveAttribute("aria-controls", screen.getByText("Card content").id);
+    card.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(transfer).toHaveFocus();
+    await user.keyboard("{Enter}");
+    const panel = screen.getByText("Transfer content");
+    expect(transfer).toHaveAttribute("aria-controls", panel.id);
+    expect(panel).toHaveAttribute("aria-labelledby", transfer.id);
+    await user.keyboard("{ArrowRight}");
+    expect(summary).toHaveFocus();
+    expect(transfer).toHaveAttribute("aria-current", "step");
+  });
+
   it("warns in development when step values are duplicated", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
@@ -407,6 +666,34 @@ describe("Stepper", () => {
     });
 
     warn.mockRestore();
+  });
+
+  it("indexes the first occurrence and warns once per duplicate explicit value", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    function IndexProbe() {
+      const { getStepIndex, steps } = useStepper();
+      return <output data-testid="step-indices">{getStepIndex("a")},{getStepIndex("b")},{getStepIndex("missing")},{steps.length}</output>;
+    }
+
+    try {
+      render(
+        <Stepper steps={[{ value: "a" }, { value: "b" }, { value: "a" }, { value: "a" }, { value: "b" }]}>
+          <IndexProbe />
+        </Stepper>
+      );
+
+      expect(screen.getByTestId("step-indices")).toHaveTextContent("0,1,-1,5");
+      const duplicateWarnings = warn.mock.calls
+        .map(([message]) => String(message))
+        .filter((message) => message.includes("is duplicated"));
+      expect(duplicateWarnings).toEqual([
+        expect.stringContaining('StepperItem value "a" is duplicated'),
+        expect.stringContaining('StepperItem value "b" is duplicated'),
+      ]);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("warns in development when content references a missing step value", async () => {
@@ -526,6 +813,113 @@ describe("Stepper", () => {
     );
 
     expect(screen.getAllByRole("button", { name: /Account/ })).toHaveLength(1);
+  });
+
+  it("keeps the native trigger and focus when switching to equivalent composition", () => {
+    const steps = [{ value: "account" }, { value: "profile" }];
+    const view = (composed: boolean) => (
+      <Stepper steps={steps} value="account">
+        <StepperList>
+          <StepperItem value="account" defaultTrigger={false}>
+            <StepperTrigger render={composed ? <button /> : undefined}>
+              <StepperLabel>Account</StepperLabel>
+            </StepperTrigger>
+          </StepperItem>
+          <StepperItem value="profile">Profile</StepperItem>
+        </StepperList>
+        <StepperContent value="account">Account content</StepperContent>
+      </Stepper>
+    );
+    const { rerender } = render(view(false));
+    const trigger = screen.getByRole("button", { name: "Account" });
+    trigger.focus();
+    expect(trigger).toHaveAttribute("type", "button");
+    rerender(view(true));
+    expect(screen.getByRole("button", { name: "Account" })).toBe(trigger);
+    expect(trigger).toHaveFocus();
+    rerender(view(false));
+    expect(screen.getByRole("button", { name: "Account" })).toBe(trigger);
+    expect(trigger).toHaveFocus();
+  });
+
+  it("composes Base UI render buttons and preserves native semantics", async () => {
+    const user = userEvent.setup();
+    render(
+      <Stepper defaultValue="account">
+        <StepperList>
+          <StepperItem value="account">Account</StepperItem>
+          <StepperItem value="payment" defaultTrigger={false}>
+            <StepperTrigger render={<button className="custom-trigger" />}>
+              Payment
+            </StepperTrigger>
+          </StepperItem>
+        </StepperList>
+        <StepperContent value="account">Account content</StepperContent>
+        <StepperContent value="payment" render={<section />}>Payment content</StepperContent>
+        <StepperNext render={<button>Continue</button>} />
+      </Stepper>
+    );
+    const next = screen.getByRole("button", { name: "Continue" });
+    expect(next).toHaveAttribute("type", "button");
+    await user.click(next);
+    const trigger = screen.getByRole("button", { name: "Payment" });
+    expect(trigger).toHaveClass("custom-trigger");
+    expect(trigger).toHaveAttribute("aria-current", "step");
+    expect(screen.getByText("Payment content").tagName).toBe("SECTION");
+    expect(next).toBeDisabled();
+  });
+
+  it.each(["render", "asChild"] as const)("merges %s refs and lets host handlers veto navigation", (composition) => {
+    const stepperRef = React.createRef<HTMLButtonElement>();
+    const hostRef = React.createRef<HTMLButtonElement>();
+    const panelRef = React.createRef<HTMLDivElement>();
+    const events: string[] = [];
+    let veto = true;
+    const host = <button type="button" ref={hostRef} onClick={event => {
+      events.push("host");
+      if (veto) event.preventDefault();
+    }}>Continue</button>;
+    render(
+      <Stepper steps={[{ value: "account" }, { value: "review" }]} value="account"
+        onValueChange={value => events.push(value)}>
+        <StepperContent value="account" ref={panelRef}>Account content</StepperContent>
+        <StepperNext ref={stepperRef} onClick={() => events.push("control")}
+          {...(composition === "render" ? { render: host } : { asChild: true, children: host })} />
+      </Stepper>
+    );
+    const next = screen.getByRole("button", { name: "Continue" });
+    expect(stepperRef.current).toBe(next);
+    expect(hostRef.current).toBe(next);
+    expect(panelRef.current).toBe(screen.getByText("Account content"));
+    fireEvent.click(next);
+    expect(events).toEqual(["host", "control"]);
+    veto = false;
+    fireEvent.click(next);
+    expect(events).toEqual(["host", "control", "host", "control", "review"]);
+  });
+
+  it("keeps disabled render links from navigating", async () => {
+    const user = userEvent.setup();
+    render(
+      <Stepper defaultValue="account">
+        <StepperList>
+          <StepperItem value="account">Account</StepperItem>
+          <StepperItem value="payment" defaultTrigger={false} disabled>
+            <StepperTrigger nativeButton={false} render={<a href="/payment" />}>
+              Payment
+            </StepperTrigger>
+          </StepperItem>
+        </StepperList>
+        <StepperContent value="account">Account content</StepperContent>
+        <StepperContent value="payment">Payment content</StepperContent>
+      </Stepper>
+    );
+    const link = screen.getByRole("link", { name: "Payment" });
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).toHaveAttribute("tabindex", "-1");
+    expect(link).not.toHaveAttribute("type");
+    await user.click(link);
+    expect(screen.getByText("Account content")).toBeVisible();
   });
 
   it("keeps disabled asChild triggers unfocusable and prevents navigation", async () => {
@@ -898,10 +1292,12 @@ describe("Stepper", () => {
 
     expect(profileContent).toBeInTheDocument();
     expect(profilePanel).toHaveAttribute("hidden");
+    expect(profilePanel).toHaveAttribute("inert");
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(profilePanel).not.toHaveAttribute("hidden");
+    expect(profilePanel).not.toHaveAttribute("inert");
   });
 
   it("runs an async guard before moving to the next step", async () => {
@@ -957,6 +1353,8 @@ describe("Stepper", () => {
     fireEvent.click(button);
     fireEvent.click(button);
 
+    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
     expect(onBeforeNext).toHaveBeenCalledOnce();
 
     resolveGuard?.(true);
@@ -966,7 +1364,204 @@ describe("Stepper", () => {
     });
   });
 
-  it("moves focus between triggers with keyboard navigation without changing the current step", async () => {
+  it("ignores a guard that resolves after the user changes steps", async () => {
+    let resolveGuard: ((allowed: boolean) => void) | undefined;
+    const guard = () => new Promise<boolean>((resolve) => { resolveGuard = resolve; });
+    const user = userEvent.setup();
+    render(
+      <Stepper defaultValue="account">
+        <StepperList>
+          <StepperItem value="account">Account</StepperItem>
+          <StepperItem value="profile">Profile</StepperItem>
+          <StepperItem value="review">Review</StepperItem>
+        </StepperList>
+        <StepperContent value="account">Account content</StepperContent>
+        <StepperContent value="profile">Profile content</StepperContent>
+        <StepperContent value="review">Review content</StepperContent>
+        <StepperNext onBeforeNext={guard}>Continue</StepperNext>
+      </Stepper>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: /Review/ }));
+    resolveGuard?.(true);
+    await waitForSettledEffects();
+    expect(screen.getByText("Review content")).toBeVisible();
+    expect(screen.queryByText("Profile content")).not.toBeInTheDocument();
+  });
+
+  it("keeps the latest guarded navigation intent across different controls", async () => {
+    let resolveNext: ((allowed: boolean) => void) | undefined;
+    let resolvePrevious: ((allowed: boolean) => void) | undefined;
+    const onValueChange = vi.fn();
+
+    render(
+      <Stepper value="profile" steps={[{ value: "account" }, { value: "profile" }, { value: "review" }]} onValueChange={onValueChange}>
+        <StepperPrevious onBeforePrevious={() => new Promise<boolean>((resolve) => { resolvePrevious = resolve; })}>Back</StepperPrevious>
+        <StepperNext onBeforeNext={() => new Promise<boolean>((resolve) => { resolveNext = resolve; })}>Continue</StepperNext>
+      </Stepper>
+    );
+
+    const next = screen.getByRole("button", { name: "Continue" });
+    const back = screen.getByRole("button", { name: "Back" });
+    fireEvent.click(next);
+    expect(next).toHaveAttribute("aria-busy", "true");
+    expect(next).toHaveAttribute("data-pending");
+    fireEvent.click(back);
+    resolveNext?.(true);
+    await waitFor(() => expect(next).not.toHaveAttribute("aria-busy"));
+    expect(next).not.toHaveAttribute("aria-busy");
+    expect(onValueChange).not.toHaveBeenCalled();
+    resolvePrevious?.(true);
+    await waitFor(() => expect(back).not.toHaveAttribute("aria-busy"));
+    expect(onValueChange.mock.calls).toEqual([["account"]]);
+  });
+
+  it("keeps a rejected previous request current and discards an older success resolved last", async () => {
+    const nextGuard = Promise.withResolvers<boolean>();
+    const previousGuard = Promise.withResolvers<boolean>();
+    const onValueChange = vi.fn();
+    render(
+      <React.StrictMode>
+        <Stepper steps={[{ value: "account" }, { value: "profile" }, { value: "review" }]}
+          value="profile" onValueChange={onValueChange}>
+          <StepperNext onBeforeNext={() => nextGuard.promise}>Continue</StepperNext>
+          <StepperPrevious onBeforePrevious={() => previousGuard.promise}>Back</StepperPrevious>
+        </Stepper>
+      </React.StrictMode>
+    );
+    const next = screen.getByRole("button", { name: "Continue" });
+    const previous = screen.getByRole("button", { name: "Back" });
+    fireEvent.click(next);
+    fireEvent.click(previous);
+    await act(async () => previousGuard.resolve(false));
+    expect(previous).not.toHaveAttribute("aria-busy");
+    expect(next).toHaveAttribute("aria-busy", "true");
+    await act(async () => nextGuard.resolve(true));
+    expect(next).not.toHaveAttribute("aria-busy");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it.each(["resolve", "reject"] as const)("ignores an obsolete previous guard that settles after unmount (%s)", async (settle) => {
+    const guard = Promise.withResolvers<boolean>();
+    const onValueChange = vi.fn();
+    const onGuardError = vi.fn();
+    const { unmount } = render(
+      <React.StrictMode>
+        <StepperProvider steps={[{ value: "account" }, { value: "review" }]}
+          value="review" onValueChange={onValueChange}>
+          <StepperPrevious onBeforePrevious={() => guard.promise} onGuardError={onGuardError}>Back</StepperPrevious>
+        </StepperProvider>
+      </React.StrictMode>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    unmount();
+    await act(async () => settle === "resolve" ? guard.resolve(true) : guard.reject(new Error("Obsolete")));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onGuardError).not.toHaveBeenCalled();
+  });
+
+  it("invalidates a guard when reordered and disabled steps change its target", async () => {
+    const guard = Promise.withResolvers<boolean>();
+    const onValueChange = vi.fn();
+    const steps = [{ value: "account" }, { value: "profile" }, { value: "review" }];
+    const view = (orderedSteps: Array<{ value: string; disabled?: boolean }>, value: string) => (
+      <Stepper value={value} steps={orderedSteps} onValueChange={onValueChange}>
+        <StepperContent value={value} aria-label="Current panel">{value}</StepperContent>
+        <StepperPrevious onBeforePrevious={() => guard.promise}>Back</StepperPrevious>
+      </Stepper>
+    );
+    const { rerender } = render(view(steps, "review"));
+    const back = screen.getByRole("button", { name: "Back" });
+    fireEvent.click(back);
+    rerender(view([{ value: "profile", disabled: true }, steps[0], steps[2]], "review"));
+    rerender(view(steps, "profile"));
+    await act(async () => guard.resolve(true));
+    expect(back).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("region", { name: "Current panel" })).toHaveTextContent("profile");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("invalidates a pending guard on a newer direct request even before a controlled commit", async () => {
+    let resolveGuard: ((allowed: boolean) => void) | undefined;
+    const onValueChange = vi.fn();
+    function DirectRequest() {
+      const { setValue } = useStepper();
+      return <button type="button" onClick={() => setValue("review")}>Review directly</button>;
+    }
+
+    render(
+      <Stepper value="account" steps={[{ value: "account" }, { value: "profile" }, { value: "review" }]} onValueChange={onValueChange}>
+        <StepperNext onBeforeNext={() => new Promise<boolean>((resolve) => { resolveGuard = resolve; })}>Continue</StepperNext>
+        <DirectRequest />
+      </Stepper>
+    );
+    const next = screen.getByRole("button", { name: "Continue" });
+    fireEvent.click(next);
+    fireEvent.click(screen.getByRole("button", { name: "Review directly" }));
+    resolveGuard?.(true);
+    await waitFor(() => expect(next).toBeEnabled());
+    expect(onValueChange.mock.calls).toEqual([["review"]]);
+  });
+
+  it("ignores a guard when its destination is replaced", async () => {
+    let resolveGuard: ((allowed: boolean) => void) | undefined;
+    const guard = () => new Promise<boolean>((resolve) => { resolveGuard = resolve; });
+    const onValueChange = vi.fn();
+    const fixture = (middle: string) => (
+      <Stepper value="account" onValueChange={onValueChange}
+        steps={[{ value: "account" }, { value: middle }, { value: "review" }]}>
+        <StepperList>
+          <StepperItem value="account">Account</StepperItem>
+          <StepperItem value={middle}>{middle}</StepperItem>
+          <StepperItem value="review">Review</StepperItem>
+        </StepperList>
+        <StepperNext onBeforeNext={guard}>Continue</StepperNext>
+      </Stepper>
+    );
+    const { rerender } = render(fixture("profile"));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    rerender(fixture("shipping"));
+    resolveGuard?.(true);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled());
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it.each(["next", "previous"] as const)("ignores %s validation after the control is disabled", async (direction) => {
+    let resolveGuard: ((allowed: boolean) => void) | undefined;
+    const guard = () => new Promise<boolean>((resolve) => { resolveGuard = resolve; });
+    const onValueChange = vi.fn();
+    const steps = [{ value: "account" }, { value: "profile" }];
+    const value = direction === "next" ? "account" : "profile";
+    const fixture = (disabled: boolean) => (
+      <Stepper value={value} steps={steps} onValueChange={onValueChange}>
+        {direction === "next" ? (
+          <StepperNext disabled={disabled} onBeforeNext={guard}>Go</StepperNext>
+        ) : (
+          <StepperPrevious disabled={disabled} onBeforePrevious={guard}>Go</StepperPrevious>
+        )}
+      </Stepper>
+    );
+
+    const { rerender } = render(fixture(false));
+    const button = screen.getByRole("button", { name: "Go" });
+    fireEvent.click(button);
+    rerender(fixture(true));
+    rerender(fixture(false));
+    resolveGuard?.(true);
+
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(onValueChange).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    resolveGuard?.(true);
+    await waitFor(() => expect(onValueChange).toHaveBeenCalledWith(
+      direction === "next" ? "profile" : "account"
+    ));
+  });
+
+  it.each([
+    ["ltr", "ArrowRight"],
+    ["rtl", "ArrowLeft"],
+  ])("moves focus in %s without changing the current step", async (direction, forwardKey) => {
     const user = userEvent.setup();
 
     render(
@@ -988,8 +1583,9 @@ describe("Stepper", () => {
     const account = screen.getByRole("button", { name: /Account/ });
     const profile = screen.getByRole("button", { name: /Profile/ });
 
+    account.style.direction = direction;
     account.focus();
-    await user.keyboard("{ArrowRight}");
+    await user.keyboard(`{${forwardKey}}`);
 
     expect(profile).toHaveFocus();
     expect(screen.getByText("Account content")).toBeVisible();
@@ -997,6 +1593,121 @@ describe("Stepper", () => {
     await user.keyboard("{End}");
 
     expect(profile).toHaveFocus();
+  });
+
+  it.each(["next", "previous"] as const)("uses the latest committed owner callback when a %s guard resolves", async (direction) => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const guard = () => new Promise<boolean>((done) => { resolve = done; });
+    const oldOwner = vi.fn();
+    const newOwner = vi.fn();
+    const steps = [{ value: "account" }, { value: "profile" }];
+    const fixture = (onValueChange: (value: string) => void) => (
+      <Stepper value={direction === "next" ? "account" : "profile"} steps={steps} onValueChange={onValueChange}>
+        {direction === "next" ? <StepperNext onBeforeNext={guard}>Go</StepperNext> :
+          <StepperPrevious onBeforePrevious={guard}>Go</StepperPrevious>}
+      </Stepper>
+    );
+    const { rerender } = render(fixture(oldOwner));
+    const button = screen.getByRole("button", { name: "Go" });
+    fireEvent.click(button);
+    rerender(fixture(newOwner));
+    resolve?.(true);
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(oldOwner).not.toHaveBeenCalled();
+    expect(newOwner).toHaveBeenCalledExactlyOnceWith(direction === "next" ? "profile" : "account");
+  });
+
+  it.each(["throw", "reject"] as const)("reports a guard %s, preserves selection and allows retry", async (kind) => {
+    const error = new Error("Validation unavailable");
+    const onGuardError = vi.fn();
+    const guard = vi.fn<() => boolean | Promise<boolean>>()
+      .mockImplementationOnce(() => {
+        if (kind === "throw") throw error;
+        return Promise.reject(error);
+      })
+      .mockResolvedValueOnce(true);
+    render(
+      <Stepper defaultValue="account" steps={[{ value: "account" }, { value: "profile" }]}>
+        <StepperContent value="account">Account content</StepperContent>
+        <StepperContent value="profile">Profile content</StepperContent>
+        <StepperNext onBeforeNext={guard} onGuardError={onGuardError}>Go</StepperNext>
+      </Stepper>
+    );
+    const button = screen.getByRole("button", { name: "Go" });
+    fireEvent.click(button);
+    await waitFor(() => expect(onGuardError).toHaveBeenCalledExactlyOnceWith(error));
+    expect(button).toBeEnabled();
+    expect(screen.getByText("Account content")).toBeVisible();
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByText("Profile content")).toBeVisible());
+  });
+
+  it("discards an obsolete guard rejection without reporting it", async () => {
+    let reject: ((error: Error) => void) | undefined;
+    const onGuardError = vi.fn();
+    render(
+      <Stepper defaultValue="profile" steps={[{ value: "account" }, { value: "profile" }, { value: "review" }]}>
+        <StepperNext onBeforeNext={() => new Promise<boolean>((_, fail) => { reject = fail; })} onGuardError={onGuardError}>Go</StepperNext>
+        <StepperPrevious>Back</StepperPrevious>
+        <StepperContent value="account">Account content</StepperContent>
+      </Stepper>
+    );
+    const button = screen.getByRole("button", { name: "Go" });
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    reject?.(new Error("Obsolete request"));
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(onGuardError).not.toHaveBeenCalled();
+    expect(screen.getByText("Account content")).toBeVisible();
+  });
+
+  it("logs a current unhandled guard error once, skips stale errors and allows retry", async () => {
+    const error = new Error("Validation unavailable");
+    const obsolete = Promise.withResolvers<boolean>();
+    const guard = vi.fn<() => boolean | Promise<boolean>>()
+      .mockRejectedValueOnce(error).mockReturnValueOnce(obsolete.promise).mockReturnValue(true);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <Stepper steps={[{ value: "account" }, { value: "profile" }, { value: "review" }]} defaultValue="profile">
+          <StepperPrevious>Back</StepperPrevious>
+          <StepperNext onBeforeNext={guard}>Go</StepperNext>
+          <StepperContent value="account" aria-label="Account">Account</StepperContent>
+          <StepperContent value="profile" aria-label="Profile">Profile</StepperContent>
+        </Stepper>
+      );
+      const next = screen.getByRole("button", { name: "Go" });
+      fireEvent.click(next);
+      await waitFor(() => expect(log).toHaveBeenCalledExactlyOnceWith("Stepper navigation guard failed.", error));
+      expect(screen.getByRole("region", { name: "Profile" })).toBeVisible();
+      fireEvent.click(next);
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      await act(async () => obsolete.reject(new Error("Obsolete")));
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("region", { name: "Account" })).toBeVisible();
+      fireEvent.click(next);
+      await screen.findByRole("region", { name: "Profile" });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it.each(["render", "asChild"] as const)("prevents native guarded %s link navigation before validation", async (composition) => {
+    let resolve: ((allowed: boolean) => void) | undefined;
+    const guard = () => new Promise<boolean>((done) => { resolve = done; });
+    const onValueChange = vi.fn();
+    render(
+      <Stepper value="account" steps={[{ value: "account" }, { value: "profile" }]} onValueChange={onValueChange}>
+        {composition === "render" ?
+          <StepperNext render={<a href="#profile" />} nativeButton={false} onBeforeNext={guard}>Go</StepperNext> :
+          <StepperNext asChild onBeforeNext={guard}><a href="#profile">Go</a></StepperNext>}
+      </Stepper>
+    );
+    const link = screen.getByRole("link", { name: "Go" });
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onValueChange).not.toHaveBeenCalled();
+    resolve?.(true);
+    await waitFor(() => expect(onValueChange).toHaveBeenCalledExactlyOnceWith("profile"));
   });
 
   it("adds separators automatically for custom trigger layouts", () => {
@@ -1040,15 +1751,26 @@ describe("Stepper", () => {
       '[data-slot="stepper-separator"]'
     );
 
-    expect(separator).toHaveClass(
-      "group-data-[completed]/stepper-item:after:scale-x-100"
-    );
+    expect(separator?.closest('[data-slot="stepper-item"]')).toHaveStyle("--stepper-connector-fill: 1");
   });
 
-  it("staggers connector transitions when jumping across multiple steps", async () => {
+  it("uses one shared progress cursor for forward and reverse jumps", async () => {
     const user = userEvent.setup();
+    const layoutReads = new Map<number, string>();
+
+    function ReadConnectorTiming() {
+      const { currentIndex } = useStepper();
+      const marker = React.useRef<HTMLSpanElement>(null);
+      React.useLayoutEffect(() => {
+        const root = marker.current?.closest<HTMLElement>('[data-slot="stepper"]');
+        if (root) layoutReads.set(currentIndex, root.style.transitionDuration);
+      }, [currentIndex]);
+      return <span ref={marker} />;
+    }
+
     const { container } = render(
       <Stepper defaultValue="account">
+        <ReadConnectorTiming />
         <StepperList>
           <StepperItem value="account">Account</StepperItem>
           <StepperItem value="profile">Profile</StepperItem>
@@ -1057,16 +1779,33 @@ describe("Stepper", () => {
         </StepperList>
       </Stepper>
     );
-
-    await user.click(screen.getByRole("button", { name: /Step 4:\s*Payment/ }));
-
+    const root = container.querySelector('[data-slot="stepper"]') as HTMLElement;
     const items = container.querySelectorAll('[data-slot="stepper-item"]');
+    expect(root.style.getPropertyValue("--stepper-progress")).toBe("0");
+    await user.click(screen.getByRole("button", { name: /Step 4:\s*Payment/ }));
+    expect(root.style.getPropertyValue("--stepper-progress")).toBe("3");
+    expect(root.style.transitionDuration).toBe("330ms");
+    expect(layoutReads.get(3)).toBe("330ms");
+    expect(items[1]).toHaveStyle("--stepper-connector-index: 1");
+    expect(items[2]).toHaveStyle("--stepper-connector-index: 2");
+    await user.click(screen.getByRole("button", { name: /Step 1:\s*Account/ }));
+    expect(root.style.getPropertyValue("--stepper-progress")).toBe("0");
+    expect(root.style.transitionDuration).toBe("330ms");
+    expect(root).toHaveClass("motion-reduce:transition-none");
+    await user.click(screen.getByRole("button", { name: /Step 2:\s*Profile/ }));
+    expect(root.style.transitionDuration).toBe("110ms");
+  });
 
-    await waitFor(() => {
-      expect(items[0]).toHaveStyle("--stepper-separator-delay: 0ms");
-      expect(items[1]).toHaveStyle("--stepper-separator-delay: 80ms");
-      expect(items[2]).toHaveStyle("--stepper-separator-delay: 160ms");
-    });
+  it("uses an inset visible outline for keyboard focus without changing selection", async () => {
+    const user = userEvent.setup();
+    render(<BasicStepper />);
+    const account = screen.getByRole("button", { name: /Account/ });
+    const profile = screen.getByRole("button", { name: /Profile/ });
+    account.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(profile).toHaveFocus();
+    expect(profile).toHaveClass("focus-visible:outline-offset-[-2px]", "focus-visible:outline-ring");
+    expect(account).toHaveAttribute("aria-current", "step");
   });
 
   it("lets consumers opt out of the default separator explicitly", () => {

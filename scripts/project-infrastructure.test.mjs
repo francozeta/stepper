@@ -44,7 +44,11 @@ describe("project infrastructure", () => {
     const packageJson = await readJson("package.json");
     const registry = await readJson("registry.json");
     const defaultRegistry = await readJson("registry/default/registry.json");
-    const registryItems = defaultRegistry.items;
+    const publicRegistry = await readJson("public/registry.json");
+    const compatibilityItems = await Promise.all([
+      readJson("registry/default/examples/stepper-demo.json"),
+      readJson("registry/default/examples/stepper-intent-onboarding.json"),
+    ]);
 
     expect(packageJson.scripts["registry:build"]).toContain("shadcn build");
     expect(packageJson.scripts["registry:build"]).toContain(
@@ -65,8 +69,8 @@ describe("project infrastructure", () => {
     expect(defaultRegistry).toMatchObject({
       $schema: "https://ui.shadcn.com/schema/registry.json",
     });
-    expect(registryItems).toEqual(
-      expect.arrayContaining([
+    expect(publicRegistry.items.map(({ name }) => name)).toEqual(["stepper"]);
+    expect(defaultRegistry.items).toEqual([
         expect.objectContaining({
           name: "stepper",
           type: "registry:ui",
@@ -77,6 +81,8 @@ describe("project infrastructure", () => {
             }),
           ]),
         }),
+    ]);
+    expect(compatibilityItems).toEqual([
         expect.objectContaining({
           name: "stepper-demo",
           type: "registry:block",
@@ -109,8 +115,7 @@ describe("project infrastructure", () => {
             }),
           ]),
         }),
-      ])
-    );
+    ]);
   });
 
   it("publishes the Stepper core as a single registry file", async () => {
@@ -127,9 +132,16 @@ describe("project infrastructure", () => {
     expect(normalizeLineEndings(publicSource)).toBe(
       normalizeLineEndings(source)
     );
+    expect(registrySource).toContain('import { cn } from "cn"');
+    expect(publicItem.dependencies).toContain("cn@^0.5.2");
+    expect(publicItem.dependencies).not.toContain("@ui-sdk/react");
     expect(registrySource).toContain("function Stepper(");
     expect(registrySource).toContain("function StepperItem<");
     expect(registrySource).toContain("export type {");
+    // Base-style registry transforms strip JSX asChild attributes. Keep
+    // the internal compatibility transport outside that transform.
+    expect(registrySource.match(/legacyAsChild=\{asChild\}/g)).toHaveLength(3);
+    expect(registrySource).not.toContain("asChild={asChild}");
     expect(registrySource).not.toContain("./stepper/");
   });
 
@@ -170,11 +182,6 @@ describe("project infrastructure", () => {
     ].forEach((section) => {
       expect(stepperSource).toContain(section);
     });
-
-    expect(stepperSource).toContain("function useRegisteredSteps");
-    expect(stepperSource).toContain("function useStepperSteps");
-    expect(stepperSource).toContain("function useStepperValue");
-    expect(stepperSource).toContain("function useNavigationButton");
   });
 
   it("automates registry version releases without npm publishing", async () => {
@@ -196,8 +203,9 @@ describe("project infrastructure", () => {
     expect(releaseTagWorkflow).toContain("branches:");
     expect(releaseTagWorkflow).toContain('"v*.*.*-*"');
     expect(releaseTagWorkflow).toContain("gh release create");
-    expect(releaseTagWorkflow).toContain("prerelease=false");
-    expect(releaseTagWorkflow).toContain("make_latest=true");
+    expect(releaseTagWorkflow).toContain("release_flags=(--prerelease --latest=false)");
+    expect(releaseTagWorkflow).toContain('-F "prerelease=$prerelease"');
+    expect(releaseTagWorkflow).toContain('-f "make_latest=$make_latest"');
     expect(verifyWorkflow).toContain("actions/checkout@v6");
     expect(verifyWorkflow).toContain("pnpm/action-setup@v6");
     expect(verifyWorkflow).toContain("actions/setup-node@v6");

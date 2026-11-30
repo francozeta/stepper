@@ -76,6 +76,45 @@ describe("Stepper examples", () => {
     ).not.toBeInTheDocument();
   }, 10000);
 
+  it("keeps validation current and displays the latest draft after returning to a field", async () => {
+    const user = userEvent.setup();
+    render(<StepperExample />);
+
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(await screen.findByText("Enter a workspace name.")).toBeInTheDocument();
+    const workspace = screen.getByText("Workspace").closest('[data-slot="stepper-item"]');
+    expect(workspace).toHaveAttribute("data-error");
+
+    fillWorkspaceFields();
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    await screen.findByText("Choose team defaults");
+    expect(workspace).not.toHaveAttribute("data-error");
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    const invite = await screen.findByLabelText("Invite email");
+    await user.type(invite, "team@example.com");
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(await screen.findByText("team@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Acme - acme")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Back/ }));
+    const returned = await screen.findByLabelText("Invite email");
+    expect(returned).toHaveValue("team@example.com");
+    await user.clear(returned);
+    await user.type(returned, "invalid-email");
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(await screen.findByText("Enter a valid email.")).toBeVisible();
+    await user.clear(returned);
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(await screen.findByText("No invite yet")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Create workspace/ }));
+    expect(await screen.findByText("Workspace created")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Back/ }));
+    await user.type(await screen.findByLabelText("Invite email"), "new@example.com");
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(await screen.findByText("Ready to create")).toBeVisible();
+    expect(screen.queryByText("Workspace created")).not.toBeInTheDocument();
+  }, 15000);
+
   it("marks previous route steps completed when the route preview reaches review", async () => {
     const user = userEvent.setup();
 
