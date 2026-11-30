@@ -1397,7 +1397,7 @@ const nativeButtonProp = {
   name: "nativeButton",
   type: "boolean",
   defaultValue: "!asChild",
-  description: "Set false for a link or other non-button host. Disabled non-button hosts use aria-disabled and leave the tab order.",
+  description: "Set false for a link or other non-button host. Unavailable non-button hosts use aria-disabled and leave the tab order.",
 };
 
 const triggerProps = [

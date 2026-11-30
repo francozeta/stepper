@@ -27,7 +27,7 @@
     "registry:check": "node scripts/build-stepper-registry.mjs --check && shadcn registry validate && shadcn build --output public",
     "test": "vitest run",
     "benchmark": "node scripts/benchmark-stepper.mjs",
-    "typecheck": "pnpm docs:source && tsc --noEmit",
+    "typecheck": "pnpm docs:source && next typegen && tsc --noEmit",
     "check": "pnpm registry:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "commitlint": "commitlint",
     "prepare": "husky"

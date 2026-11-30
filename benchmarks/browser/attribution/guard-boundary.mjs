@@ -88,7 +88,7 @@ try {
       await page.goto(origin+"/names-"+source);
       await page.waitForFunction(()=>window.names);
       const names = await page.evaluate(() => window.names);
-      assert.deepEqual(names.slice(0, 2), source === "gate" ? [null, null] : ["StepperNext", "StepperProvider"]);
+      assert.deepEqual(names.slice(0, 2), source === "gate" ? [undefined, undefined] : ["StepperNext", "StepperProvider"]);
       console.log(JSON.stringify({source,names}));
       for(const mode of ["hook","styled"]){
         const errors=[];const listener=e=>errors.push(e.message);page.on("pageerror",listener);
