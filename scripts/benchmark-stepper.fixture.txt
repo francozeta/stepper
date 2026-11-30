@@ -25,7 +25,7 @@ function sample(impl: Implementation) {
   const started = performance.now();
   for (let i = 0; i < 80; i++) mounted.rerender(view(i % 2 ? "0" : "1"));
   const elapsed = performance.now() - started;
-  expect(mounted.container.querySelector('[aria-current="step"]')?.textContent).toContain("0");
+  expect(mounted.container.querySelector('[aria-current="step"]')?.textContent).toBe("0");
   mounted.unmount();
   return { calls, elapsed };
 }
@@ -67,5 +67,6 @@ it("compares render work and navigation races in the same runtime", async () => 
     candidate: { renders: median(candidate.map(x => x.calls)), medianMs: median(candidate.map(x => x.elapsed)), raceRequests: candidateRace },
   }));
   expect(median(candidate.map(x => x.calls))).toBeLessThan(median(baseline.map(x => x.calls)));
+  expect(baselineRace).toEqual(["2", "1"]);
   expect(candidateRace).toEqual(["2"]);
 }, 60_000);

@@ -15,7 +15,10 @@ const require=createRequire(import.meta.url);
 let browser,server;
 try {
   const core=await readFile(join(repo,"components/ui/stepper.tsx"),"utf8");
-  const lab=(await readFile(join(repo,"components/stepper-anatomy-lab.tsx"),"utf8")).replace('"@/components/ui/stepper"','"./core"');
+  const labSource=await readFile(join(repo,"components/stepper-anatomy-lab.tsx"),"utf8");
+  const coreImport='"@/components/ui/stepper"';
+  assert(labSource.includes(coreImport),"Anatomy lab core import changed");
+  const lab=labSource.replace(coreImport,'"./core"');
   const globals=await readFile(join(repo,"app/globals.css"),"utf8");
   const start=globals.indexOf("@custom-variant dark"),end=globals.indexOf("@keyframes");
   assert(start>=0&&end>start);
@@ -64,6 +67,7 @@ try {
         await next.focus();await next.press("Enter");await section.getByLabel("Location").waitFor();
         await next.click();await section.getByRole("button",{name:"Confirm"}).click();
         await section.getByRole("heading",{name:"Workspace ready"}).waitFor();
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         console.log(JSON.stringify({width:viewport.width,surface:title,passed:true}));
       }
       assert.deepEqual(errors,[]);assert.deepEqual(await page.evaluate(()=>window.hydrationErrors),[]);
@@ -71,5 +75,13 @@ try {
   }
   console.log(JSON.stringify({browser:browser.version(),ssr:true,hydration:true,flows:6,rootless:true,overflow:false}));
 }finally{
-  await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));await rm(work,{recursive:true,force:true});
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      if(server)await new Promise(resolve=>server.close(resolve));
+    } finally {
+      await rm(work,{recursive:true,force:true});
+    }
+  }
 }

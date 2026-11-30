@@ -120,8 +120,8 @@ export async function measureInteractions(browser, name, url, mobile, round) {
     for (let i = 0; i < 3; i++) await cycle(true);
     const after = await metrics();
     const cdpDeltaMs = Object.fromEntries(["ScriptDuration", "LayoutDuration", "RecalcStyleDuration", "TaskDuration"]
-      .filter(key => Number.isFinite(before[key]) && Number.isFinite(after[key]))
-      .map(key => [key, (after[key] - before[key]) * 1000]));
+      .map(key => [key, Number.isFinite(before[key]) && Number.isFinite(after[key])
+        ? (after[key] - before[key]) * 1000 : null]));
     if (errors.length) throw new Error(errors.join("; "));
     return { name, mobile, round, samples, cdpDeltaMs, pageErrors: errors };
   } finally {

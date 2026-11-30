@@ -614,8 +614,9 @@ function StepperExample() {
     valueRef.current = value;
   }, [value]);
 
-  const clearFieldError = React.useCallback(
+  const handleFieldEdit = React.useCallback(
     (field: FieldPath<WorkspaceWizardValues>) => {
+      setSubmitted(false);
       setFieldErrors((current) => {
         if (!current[field]) {
           return current;
@@ -759,7 +760,7 @@ function StepperExample() {
                 placeholder="Acme Design Systems"
                 autoComplete="organization"
                 aria-invalid={Boolean(fieldErrors.workspaceName)}
-                onInput={() => clearFieldError("workspaceName")}
+                onInput={() => handleFieldEdit("workspaceName")}
                 {...form.register("workspaceName")}
               />
             </WizardField>
@@ -775,7 +776,7 @@ function StepperExample() {
                 autoCapitalize="none"
                 autoComplete="off"
                 aria-invalid={Boolean(fieldErrors.workspaceSlug)}
-                onInput={() => clearFieldError("workspaceSlug")}
+                onInput={() => handleFieldEdit("workspaceSlug")}
                 {...form.register("workspaceSlug")}
               />
             </WizardField>
@@ -793,7 +794,7 @@ function StepperExample() {
           <WorkspacePreferences
             form={form}
             fieldErrors={fieldErrors}
-            clearFieldError={clearFieldError}
+            clearFieldError={handleFieldEdit}
           />
         </ExampleContent>
       </StepperContent>
@@ -818,7 +819,7 @@ function StepperExample() {
                 placeholder="teammate@company.com"
                 autoComplete="email"
                 aria-invalid={Boolean(fieldErrors.inviteEmail)}
-                onInput={() => clearFieldError("inviteEmail")}
+                onInput={() => handleFieldEdit("inviteEmail")}
                 {...form.register("inviteEmail")}
               />
             </WizardField>

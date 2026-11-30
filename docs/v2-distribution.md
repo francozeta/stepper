@@ -2,7 +2,7 @@
 
 This closes the presentation-boundary research with a private ESM tarball, not a public release. Canonical source remains components/ui/stepper.tsx; the package build partitions top-level declarations using TypeScript's AST and emits JavaScript and declarations via the existing TypeScript dependency. Registry remains one file. The physical core module has only React runtime imports. Both entrypoints share exactly one core/context module. Existing production displayName assignments remain in the styled module; the provider gets an explicit name in the package.
 
-Root and /styled expose the full existing API for historical npm compatibility; /headless is the opt-in explicit provider and navigation hooks. React/React DOM are peers (React 19 range); Base UI and cn are dependencies so styled installation is not broken. Headless excludes them from its browser output, not necessarily from node_modules. ESM only; no CJS/React 18 promise. Styled users must scan package classes in Tailwind. Precompiled CSS, a second state engine, new runtime dependencies and public publish are out of scope.
+Root and /styled expose the full existing API for historical npm compatibility; /headless is the opt-in explicit provider and navigation hooks. React and React DOM have peer range `^19.2.5`, tested on 19.2.5; Base UI and cn are dependencies so styled installation is not broken. Headless excludes them from its browser output, not necessarily from node_modules. ESM only; no CJS/React 18 promise. Styled users must scan package classes in Tailwind. Precompiled CSS, a second state engine, new runtime dependencies and public publish are out of scope.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -26,7 +26,7 @@ The tiny headless fixture was 61,973 B gzip vs 60,622 B for native React (+1,351
 
 ## Release boundary
 
-Close the exploratory presentation/distribution stage on this evidence. Do not open a new architecture experiment merely to reduce another number. Use the next stage for integrated review: verify #47/#48/#49 compatibility, install the combined registry and tarball in a real Next.js consumer, confirm CSS and hydration, review migration and installation docs, and decide the public package version/dist-tag with the owner. Keep the experimental package private and no production merge or publish until approved. MDS bridge remains unavailable; checked-in contracts used.
+Close the exploratory presentation/distribution stage on this evidence. Do not open a new architecture experiment merely to reduce another number. Use the next stage for integrated review: verify #47/#48/#49 compatibility, install the combined registry and tarball in a real Next.js consumer, confirm CSS and hydration, review migration and installation docs, and review the registry beta tag with the owner. The tarball stays private for V2. MDS bridge remains unavailable; checked-in contracts used.
 
 ## Local styled consumer CSS
 

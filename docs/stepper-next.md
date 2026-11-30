@@ -1,4 +1,6 @@
-# Stepper modernization — Phase 1
+# Stepper modernization history
+
+See the [current release candidate](v2-release-candidate.md) for decisions and release gates.
 
 ## Scope
 
@@ -154,7 +156,7 @@ Next: repeat in production Chromium/WebKit with cold and warm loads, track compr
 
 ## Competitive review — 2026-11-27
 
-CI [run 100](https://github.com/francozeta/stepper/actions/runs/46100276647) passed all 98 tests and the additional baseline comparison. Node 24.15.0, development React/jsdom, 24 steps, 80 updates, seven samples: 1,920 to 160 trigger callbacks, median 61.153 to 34.836 ms, source 40,764 to 33,980 bytes. In the controlled-request race, baseline emitted destinations [2, 1], candidate [2]. These are requests, not commits; no browser performance or competitive timing claim follows. Research page: /drafts/benchmark.
+CI [run 100](https://github.com/francozeta/stepper/actions/runs/46100276647) passed all 98 tests and the additional baseline comparison. Node 24.15.0, development React/jsdom, 24 steps, 80 updates, seven samples: 1,920 to 160 trigger callbacks, median 61.153 to 34.836 ms, source 40,764 to 33,980 bytes. In the controlled-request race, baseline emitted destinations [2, 1], candidate [2]. These are requests, not commits; no browser performance or competitive timing claim follows.
 
 - [Stepperize v8](https://www.stepperize.com/docs/v8/core-concepts/navigation-lifecycle) has typed workflow data, atomic staged commits, async guards and cancellation with AbortSignal. A new navigation while pending returns a pending result; authoritative state updates cancel. It also publishes [performance measurements](https://www.stepperize.com/docs/v8/guides/performance), which must not be numerically compared with our different fixture. Prefer it when the app needs a workflow engine.
 - [Dice UI Base](https://diceui.com/docs/components/base/stepper) has registry source, render composition, string values, validation, completion and keyboard activation options. Closest source-registry comparison; cancellation semantics still need execution.
@@ -169,7 +171,7 @@ An isolated [browser harness](../benchmarks/browser/README.md) adds actual Ark U
 
 ## CI cost and browser runner correction
 
-[Browser comparison run 1](https://github.com/francozeta/stepper/actions/runs/46100877816) installed dependencies but failed during browser installation: the pinned Playwright does not support Ubuntu 26.04 on x64. No comparative results were generated. Pin the isolated runner to Ubuntu 24.04; run this heavyweight workflow only on explicit workflow dispatch, cancel superseded runs on the same ref, and retain artifacts for seven days. Keep Verify and the short internal benchmark automatic. The new manual workflow requires its definition on the default branch for normal dispatch; the current draft is not merged. No rerun initiated. Stepper is public, so standard hosted runners are not a private-repository minutes saving; the opt-in policy reduces redundant work and artifact retention. Private repository pipelines are outside this change.
+[Browser comparison run 1](https://github.com/francozeta/stepper/actions/runs/46100877816) installed dependencies but failed during browser installation: the pinned Playwright does not support Ubuntu 26.04 on x64. No comparative results were generated. The original runner was pinned to Ubuntu 24.04. Later Ubuntu 26.04.1 sandbox runs passed with Playwright 1.65.1. Keep the existing CI image for continuity until the newer image is verified in CI. Run the heavyweight workflow only on explicit workflow dispatch, cancel superseded runs on the same ref, and retain artifacts for seven days. Keep Verify and the short internal benchmark automatic. The new manual workflow requires its definition on the default branch for normal dispatch; the current draft is not merged. No rerun initiated. Stepper is public, so standard hosted runners are not a private-repository minutes saving; the opt-in policy reduces redundant work and artifact retention. Private repository pipelines are outside this change.
 
 ## First competitive Chromium run — 2026-11-27
 

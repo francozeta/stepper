@@ -23,6 +23,7 @@ function App() {
     setConfirmed(false);
   }
   function request(target) {
+    if (target === current.current) return;
     if (target > current.current && (target !== current.current + 1 || !valid(current.current))) {
       setStatus("Check the required field."); return;
     }
@@ -37,8 +38,7 @@ function App() {
     await new Promise(resolve => { pending.current = resolve; });
     pending.current = null;
     setStatus("");
-    // Application-owned revision protection is used only by Ark's async adapter.
-    return true;
+    return version === revision.current;
   }
   function edit(set, value) { revision.current++; set(value); }
   function release() { pending.current?.(); }

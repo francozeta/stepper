@@ -44,7 +44,11 @@ describe("project infrastructure", () => {
     const packageJson = await readJson("package.json");
     const registry = await readJson("registry.json");
     const defaultRegistry = await readJson("registry/default/registry.json");
-    const registryItems = defaultRegistry.items;
+    const publicRegistry = await readJson("public/registry.json");
+    const compatibilityItems = await Promise.all([
+      readJson("registry/default/examples/stepper-demo.json"),
+      readJson("registry/default/examples/stepper-intent-onboarding.json"),
+    ]);
 
     expect(packageJson.scripts["registry:build"]).toContain("shadcn build");
     expect(packageJson.scripts["registry:build"]).toContain(
@@ -65,8 +69,8 @@ describe("project infrastructure", () => {
     expect(defaultRegistry).toMatchObject({
       $schema: "https://ui.shadcn.com/schema/registry.json",
     });
-    expect(registryItems).toEqual(
-      expect.arrayContaining([
+    expect(publicRegistry.items.map(({ name }) => name)).toEqual(["stepper"]);
+    expect(defaultRegistry.items).toEqual([
         expect.objectContaining({
           name: "stepper",
           type: "registry:ui",
@@ -77,6 +81,8 @@ describe("project infrastructure", () => {
             }),
           ]),
         }),
+    ]);
+    expect(compatibilityItems).toEqual([
         expect.objectContaining({
           name: "stepper-demo",
           type: "registry:block",
@@ -109,8 +115,7 @@ describe("project infrastructure", () => {
             }),
           ]),
         }),
-      ])
-    );
+    ]);
   });
 
   it("publishes the Stepper core as a single registry file", async () => {
@@ -198,8 +203,9 @@ describe("project infrastructure", () => {
     expect(releaseTagWorkflow).toContain("branches:");
     expect(releaseTagWorkflow).toContain('"v*.*.*-*"');
     expect(releaseTagWorkflow).toContain("gh release create");
-    expect(releaseTagWorkflow).toContain("prerelease=false");
-    expect(releaseTagWorkflow).toContain("make_latest=true");
+    expect(releaseTagWorkflow).toContain("release_flags=(--prerelease --latest=false)");
+    expect(releaseTagWorkflow).toContain('-F "prerelease=$prerelease"');
+    expect(releaseTagWorkflow).toContain('-f "make_latest=$make_latest"');
     expect(verifyWorkflow).toContain("actions/checkout@v6");
     expect(verifyWorkflow).toContain("pnpm/action-setup@v6");
     expect(verifyWorkflow).toContain("actions/setup-node@v6");

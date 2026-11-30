@@ -13,6 +13,7 @@ export type State = {
   history: Entry[];
 };
 export const initialState: State = { stage: "account", revision: 0, workspace: "", updates: false, history: [] };
+export const workspaceRequiredMessage = "Enter a workspace name before continuing.";
 
 export type Action = Request | { type: "workspace"; value: string } | { type: "updates"; value: boolean };
 
@@ -30,7 +31,7 @@ export function handoffReducer(state: State, action: Action): State {
   } else if (target === state.stage) {
     return state;
   } else if (target !== "account" && !state.workspace.trim()) {
-    reason = "Enter a workspace name before continuing.";
+    reason = workspaceRequiredMessage;
   } else if (stages.indexOf(target) > stages.indexOf(state.stage) + 1) {
     reason = "Complete the intermediate stage first.";
   }

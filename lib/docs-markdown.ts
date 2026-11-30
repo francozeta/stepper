@@ -54,7 +54,7 @@ const markdownDocs: MarkdownDoc[] = [
     href: "/docs/installation",
     title: "Installation",
     description:
-      "Install Stepper through the shadcn registry and copy the source into your app.",
+      "Install Stepper, run a two-step flow, and choose who owns navigation.",
     file: "installation.mdx",
     body: getGettingStartedMarkdown,
   },
@@ -96,9 +96,9 @@ const markdownDocs: MarkdownDoc[] = [
   {
     slug: "blocks",
     href: "/docs/blocks",
-    title: "Blocks",
+    title: "Examples",
     description:
-      "Copyable Stepper surfaces built around real product workflows.",
+      "Interactive checkout and onboarding examples composed from the Stepper primitive.",
     file: "blocks.mdx",
     body: getBlocksMarkdown,
   },
@@ -336,7 +336,7 @@ function getGettingStartedMarkdown() {
   return [
     "## 1. Install",
     "",
-    "Start in an existing TypeScript React project with shadcn/ui and Tailwind CSS v4. Node.js 22 or newer is required. Keep your current preset; Base Nova is not required. Base UI is an internal composition dependency.",
+    "Start in an existing TypeScript React project with shadcn/ui and Tailwind CSS v4. Use Node.js 22 or newer. Base Nova and Radix Nova have passed installation, TypeScript and server markup checks. Other presets are unverified.",
     "",
     codeBlock("bash", registryInstallSnippet),
     "",
@@ -346,7 +346,7 @@ function getGettingStartedMarkdown() {
     "",
     "You can also install from the direct registry URL.",
     "",
-    codeBlock("bash", "npx shadcn@latest add " + absoluteUrl("/r/stepper.json")),
+    codeBlock("bash", "npx shadcn@latest add " + absoluteUrl(siteConfig.registryItem)),
     "",
     "## 2. Compose",
     "",
@@ -365,25 +365,24 @@ function getGettingStartedMarkdown() {
     "",
     "## Workflow ownership",
     "",
-    "Use steps, value and onValueChange for dynamic or externally controlled flows. A missing or disabled controlled value displays the first enabled step without emitting onValueChange. Keep field state, authorization and submission in the app. onBeforeNext only guards that control, not every navigation path. Use render for new custom composition; asChild is deprecated."
+    "Use steps, value and onValueChange for dynamic or externally controlled flows. A missing or disabled controlled value displays the first enabled step without emitting onValueChange. Keep field state, authorization and submission in the app. onBeforeNext only guards that control.",
+    "",
+    "## Upgrade from the previous registry",
+    "",
+    "1. Save any customized Stepper source, install the primitive on a temporary branch, and carry forward your changes after reviewing the diff. The CLI uses your existing UI alias.",
+    "2. Existing asChild compositions are supported. Use Base UI render for new code. Forward props, handlers and ref, and set nativeButton=false for links.",
+    "3. Guarded navigation prevents native link and form defaults, including when accepted. Handle routing and submission in your app. Supply an explicit aria-label or aria-labelledby for panels without matching triggers.",
+    "4. The old stepper-demo and stepper-intent-onboarding item URLs and /r/ aliases are deprecated and available for compatibility through V2. For new flows, install stepper and adapt an [example](" + absoluteUrl("/docs/blocks") + ").",
   ].join("\n");
 }
 
 function getBlocksMarkdown() {
   return [
-    "## Installable examples",
+    "Install the Stepper primitive once and adapt these examples to your application.",
     "",
-    codeBlock("bash", "npx shadcn@latest add @stepper/stepper-demo"),
-    "",
-    "Render the default export from stepper-demo.tsx in your components alias. The styled checkout demo uses local state. Base Nova and Radix Nova passed installation and a server markup smoke test.",
-    "",
-    codeBlock("bash", "npx shadcn@latest add @stepper/stepper-intent-onboarding"),
-    "",
-    "Render the named export StepperIntentOnboardingExample from stepper-intent-onboarding.tsx in your components alias. The example uses local form state and simulated setup, and installs its form and icon dependencies with the block. Base Nova and Radix Nova passed installation and a server markup smoke test.",
-    "",
-    "## Research preview",
-    "",
-    "[Subscription checkout](" + absoluteUrl("/blocks/subscription-checkout") + ") is a research preview, not an installable registry item. Do not invent an install command for it.",
+    "- [Compact checkout](" + absoluteUrl("/docs/stepper#checkout-flow") + ") uses local state.",
+    "- [Subscription checkout](" + absoluteUrl("/blocks/subscription-checkout") + ") previews account, payment and confirmation screens with sample data.",
+    "- [Intent onboarding](" + absoluteUrl("/docs/blocks#intent-onboarding") + ") uses local form state and simulated setup.",
   ].join("\n");
 }
 

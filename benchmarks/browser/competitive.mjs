@@ -21,6 +21,7 @@ const smoke = process.argv.includes("--smoke");
 const react = process.argv.includes("--react");
 const cpu = process.argv.includes("--cpu");
 const guard = process.argv.includes("--guard");
+const stepperOnly = process.argv.includes("--stepper-only");
 assert(Number(smoke) + Number(react) + Number(cpu) + Number(guard) <= 1, "Select at most one measurement mode");
 const mode = smoke ? "smoke" : react ? "react" : cpu ? "cpu" : guard ? "guard" : "timing";
 const captureCpu = cpu || guard;
@@ -34,7 +35,7 @@ const lock = await readFile(join(here, "package-lock.json"));
 const versions = Object.fromEntries(Object.entries(JSON.parse(lock).packages)
   .filter(([path]) => path.startsWith("node_modules/") && !path.slice(13).includes("/node_modules/"))
   .map(([path, pkg]) => [path.slice(13), pkg.version]));
-const names = captureCpu ? ["stepper-before", "stepper"] : Object.keys(adapters);
+const names = captureCpu || stepperOnly ? ["stepper-before", "stepper"] : Object.keys(adapters);
 await mkdir(out, { recursive: true });
 await put("fixture.tsx", react ? fixture.replace('"react-dom/client"', '"react-dom/profiling"') : fixture);
 
@@ -90,7 +91,9 @@ function attribute(profile, map, bundle) {
     const source = position?.source;
     const pkg = source?.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/)?.[1];
     const group = pkg ?? source?.split("/").at(-1) ?? (frame.functionName.startsWith("(") ? frame.functionName : "browser/automation");
-    groups[group] = (groups[group] ?? 0) + (profile.timeDeltas[i] ?? 0) / 1000;
+    // Attribute the interval until the next sample to this leaf. The last
+    // sample has no observed successor, so its interval is unavailable.
+    groups[group] = (groups[group] ?? 0) + (profile.timeDeltas[i + 1] ?? 0) / 1000;
   }
   return groups;
 }
@@ -119,8 +122,8 @@ try {
     variants[name] = { bytes, adapterLines: adapter.trim().split("\n").length, rounds: [] };
   }
 
-  const count = smoke ? 1 : names.length * (react ? 1 : captureCpu ? 3 : 2);
-  for (const mobile of react || captureCpu ? [true] : [false, true]) {
+  const count = smoke ? 1 : react ? names.length : captureCpu ? names.length * 3 : stepperOnly ? 12 : names.length * 2;
+  for (const mobile of react || captureCpu || stepperOnly ? [true] : [false, true]) {
     for (let round = 0; round < count; round++) {
       const order = (mobile ? [...names].reverse() : names).slice();
       if (round >= names.length) order.reverse();
@@ -155,6 +158,7 @@ try {
   }
   await put(mode + ".json", JSON.stringify({
     revision: git("rev-parse", "HEAD"), currentCoreSha256: hash(current.replaceAll("\r\n", "\n")),
+    coreMatchesHead: current.trimEnd() === git("show", "HEAD:" + sourcePath),
     historical, diceRevision, diceHashes, lockSha256: hash(lock.toString().replaceAll("\r\n", "\n")), mode,
     node: process.version, platform: process.platform, browser: browser.version(),
     versions: Object.fromEntries(["react", "react-dom", "@stepperize/react", "@ark-ui/react", "@base-ui/react",

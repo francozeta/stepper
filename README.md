@@ -17,7 +17,7 @@ pnpm dlx shadcn@latest add @stepper/stepper
 If the namespace cannot be resolved, use the direct registry URL:
 
 ```bash
-npx shadcn@latest add https://francozeta-stepper.vercel.app/r/stepper.json
+npx shadcn@latest add https://francozeta-stepper.vercel.app/stepper.json
 ```
 
 The CLI uses your `components.json` UI alias. The default source path is:
@@ -26,11 +26,9 @@ The CLI uses your `components.json` UI alias. The default source path is:
 components/ui/stepper.tsx
 ```
 
-Install the styled demo block with:
-
-```bash
-pnpm dlx shadcn@latest add @stepper/stepper-demo
-```
+Use the [examples](https://francozeta-stepper.vercel.app/docs/blocks) to compose
+this primitive. Existing demo and onboarding URLs are documented in the
+[V2 migration guide](https://francozeta-stepper.vercel.app/docs/installation#upgrade-from-the-previous-registry).
 
 ## Your first flow
 

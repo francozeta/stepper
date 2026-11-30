@@ -4,11 +4,10 @@ import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { build, transform } from "esbuild";
+import { build } from "esbuild";
 import { createServer } from "node:http";
 import { chromium } from "playwright";
 const here=dirname(fileURLToPath(import.meta.url)), repo=join(here,"../../..");
-const work=await mkdtemp(join(here,".work-guard-boundary-"));
 let browser,server;
 const core=await readFile(join(repo,"components/ui/stepper.tsx"),"utf8");
 const installed=JSON.parse(await readFile(join(repo,"public/stepper.json"),"utf8")).files.find(f=>f.path==="registry/default/ui/stepper.tsx").content;
@@ -43,6 +42,7 @@ function App(){const [value,setValue]=React.useState("profile");const [owner,set
 window.study={events,resolve:v=>resolve(v),reject:()=>reject(new Error("guard failure")),swap:()=>swap()};
 createRoot(document.getElementById("root")).render(<App/>);`;
 const options={absWorkingDir:here,bundle:true,platform:"browser",jsx:"automatic",minify:true,write:false,metafile:true,define:{"process.env.NODE_ENV":'"production"'},alias:{react:"react-19-2","react-dom":"react-dom-19-2"}};
+const work=await mkdtemp(join(here,".work-guard-boundary-"));
 try {
   for(const [name,source] of [["original",core],["gate",gate],["pure",pure]])await writeFile(join(work,name+".tsx"),source);
   const native='import * as React from "react";import {createRoot} from "react-dom/client";function App(){const [value,setValue]=React.useState("profile");return <section aria-label="Workspace"><p role="status">{value}</p><button type="button" disabled={value==="account"} onClick={()=>setValue("account")}>Back</button><button type="button" disabled={value==="review"} onClick={()=>setValue("review")}>Continue</button></section>}createRoot(document.getElementById("root")).render(<App/>);';
@@ -87,7 +87,9 @@ try {
       const page=await context.newPage();page.setDefaultTimeout(5000);
       await page.goto(origin+"/names-"+source);
       await page.waitForFunction(()=>window.names);
-      console.log(JSON.stringify({source,names:await page.evaluate(()=>window.names)}));
+      const names = await page.evaluate(() => window.names);
+      assert.deepEqual(names.slice(0, 2), source === "gate" ? [null, null] : ["StepperNext", "StepperProvider"]);
+      console.log(JSON.stringify({source,names}));
       for(const mode of ["hook","styled"]){
         const errors=[];const listener=e=>errors.push(e.message);page.on("pageerror",listener);
         await page.goto(origin+"/"+source+"-"+mode);

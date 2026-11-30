@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +10,7 @@ const checkMode = process.argv.includes("--check");
 
 const registrySchema = "https://ui.shadcn.com/schema/registry.json";
 const registryItemSchema = "https://ui.shadcn.com/schema/registry-item.json";
+const registryDirectory = "registry/default";
 const stepperSourceFile = "components/ui/stepper.tsx";
 const stepperLogoSourceFile = "components/stepper-logo.tsx";
 const uiTarget = "@ui/stepper.tsx";
@@ -36,6 +38,7 @@ const stepperDependencyFile = {
   target: uiTarget,
 };
 
+// Keep the two previously published URLs working without listing them in the catalog.
 const stepperDemoItem = {
   name: "stepper-demo",
   type: "registry:block",
@@ -120,7 +123,7 @@ function buildRootRegistry() {
 function buildDefaultRegistry() {
   return formatJson({
     $schema: registrySchema,
-    items: [stepperItem, stepperDemoItem, stepperIntentOnboardingItem],
+    items: [stepperItem],
   });
 }
 
@@ -128,6 +131,17 @@ function buildRegistryItem(item) {
   return formatJson({
     $schema: registryItemSchema,
     ...item,
+  });
+}
+
+function buildCompatibilityItem(item, sources) {
+  return buildRegistryItem({
+    ...item,
+    files: item.files.map((file) => ({
+      ...file,
+      path: `${registryDirectory}/${file.path}`,
+      content: sources[file.path],
+    })),
   });
 }
 
@@ -163,6 +177,15 @@ try {
       "utf8"
     )
   );
+  const compatibilitySources = {
+    "ui/stepper.tsx": registrySource,
+    "components/stepper-logo.tsx": stepperLogoSource,
+    "examples/stepper-demo.tsx": normalizeLineEndings(await readFile(
+      path.join(root, registryDirectory, "examples/stepper-demo.tsx"),
+      "utf8"
+    )),
+    "examples/stepper-intent-onboarding.tsx": stepperIntentOnboardingSource,
+  };
 
   await writeOrCheck("registry.json", buildRootRegistry());
   await writeOrCheck("registry/default/registry.json", buildDefaultRegistry());
@@ -187,6 +210,17 @@ try {
     "registry/default/examples/stepper-intent-onboarding.json",
     buildRegistryItem(stepperIntentOnboardingItem)
   );
+  for (const item of [stepperDemoItem, stepperIntentOnboardingItem]) {
+    await writeOrCheck(`public/${item.name}.json`, buildCompatibilityItem(item, compatibilitySources));
+  }
+  if (checkMode) {
+    const published = JSON.parse(await readFile(path.join(root, "public/stepper.json"), "utf8"));
+    assert.deepEqual(published, JSON.parse(buildCompatibilityItem(stepperItem, compatibilitySources)),
+      "Public Stepper is out of date. Run pnpm registry:build.");
+    const catalog = JSON.parse(await readFile(path.join(root, "public/registry.json"), "utf8"));
+    assert.deepEqual(catalog.items.map(({ name }) => name), ["stepper"],
+      "Public registry catalog is out of date. Run pnpm registry:build.");
+  }
 
   console.log(
     checkMode

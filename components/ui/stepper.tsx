@@ -140,13 +140,13 @@ type StepperDescriptionProps = React.ComponentPropsWithoutRef<"span">;
 type StepperSeparatorProps = React.ComponentPropsWithoutRef<"span">;
 
 type StepperContentProps<TValue extends StepperValue = StepperValue> =
-  React.ComponentPropsWithoutRef<"div"> & {
+  React.ComponentPropsWithRef<"div"> & {
     value: TValue;
     forceMount?: boolean;
     keepMounted?: boolean;
   } & StepperCompositionProps;
 
-type StepperButtonProps = React.ComponentPropsWithoutRef<"button"> &
+type StepperButtonProps = React.ComponentPropsWithRef<"button"> &
   StepperCompositionProps & {
     /** Set false when rendering a link or another non-button element. */
     nativeButton?: boolean;
@@ -628,10 +628,12 @@ function StepperItem<TValue extends StepperValue = StepperValue>({
 function StepperElement({
   defaultTagName,
   render,
+  ref,
   legacyAsChild: asChild,
   children,
   ...props
 }: React.HTMLAttributes<HTMLElement> & Omit<StepperCompositionProps, "asChild"> & {
+  ref?: React.Ref<HTMLElement>;
   legacyAsChild?: boolean;
   defaultTagName: "button" | "div";
   type?: React.ComponentPropsWithoutRef<"button">["type"];
@@ -646,6 +648,7 @@ function StepperElement({
     defaultTagName,
     enabled: customRender !== undefined,
     render: customRender,
+    ref,
     props: {
       ...props,
       ...(!asChild && children !== undefined ? { children } : {}),
@@ -656,7 +659,7 @@ function StepperElement({
   // Base UI only needs to merge props/events/refs for custom composition.
   return customRender !== undefined
     ? element
-    : React.createElement(defaultTagName, props, children);
+    : React.createElement(defaultTagName, { ...props, ref }, children);
 }
 
 function StepperTrigger({
@@ -807,7 +810,8 @@ function StepperLabel({ className, ...props }: StepperLabelProps) {
       data-slot="stepper-label"
       className={cn(
         "min-w-0 text-xs leading-tight font-medium sm:text-sm",
-        orientation === "horizontal" && "max-w-40 text-balance",
+        "wrap-anywhere",
+        orientation === "horizontal" && "max-w-[min(100%,10rem)] text-balance",
         className
       )}
       {...props}
@@ -822,8 +826,8 @@ function StepperDescription({ className, ...props }: StepperDescriptionProps) {
     <span
       data-slot="stepper-description"
       className={cn(
-        "text-xs leading-snug font-normal text-muted-foreground",
-        orientation === "horizontal" && "max-w-44 text-balance",
+        "wrap-anywhere text-xs leading-snug font-normal text-muted-foreground",
+        orientation === "horizontal" && "max-w-[min(100%,11rem)] text-balance",
         className
       )}
       {...props}
@@ -902,6 +906,7 @@ function StepperContent<TValue extends StepperValue = StepperValue>({
       data-slot="stepper-content"
       data-state={isActive ? "active" : "inactive"}
       hidden={shouldKeepMounted ? !isActive : undefined}
+      inert={!isActive || undefined}
       className={cn(
         "rounded-lg border border-border/70 bg-muted/25 p-4 text-sm text-foreground shadow-sm",
         className
@@ -963,6 +968,10 @@ function useStepperNavigation({
   const isDisabled = disabled || target === undefined || pending;
 
   async function handleClick(event: React.MouseEvent<HTMLButtonElement>) {
+    if (pendingRef.current) {
+      event.preventDefault();
+      return;
+    }
     const request = epoch.current;
     const beforeClick = readIntent();
     onClick?.(event);
@@ -1030,6 +1039,8 @@ function StepperNavigationButton({
   const { disabled: isDisabled, pending, onClick: handleClick } = useStepperNavigation({
     direction, disabled, onBeforeNavigate, onGuardError, onClick,
   });
+  // Keep focus while a guard is pending. The shared click handler blocks repeats.
+  const unavailable = disabled || (isDisabled && !pending);
 
   return (
     <StepperElement
@@ -1037,9 +1048,9 @@ function StepperNavigationButton({
       render={render}
       legacyAsChild={asChild}
       type={nativeButton ? "button" : undefined}
-      disabled={nativeButton ? isDisabled : undefined}
+      disabled={nativeButton ? unavailable : undefined}
       aria-disabled={isDisabled ? true : undefined}
-      tabIndex={!nativeButton && isDisabled ? -1 : tabIndex}
+      tabIndex={!nativeButton && unavailable ? -1 : tabIndex}
       aria-busy={pending || undefined}
       data-slot={previous ? "stepper-previous" : "stepper-next"}
       data-pending={pending ? "" : undefined}
@@ -1069,6 +1080,7 @@ function StepperNavigationButton({
 // ----------------------------------------------------------------------------
 
 setDisplayName(Stepper, "Stepper");
+setDisplayName(StepperProvider, "StepperProvider");
 setDisplayName(StepperList, "StepperList");
 setDisplayName(StepperItem, "StepperItem");
 setDisplayName(StepperTrigger, "StepperTrigger");

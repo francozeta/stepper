@@ -100,10 +100,19 @@ describe("Stepper examples", () => {
     const returned = await screen.findByLabelText("Invite email");
     expect(returned).toHaveValue("team@example.com");
     await user.clear(returned);
+    await user.type(returned, "invalid-email");
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(await screen.findByText("Enter a valid email.")).toBeVisible();
+    await user.clear(returned);
     await user.click(screen.getByRole("button", { name: /Continue/ }));
     expect(await screen.findByText("No invite yet")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Create workspace/ }));
     expect(await screen.findByText("Workspace created")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Back/ }));
+    await user.type(await screen.findByLabelText("Invite email"), "new@example.com");
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(await screen.findByText("Ready to create")).toBeVisible();
+    expect(screen.queryByText("Workspace created")).not.toBeInTheDocument();
   }, 15000);
 
   it("marks previous route steps completed when the route preview reaches review", async () => {

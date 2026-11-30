@@ -8,7 +8,7 @@ import { createAgent } from "@ui-sdk/react/agent";
 import { Input } from "@ui-sdk/react/input";
 import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
 import { Stepper, StepperContent, StepperItem, StepperList, StepperNext, StepperPrevious } from "@/components/ui/stepper";
-import { assistancePlan, labels, navigationIssue, stages, type Stage, type ValidationIssue } from "@/lib/stepper-onboarding";
+import { assistancePlan, isCurrency, labels, navigationIssue, stages, type Stage, type ValidationIssue } from "@/lib/stepper-onboarding";
 
 type ProgressOptions = {
   value?: string;
@@ -173,7 +173,7 @@ export function StepperAgentOnboarding() {
                   <Input aria-label="Currency" aria-required="true" aria-invalid={issue?.field === "currency" || undefined} aria-describedby={issue?.field === "currency" ? statusId : undefined} name="currency" value={currency} onValueChange={(value, details) => {
                     if (!acceptChange(details)) return;
                     updateDraft({ currency: value, ...(details.source !== "agent" ? { currencyTouched: true } : {}) });
-                    if (issue?.field === "currency" && /^(PEN|USD)$/i.test(value.trim())) { setIssue(undefined); setMessage(""); }
+                    if (issue?.field === "currency" && isCurrency(value)) { setIssue(undefined); setMessage(""); }
                   }} placeholder="PEN or USD" className={fieldClass} />
                 </label>
                 <label className="flex items-center justify-between gap-3 text-sm">

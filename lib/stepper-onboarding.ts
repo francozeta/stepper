@@ -4,13 +4,17 @@ export const labels: Record<Stage, string> = { business: "Business", preferences
 
 export type ValidationIssue = { message: string; field?: "name" | "currency" };
 
+export function isCurrency(value: string) {
+  return /^(PEN|USD)$/i.test(value.trim());
+}
+
 export function navigationIssue(current: Stage, target: string, name: string, currency: string): ValidationIssue | undefined {
   const index = stages.findIndex((stage) => stage === target);
   if (index < 0) return { message: "Unknown stage." };
   if (index <= stages.indexOf(current)) return;
   if (!name.trim()) return { message: "Enter a business name first.", field: "name" };
   if (index > stages.indexOf(current) + 1) return { message: "Complete the intermediate stage first." };
-  if (target === "review" && !/^(PEN|USD)$/i.test(currency.trim())) return { message: "Enter PEN or USD as your currency.", field: "currency" };
+  if (target === "review" && !isCurrency(currency)) return { message: "Enter PEN or USD as your currency.", field: "currency" };
 }
 
 export function navigationError(current: Stage, target: string, name: string, currency: string) {

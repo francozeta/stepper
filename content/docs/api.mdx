@@ -98,7 +98,12 @@ import {
   </div>
 </Section>
 
-<Section title="useStepperItem hook" description={itemHookNotes} />
+<Section title="useStepperItem hook" description={itemHookNotes}>
+  <CodeBlock code={`function CustomIndicator() {
+  const { index, stepState } = useStepperItem();
+  return <span data-state={stepState}>{index + 1}</span>;
+}`} filename="custom-indicator.tsx" />
+</Section>
 
 <Section
   title="Primitive parts"

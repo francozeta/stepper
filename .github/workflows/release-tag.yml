@@ -48,13 +48,22 @@ jobs:
         run: |
           set -euo pipefail
 
+          prerelease=false
+          make_latest=true
+          release_flags=()
+          if [[ "$TAG_NAME" == *-* ]]; then
+            prerelease=true
+            make_latest=false
+            release_flags=(--prerelease --latest=false)
+          fi
+
           if ! gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create \
               "$TAG_NAME" \
               "--repo" "$GITHUB_REPOSITORY" \
               "--verify-tag" \
               "--title" "$TAG_NAME" \
-              "--generate-notes"
+              "--generate-notes" "${release_flags[@]}"
           fi
 
           release_id="$(
@@ -68,5 +77,5 @@ jobs:
             "repos/$GITHUB_REPOSITORY/releases/$release_id" \
             -f "name=$TAG_NAME" \
             -F "draft=false" \
-            -F "prerelease=false" \
-            -F "make_latest=true"
+            -F "prerelease=$prerelease" \
+            -f "make_latest=$make_latest"

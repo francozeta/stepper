@@ -78,13 +78,19 @@ export async function runRound(browser, url, { mobile, audit, captureCpu }) {
       await cdp.send("Profiler.start");
     }
     const snapshot = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(m => [m.name, m.value]));
-    const delta = (before, after) => Object.fromEntries(durationMetrics.map(key => [key, (after[key] - before[key]) * 1000]));
+    const delta = (before, after) => Object.fromEntries(durationMetrics.map(key => {
+      assert(Number.isFinite(before[key]) && Number.isFinite(after[key]) && after[key] >= before[key],
+        "Missing or non-monotonic CDP counter: " + key);
+      return [key, (after[key] - before[key]) * 1000];
+    }));
     const openMetrics = await snapshot();
     await page.goto(url);
     await verifyPanel(page, 0);
+    const mountedMetrics = await snapshot();
     const startup = {
       domMs: await page.evaluate(() => window.__timing.mounted),
-      cdpMs: delta(openMetrics, await snapshot()),
+      cdpMs: delta(openMetrics, mountedMetrics),
+      heapUsedBytes: mountedMetrics.JSHeapUsedSize ?? null,
     };
     await page.locator('[data-bench-field="business"]').fill("Café Studio");
 
@@ -131,6 +137,7 @@ export async function runRound(browser, url, { mobile, audit, captureCpu }) {
 
     const cycles = [await cycle("cold"), await cycle("warm"), await cycle("warm")];
     const cpu = captureCpu ? (await cdp.send("Profiler.stop")).profile : undefined;
+    const warmHeapUsedBytes = (await snapshot()).JSHeapUsedSize ?? null;
     await interaction(0, "checking", "next");
     await interaction(1, "ready");
     await page.locator('[data-bench-field="currency"]').fill("USD");
@@ -166,7 +173,7 @@ export async function runRound(browser, url, { mobile, audit, captureCpu }) {
       accessibility = { initialNextEnabled, rejectsEmptyInput: true, ...await inspectAccessibility(page) };
     }
     assert.deepEqual(errors, []);
-    return { startup, cycles, interrupt, discard, accessibility, cpu };
+    return { startup, cycles, warmHeapUsedBytes, interrupt, discard, accessibility, cpu };
   } finally {
     await context.close();
   }
@@ -180,10 +187,15 @@ export function summarizeRounds(rounds) {
     const metrics = samples => ({
       ...summarize(samples.map(sample => sample.domMs)),
       cdpMedianMs: Object.fromEntries(durationMetrics.map(key => [
-        key, summarize(samples.map(sample => Math.max(0, sample.cdpMs[key]))).median,
+        key, summarize(samples.map(sample => sample.cdpMs[key])).median,
       ])),
     });
     const results = { startup: metrics(group.map(round => round.startup)) };
+    const heapSummary = values => values.every(Number.isFinite) ? summarize(values) : null;
+    results.heapUsedBytes = {
+      mounted: heapSummary(group.map(round => round.startup.heapUsedBytes)),
+      afterWarmCycles: heapSummary(group.map(round => round.warmHeapUsedBytes)),
+    };
     for (const temp of ["cold", "warm"]) {
       const cycles = group.flatMap(round => round.cycles.filter(cycle => cycle.temp === temp));
       results[temp] = Object.fromEntries(["pending", "forward", "back"].map(key => [key, metrics(cycles.map(cycle => cycle[key]))]));

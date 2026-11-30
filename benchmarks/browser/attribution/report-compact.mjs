@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 const [file, variantName] = process.argv.slice(2);
 assert(file && variantName, "Usage: node report-compact.mjs <report.json> <variant>");
 const report = JSON.parse(readFileSync(file, "utf8"));
+assert.equal(report.mode, "timing", "Compact timing reports require a timing-mode result");
 const variant = report.variants[variantName];
 assert(variant, "Unknown variant: " + variantName);
 const fields = ["eventToCommitMs", "eventToNextPaintMs", "styleWindowMs", "styleAfterPaintMs"];
@@ -21,5 +22,5 @@ const rounds = variant.rounds.map(round => ({
     ]),
   }),
 }));
-const summary = { revision: report.sourceRevision, suite: report.suite, cpu: report.cpuRate, variant: variantName, fields: ["kind", ...fields, "paintStatus", "longTasks"], rounds };
+const summary = { revision: report.sourceRevision, suite: report.suite, mode: report.mode, cpu: report.cpuRate, variant: variantName, fields: ["kind", ...fields, "paintStatus", "longTasks"], rounds };
 console.log(JSON.stringify(summary));

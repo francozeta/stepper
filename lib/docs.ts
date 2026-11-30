@@ -278,7 +278,7 @@ const compositionMigrationCode = `<StepperTrigger
 </StepperTrigger>`;
 
 const compositionMigrationNotes = "When updating an existing copy, review the installed source diff before replacing local customizations. Existing asChild composition is supported. Prefer render for new composition. Custom hosts receive the supplied props, handlers, and ref.";
-const navigationGuardNotes = "Guards run only on their own navigation controls. A pending guard sets aria-busy and data-pending on that control. A newer eligible request supersedes pending navigation even if its guard later returns false. A current guard error cancels navigation and calls onGuardError (or logs an error when omitted); stale guard errors are ignored. Guarded controls prevent native link/form defaults: perform routing or submission in the application after acceptance. The app owns shared workflow validation, external cancellation, and submission.";
+const navigationGuardNotes = "Guards run only on their own navigation controls. While a guard is pending, the styled control stays focusable if available, exposes aria-busy and aria-disabled, and ignores repeat activation. A newer eligible request supersedes pending navigation even if its guard later returns false. A current guard error cancels navigation and calls onGuardError or logs an error if omitted. Obsolete errors are ignored. Guarded controls prevent native link and form defaults. Perform routing or submission in your app after accepting the change. The app also owns shared workflow validation and cancellation of external work.";
 const itemHookNotes = "Call useStepperItem inside a StepperItem to read its value, index, orientation, state, position and trigger/panel IDs. Use setValue for enabled-step requests.";
 
 const themeTokensSnippet = `:root {
@@ -1511,7 +1511,7 @@ const accessibilityNotes = [
   {
     label: "Panels",
     value: "aria-labelledby",
-    help: "StepperContent renders a region labelled by its trigger and can stay mounted with forceMount.",
+    help: "A region uses its matching trigger as its name by default. If there is no trigger, supply aria-label or aria-labelledby. keepMounted preserves the DOM and keeps inactive panels hidden and inert.",
   },
   {
     label: "Semantics",

@@ -1,8 +1,8 @@
 # Consumer installation evidence
 
-## PR #48 verification
+## Historical PR #48 verification
 
-The consolidated verifier ran on Windows with Node 22.23.5, npm and shadcn 4.8.2. It installed `stepper`, `stepper-demo` and `stepper-intent-onboarding` from the review branch’s HTTP registry namespace. Both Base Nova and Radix Nova passed strict typechecking, bundled the documented first flow, and rendered the installed blocks and legacy host composition on the server.
+The historical record describes a Windows run without a retained SHA or log for that run. The verifier used Windows with Node 22.23.5, npm and shadcn 4.8.2. It installed `stepper`, `stepper-demo` and `stepper-intent-onboarding` from the review branch’s HTTP registry namespace. Both Base Nova and Radix Nova passed strict typechecking, bundled the documented first flow, and rendered the installed blocks and legacy host composition on the server.
 
 | Preset | UI alias | Component alias |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The consolidated verifier ran on Windows with Node 22.23.5, npm and shadcn 4.8.2
 
 Windows required invoking the installed JavaScript CLIs through Node. In the clean Base Nova fixture, generated Button and Field modules imported `class-variance-authority` without a matching dependency in their registry manifests. The onboarding block now declares it. The Radix fixture uses its preset's `radix-ui` dependency. Both configurations retain their own aliases and UI components.
 
-Run `node scripts/verify-consumer-install.mjs` against the generated local JSON. For the HTTP namespace path, start the review site and set `STEPPER_REGISTRY_URL=http://localhost:3000/` before the same command. The verifier creates a disposable configured project. The separate production consumer used a Base Nova Next.js app with Tailwind v4 to test styled hydration and navigation. These checks cover two presets and simulated validation.
+Run `node scripts/verify-consumer-install.mjs` against the generated local JSON. For the HTTP namespace path, start the review site and set `STEPPER_REGISTRY_URL=http://localhost:3000/` before the same command. The verifier creates a separate disposable configured project for each preset. It checks a primitive-only install before exercising the two legacy compatibility items. Set an absolute `STEPPER_EVIDENCE_DIR` to retain the exact consumer locks. The separate production consumer used a Base Nova Next.js app with Tailwind v4 to test styled hydration and navigation. These checks cover two presets and simulated validation.
 
 ## Historical environment and scope
 

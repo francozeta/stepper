@@ -27,7 +27,7 @@ function StepperHome() {
               <StepperLogo className="h-6 w-auto" />
               <h1 className="text-xl font-semibold tracking-tight">Stepper</h1>
             </div>
-            <span className="font-mono text-[11px] text-muted-foreground">V2 preview</span>
+            <span className="font-mono text-[11px] text-muted-foreground">V2 beta preview</span>
           </div>
           <p className="text-[1.65rem] font-medium leading-[1.2] tracking-[-0.045em] sm:text-[2rem]">
             Make progress feel natural.
@@ -48,7 +48,7 @@ function StepperHome() {
             and Tailwind CSS v4. This preview demonstrates the upcoming V2; the
             registry command follows the public release.
           </p>
-          <Link href="/docs/installation" className="w-fit text-xs font-medium underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">Read installation guide</Link>
+          <Link href="/docs/installation" className="w-fit text-xs font-medium underline decoration-muted-foreground underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">Read installation guide</Link>
         </section>
 
         <section aria-labelledby="new-heading" className="grid gap-4 border-t border-border pt-6">
@@ -61,13 +61,12 @@ function StepperHome() {
               </div>
             ))}
           </dl>
-          <Link href="/drafts/anatomy" className="w-fit text-xs font-medium underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">Explore the presentation research</Link>
         </section>
 
         <nav aria-label="Resources" className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-border pt-5 text-sm">
-          <Link href="/docs" className="font-medium underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">Documentation</Link>
-          <Link href="/docs/changelog" className="font-medium underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">Changelog</Link>
-          <a href={siteConfig.repository} className="font-medium underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">GitHub</a>
+          <Link href="/docs" className="font-medium underline decoration-muted-foreground underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">Documentation</Link>
+          <Link href="/docs/changelog" className="font-medium underline decoration-muted-foreground underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">Changelog</Link>
+          <a href={siteConfig.repository} className="font-medium underline decoration-muted-foreground underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4">GitHub</a>
         </nav>
       </div>
     </main>

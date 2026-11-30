@@ -84,5 +84,5 @@ try {
   for(const source of ["native","original","direct","packed"]){
     console.log(JSON.stringify({source,fields:["mode","bytes","gzip","baseUiBytes","cnBytes","coreBytes","incrementalGzip"],rows:rows.filter(row=>row.source===source).map(row=>[row.mode,row.bytes,row.gzip,row.dependencyBytes.baseUi,row.dependencyBytes.cn,row.dependencyBytes.core,row.gzip-base])}));
   }
-  console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{cwd:repo,encoding:"utf8"}).trim(),sourceSha256:hash(core),lockSha256:hash(await readFile(join(here,"package-lock.json"))),node:process.version,gateDisplayNames:process.argv.includes("--gate-display-names"),pack:{bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.map(x=>x.path)},rows:rows.length}));
+  console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{cwd:repo,encoding:"utf8"}).trim(),sourceSha256:hash(core),packSourceSha256:hash(direct),lockSha256:hash(await readFile(join(here,"package-lock.json"))),node:process.version,gateDisplayNames:process.argv.includes("--gate-display-names"),pack:{bytes:packed.size,unpackedBytes:packed.unpackedSize,files:packed.files.map(x=>x.path)},rows:rows.length}));
 }finally{await rm(work,{recursive:true,force:true})}

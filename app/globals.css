@@ -166,12 +166,14 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Keep Safari from zooming when a touch user focuses a form field. */
+/* Normalize editable controls to at least 16px on touch hardware.
+   This unlayered rule takes precedence over Tailwind font-size utilities. */
 @media (pointer: coarse) {
   :where(
     input:is(
       :not([type]), [type="text"], [type="email"], [type="password"],
-      [type="search"], [type="tel"], [type="url"], [type="number"]
+      [type="search"], [type="tel"], [type="url"], [type="number"],
+      [type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]
     ),
     select,
     textarea

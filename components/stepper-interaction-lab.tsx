@@ -200,7 +200,7 @@ export function StepperInteractionLab() {
       <section className="grid gap-3 text-sm">
         <h2 className="font-medium">Navigation trace</h2>
         <p className="break-words font-mono text-xs text-muted-foreground">{history.join(" → ")}</p>
-        <p className="text-muted-foreground">Try rapid Continue / Back, compare the position of the controls in all four modes, expand preferences, and return to Account. Spatial reserves the tallest current panel, so expanding content or resizing the viewport can still move the controls.</p>
+        <p className="text-muted-foreground">Try rapid Continue / Back, compare the position of the controls in all four modes, expand preferences, and return to Account. Spatial reserves the height of the tallest panel across all steps. Expanding preferences or resizing the viewport can move the controls on every step.</p>
         <p className="text-xs text-muted-foreground">Experimental native layout and animation, not a benchmark or a registry component. Spatial and Continuity trade extra whitespace for more predictable control placement. Continuity cancels obsolete panel motion; full mid-flight visual reversal remains a later experiment.</p>
       </section>
     </main>

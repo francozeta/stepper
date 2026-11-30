@@ -61,7 +61,7 @@ export function interactionTrace(events, sample, windowMs) {
   };
   const processing = thread.find(event => event.name === "EventProcessing" && event.ph === "b" &&
     event.args?.event_timing?.interaction_offset === data.interactionOffset &&
-    event.args.event_timing.type === (keyboard ? "KEY_DOWN_EVENT" : "CLICK_EVENT") &&
+    event.args?.event_timing?.type === (keyboard ? "KEY_DOWN_EVENT" : "CLICK_EVENT") &&
     Math.abs(event.ts - (start + 1000 * phases.inputDelayMs)) <= 3);
   if (!processing) return { ...phases, paintStatus: "missing EventProcessing" };
   if (processing.args.fallback_reason !== "None") return { ...phases, paintStatus: processing.args.fallback_reason };

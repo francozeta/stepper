@@ -2,7 +2,7 @@
 
 This study compares the Stepper core at `8de8d6c`, the earlier Stepper at `5cd44a9`, Stepperize React 8.0.0, Ark UI React 5.40.0, Dice UI Base at `391f1ef1`, and a minimal native React implementation. All run React 19.2.5 with the committed [dependency lock](package-lock.json). See the [reproduction commands](README.md#final-competitive-protocol).
 
-Captured data from November 28 on Node 22.23.5 and Chromium 156.0.8078.4: [production timing](results/2026-11-28-competitive-timing.json), [CPU attribution](results/2026-11-28-competitive-cpu.json), [original guard-path probe](results/2026-11-28-competitive-guard.json), [React rendering](results/2026-11-28-competitive-react.json) and [settled keyboard audit](results/2026-11-28-competitive-audit.json).
+Captured data from November 28 on Node 22.23.5 and Chromium 156.0.8078.4: [production timing](results/2026-11-28-competitive-timing.json), [CPU attribution](results/2026-11-28-competitive-cpu.json), [original guard-path probe](results/2026-11-28-competitive-guard.json), [React rendering](results/2026-11-28-competitive-react.json) and [manual keyboard snapshot](results/2026-11-28-competitive-audit.json).
 
 ## What the fixture holds constant
 
@@ -43,7 +43,7 @@ Stepperize also led Stepper V2 for warm Back. Dice led the library group for Bac
 
 ## What the mobile profile isolated
 
-With app-owned navigation, the earlier warm-release gap of 21.6 vs 26.8 ms did not recur. The earlier Stepper's two pass medians were 14.5 and 13.25 ms. V2's were 14.3 and 14.2 ms. On the primary V2 run, the warm-release CDP window recorded 13.7 ms of scripting, 1.3 ms of layout and 1.8 ms of style recalculation at the median. The older core recorded 13.8, 1.0 and 1.7 ms respectively.
+In the controlled-navigation timing pass, the warm-release gap of 21.6 vs 26.8 ms from the earlier production run did not recur. The earlier Stepper's two pass medians were 14.5 and 13.25 ms. V2's were 14.3 and 14.2 ms. On the primary V2 run, the warm-release CDP window recorded 13.7 ms of scripting, 1.3 ms of layout and 1.8 ms of style recalculation at the median. The older core recorded 13.8, 1.0 and 1.7 ms respectively.
 
 The separate app-owned CPU profiling pass attributed a median 373 ms of sampled leaf time to React DOM, 68 ms to `cn`, 39 ms to the Stepper source and 13 ms to Base UI React per V2 round. Browser and automation frames accounted for about 447 ms, with additional time in Chrome's program category. This pass includes startup and a cold and two warm cycles, and its samples have profiling overhead. The same measurements for the earlier Stepper were 409, 77, 42 and 21 ms.
 
@@ -62,7 +62,7 @@ The production React profiling renderer recorded three commits per warm cycle at
 | Ark UI | 26.1 / 35.4 ms | 16.2 ms | 1.3 ms | 2.2 ms |
 | Dice UI Base | 32.4 / 38.1 ms | 16.1 ms | 0.5 ms | 0.5 ms |
 
-Scripting dominated the measured release windows and React DOM was the largest attributable application-side category. Both Stepper implementations did comparable render work in the matched fixture. The profiles support retaining the existing Stepper architecture, full class merger and composition. The rejected reactive split remains in the [V3 record](results/2026-11-27-vercel-v3.json).
+Scripting dominated the measured release windows and React DOM was the largest attributable application-side category. Both Stepper implementations did comparable render work in the matched fixture. These profiles give no render-time reason to change the architecture. Mobile first mount remains a separate question. The profiles do not isolate the effect of replacing the class merger or composition layer. The rejected reactive split remains in the [V3 record](results/2026-11-27-vercel-v3.json).
 
 ## Installation, composition and accessibility
 
@@ -74,8 +74,10 @@ Scripting dominated the measured release windows and React DOM was the largest a
 | Ark UI | Install `@ark-ui/react`. The fixture uses the Steps subpath and converts numeric steps at the application boundary. | Tablist. The fixture forwards a custom button through `asChild`. Its list adds the same arrow-focus handler used in the native control. The initial probe with the library's default handler left focus on the first step. |
 | Dice UI Base | shadcn 4.8.2 installed `@diceui/stepper` in a configured Base Nova consumer. It created the stepper and direction files and used the consumer's Lucide library. Timing uses the pinned source revision listed above. | Tablist with Base UI `render`. The fixture selects manual activation and applies app validation via `onValidate`. |
 
-The settled desktop audit reported zero axe violations in the adapted fixtures. Native, both Steppers and Ark's adapted list moved focus without requesting navigation on ArrowRight. Stepperize moved focus to the second trigger but the recorded state was checking after ArrowRight; the retained audit therefore indicates a validation request rather than focus-only behavior. Reproduce this specific keyboard path before assigning a library-level cause. At the pinned Dice revision, ArrowRight invoked validation even in manual mode once `onValidate` was supplied. Focus remained on the first step while validation was pending. Dice also started with Continue disabled until a form edit. Its empty-input rejection was exercised after filling and clearing the name. These are keyboard and initialization integration differences. They are outside the pointer timing samples above.
+A manually assembled desktop keyboard snapshot recorded zero axe violations in the adapted fixtures. It is a single observational summary with validation still pending for two adapters. The runner does not emit this file or its audit schema. Native, both Steppers and Ark's adapted list moved focus without requesting navigation on ArrowRight. Stepperize moved focus to the second trigger but the recorded state was checking after ArrowRight; the retained audit therefore indicates a validation request rather than focus-only behavior. Reproduce this specific keyboard path before assigning a library-level cause. At the pinned Dice revision, ArrowRight invoked validation even in manual mode once `onValidate` was supplied. Focus remained on the first step while validation was pending. Dice also started with Continue disabled until a form edit. Its empty-input rejection was exercised after filling and clearing the name. These are keyboard and initialization integration differences. They are outside the pointer timing samples above.
 
 The pinned Dice source updated its active panel before the app accepted a request when the adapter used only `onValueChange`. Using the library's validation hook kept the current panel visible. Toggling the registered `completed` prop in the initial fixture also changed navigation order after Back. The measured adapter uses Dice's positional completion logic, which derives prior completion from the current value. These observations apply to the pinned integration. The live install and the timed source are separate checks.
 
 Sources for the integration paths are the [Stepperize v8 primitives](https://www.stepperize.com/docs/v8/api/react/primitives), [Ark UI Steps](https://ark-ui.com/docs/components/steps), [Dice UI Base Stepper](https://diceui.com/docs/components/base/stepper), [pinned Dice source](https://github.com/sadmann7/diceui/blob/391f1ef1a015e34666b25aa00c07de4a80feeea1/docs/registry/bases/base/ui/stepper.tsx), and [Stepper's installed consumer evidence](../../docs/consumer-install.md).
+
+The original short `run.mjs` probe uses a library-default Ark UI list. The later competitive adapter supplies the shared arrow-focus behavior for the matched keyboard exercise. Treat the two results as separate protocols.

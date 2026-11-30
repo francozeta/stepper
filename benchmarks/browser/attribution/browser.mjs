@@ -53,7 +53,8 @@ export async function runRound(browser, url, variant, { mode, cpuRate, cycles, v
     );
     const delta = (before, after) => Object.fromEntries(durations.map(key => {
       assert(Number.isFinite(before[key]) && Number.isFinite(after[key]), "Missing CDP metric " + key);
-      return [key, Math.max(0, (after[key] - before[key]) * 1000)];
+      assert(after[key] >= before[key], "Non-monotonic CDP counter " + key);
+      return [key, (after[key] - before[key]) * 1000];
     }));
 
     const beforeStartup = await metrics();

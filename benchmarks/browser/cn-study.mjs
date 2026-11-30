@@ -9,9 +9,7 @@ import { cn } from "cn";
 // Isolated synthetic consumer. Never rewrite registry code or ship fitted tables.
 const here = dirname(fileURLToPath(import.meta.url));
 const root = process.env.STEPPER_REPO ?? join(here, "../..");
-const dir = mkdtempSync(join(here, "cn-study-"));
 const read = name => readFileSync(join(here, name), "utf8");
-const put = (name, source) => writeFileSync(join(dir, name), source);
 const core = readFileSync(join(root, "components/ui/stepper.tsx"), "utf8");
 const fixture = read("fixture.tsx.txt");
 const legacy = process.argv.includes("--legacy");
@@ -33,6 +31,8 @@ const cases = [
   ["[--stepper-indicator-size:1.75rem]", "[--stepper-indicator-size:2rem]"],
 ];
 const metrics = [];
+const dir = mkdtempSync(join(here, "cn-study-"));
+const put = (name, source) => writeFileSync(join(dir, name), source);
 try {
   put("core.tsx", core.replace('from "cn"', 'from "./merge.js"'));
   put("shared.tsx", sharedFixture);

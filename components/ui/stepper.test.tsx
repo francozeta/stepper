@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { describe, expect, it, vi } from "vitest";
@@ -70,7 +70,9 @@ describe("Stepper presentation boundary (experimental)", () => {
       <StepperProvider steps={steps} defaultValue="account">
         <Status />
         <StepperContent value="account" aria-label="Account details">Account content</StepperContent>
-        <StepperContent value="review" aria-label="Review details">Review content</StepperContent>
+        <StepperContent value="review" aria-labelledby="review-title">
+          <h2 id="review-title">Review details</h2>
+        </StepperContent>
         <StepperPrevious render={<button />}>Back</StepperPrevious>
         <StepperNext render={<button />}>Continue</StepperNext>
       </StepperProvider>
@@ -103,7 +105,7 @@ describe("Stepper presentation boundary (experimental)", () => {
     expect(next).toHaveAttribute("aria-busy", "true");
     fireEvent.click(screen.getByRole("button", { name: "Stay" }));
     resolve?.(true);
-    await waitFor(() => expect(next).toBeEnabled());
+    await waitFor(() => expect(next).not.toHaveAttribute("aria-busy"));
     expect(onValueChange.mock.calls).toEqual([["account"]]);
   });
 
@@ -867,6 +869,35 @@ describe("Stepper", () => {
     expect(next).toBeDisabled();
   });
 
+  it.each(["render", "asChild"] as const)("merges %s refs and lets host handlers veto navigation", (composition) => {
+    const stepperRef = React.createRef<HTMLButtonElement>();
+    const hostRef = React.createRef<HTMLButtonElement>();
+    const panelRef = React.createRef<HTMLDivElement>();
+    const events: string[] = [];
+    let veto = true;
+    const host = <button type="button" ref={hostRef} onClick={event => {
+      events.push("host");
+      if (veto) event.preventDefault();
+    }}>Continue</button>;
+    render(
+      <Stepper steps={[{ value: "account" }, { value: "review" }]} value="account"
+        onValueChange={value => events.push(value)}>
+        <StepperContent value="account" ref={panelRef}>Account content</StepperContent>
+        <StepperNext ref={stepperRef} onClick={() => events.push("control")}
+          {...(composition === "render" ? { render: host } : { asChild: true, children: host })} />
+      </Stepper>
+    );
+    const next = screen.getByRole("button", { name: "Continue" });
+    expect(stepperRef.current).toBe(next);
+    expect(hostRef.current).toBe(next);
+    expect(panelRef.current).toBe(screen.getByText("Account content"));
+    fireEvent.click(next);
+    expect(events).toEqual(["host", "control"]);
+    veto = false;
+    fireEvent.click(next);
+    expect(events).toEqual(["host", "control", "host", "control", "review"]);
+  });
+
   it("keeps disabled render links from navigating", async () => {
     const user = userEvent.setup();
     render(
@@ -1261,10 +1292,12 @@ describe("Stepper", () => {
 
     expect(profileContent).toBeInTheDocument();
     expect(profilePanel).toHaveAttribute("hidden");
+    expect(profilePanel).toHaveAttribute("inert");
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(profilePanel).not.toHaveAttribute("hidden");
+    expect(profilePanel).not.toHaveAttribute("inert");
   });
 
   it("runs an async guard before moving to the next step", async () => {
@@ -1320,6 +1353,8 @@ describe("Stepper", () => {
     fireEvent.click(button);
     fireEvent.click(button);
 
+    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
     expect(onBeforeNext).toHaveBeenCalledOnce();
 
     resolveGuard?.(true);
@@ -1373,12 +1408,77 @@ describe("Stepper", () => {
     expect(next).toHaveAttribute("data-pending");
     fireEvent.click(back);
     resolveNext?.(true);
-    await waitFor(() => expect(next).toBeEnabled());
+    await waitFor(() => expect(next).not.toHaveAttribute("aria-busy"));
     expect(next).not.toHaveAttribute("aria-busy");
     expect(onValueChange).not.toHaveBeenCalled();
     resolvePrevious?.(true);
-    await waitFor(() => expect(back).toBeEnabled());
+    await waitFor(() => expect(back).not.toHaveAttribute("aria-busy"));
     expect(onValueChange.mock.calls).toEqual([["account"]]);
+  });
+
+  it("keeps a rejected previous request current and discards an older success resolved last", async () => {
+    const nextGuard = Promise.withResolvers<boolean>();
+    const previousGuard = Promise.withResolvers<boolean>();
+    const onValueChange = vi.fn();
+    render(
+      <React.StrictMode>
+        <Stepper steps={[{ value: "account" }, { value: "profile" }, { value: "review" }]}
+          value="profile" onValueChange={onValueChange}>
+          <StepperNext onBeforeNext={() => nextGuard.promise}>Continue</StepperNext>
+          <StepperPrevious onBeforePrevious={() => previousGuard.promise}>Back</StepperPrevious>
+        </Stepper>
+      </React.StrictMode>
+    );
+    const next = screen.getByRole("button", { name: "Continue" });
+    const previous = screen.getByRole("button", { name: "Back" });
+    fireEvent.click(next);
+    fireEvent.click(previous);
+    await act(async () => previousGuard.resolve(false));
+    expect(previous).not.toHaveAttribute("aria-busy");
+    expect(next).toHaveAttribute("aria-busy", "true");
+    await act(async () => nextGuard.resolve(true));
+    expect(next).not.toHaveAttribute("aria-busy");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it.each(["resolve", "reject"] as const)("ignores an obsolete previous guard that settles after unmount (%s)", async (settle) => {
+    const guard = Promise.withResolvers<boolean>();
+    const onValueChange = vi.fn();
+    const onGuardError = vi.fn();
+    const { unmount } = render(
+      <React.StrictMode>
+        <StepperProvider steps={[{ value: "account" }, { value: "review" }]}
+          value="review" onValueChange={onValueChange}>
+          <StepperPrevious onBeforePrevious={() => guard.promise} onGuardError={onGuardError}>Back</StepperPrevious>
+        </StepperProvider>
+      </React.StrictMode>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    unmount();
+    await act(async () => settle === "resolve" ? guard.resolve(true) : guard.reject(new Error("Obsolete")));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onGuardError).not.toHaveBeenCalled();
+  });
+
+  it("invalidates a guard when reordered and disabled steps change its target", async () => {
+    const guard = Promise.withResolvers<boolean>();
+    const onValueChange = vi.fn();
+    const steps = [{ value: "account" }, { value: "profile" }, { value: "review" }];
+    const view = (orderedSteps: Array<{ value: string; disabled?: boolean }>, value: string) => (
+      <Stepper value={value} steps={orderedSteps} onValueChange={onValueChange}>
+        <StepperContent value={value} aria-label="Current panel">{value}</StepperContent>
+        <StepperPrevious onBeforePrevious={() => guard.promise}>Back</StepperPrevious>
+      </Stepper>
+    );
+    const { rerender } = render(view(steps, "review"));
+    const back = screen.getByRole("button", { name: "Back" });
+    fireEvent.click(back);
+    rerender(view([{ value: "profile", disabled: true }, steps[0], steps[2]], "review"));
+    rerender(view(steps, "profile"));
+    await act(async () => guard.resolve(true));
+    expect(back).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("region", { name: "Current panel" })).toHaveTextContent("profile");
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("invalidates a pending guard on a newer direct request even before a controlled commit", async () => {
@@ -1559,6 +1659,37 @@ describe("Stepper", () => {
     await waitFor(() => expect(button).toBeEnabled());
     expect(onGuardError).not.toHaveBeenCalled();
     expect(screen.getByText("Account content")).toBeVisible();
+  });
+
+  it("logs a current unhandled guard error once, skips stale errors and allows retry", async () => {
+    const error = new Error("Validation unavailable");
+    const obsolete = Promise.withResolvers<boolean>();
+    const guard = vi.fn<() => boolean | Promise<boolean>>()
+      .mockRejectedValueOnce(error).mockReturnValueOnce(obsolete.promise).mockReturnValue(true);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <Stepper steps={[{ value: "account" }, { value: "profile" }, { value: "review" }]} defaultValue="profile">
+          <StepperPrevious>Back</StepperPrevious>
+          <StepperNext onBeforeNext={guard}>Go</StepperNext>
+          <StepperContent value="account" aria-label="Account">Account</StepperContent>
+          <StepperContent value="profile" aria-label="Profile">Profile</StepperContent>
+        </Stepper>
+      );
+      const next = screen.getByRole("button", { name: "Go" });
+      fireEvent.click(next);
+      await waitFor(() => expect(log).toHaveBeenCalledExactlyOnceWith("Stepper navigation guard failed.", error));
+      expect(screen.getByRole("region", { name: "Profile" })).toBeVisible();
+      fireEvent.click(next);
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      await act(async () => obsolete.reject(new Error("Obsolete")));
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("region", { name: "Account" })).toBeVisible();
+      fireEvent.click(next);
+      await screen.findByRole("region", { name: "Profile" });
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it.each(["render", "asChild"] as const)("prevents native guarded %s link navigation before validation", async (composition) => {

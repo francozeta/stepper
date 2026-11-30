@@ -14,7 +14,7 @@ References: [Base UI Tabs](https://base-ui.com/react/components/tabs), [shadcn Q
 
 ## Acceptance
 
-- Existing default behavior, guards and registry mirrors remain identical except for the explicit panel label correction.
+- Preserve default behavior, regenerate registry mirrors, and verify the explicit panel label correction and shared navigation hook.
 - Provider has no root DOM, numbered indicators, hidden list or cursor; explicit typed steps, disabled skip, nested isolation and async latest intent work.
 - Lab examples work independently, retain draft, reject invalid input, allow Back/Continue and human confirmation, and use meaningful accessible labels.
 - Verify production browser and SSR/client smoke, existing full CI, narrow/wide layouts and owner preview. No claim of universal headless accessibility or speed until tested.
@@ -43,7 +43,7 @@ Run `node distribution-study.mjs` in the locked attribution workspace. It builds
 
 ### Distribution evidence
 
-[Captured compact rows](../benchmarks/browser/results/2026-11-28-presentation-distribution.json). In the same locked Vercel Sandbox, production esbuild output for the custom-controls fixture was 60,938 B gzip for native React, +17,489 B for classic and +17,536 B for the provider. Simply assigning displayName directly did not materially improve elimination (+17,523 B provider). Gating the metadata assignments to development removed otherwise unused visual functions from the production bundle. The provider with app-owned controls added 817 B gzip and no attributed Base UI or cn bytes; the equivalent disposable installed npm tarball added 834 B. Built-in guard controls still added 14,666 B and 14,646 B respectively. The classic root with app-owned controls still added 12,359 B because its styling imports cn. The tarball itself was 6,628 B compressed and 27,683 B unpacked, not a browser bundle.
+[Captured compact rows](../benchmarks/browser/results/2026-11-28-presentation-distribution.json). In the same locked Vercel Sandbox, production esbuild output for the custom-controls fixture was 60,938 B gzip for native React, +17,489 B for classic and +17,536 B for the provider. Simply assigning displayName directly did not materially improve elimination (+17,523 B provider). Gating the metadata assignments to development removed otherwise unused visual functions from the production bundle. With `--gate-display-names` enabled, the provider with app-owned controls added 817 B gzip and no attributed Base UI or cn bytes; the equivalent disposable installed npm tarball added 834 B. Built-in guard controls still added 14,666 B and 14,646 B respectively. The classic root with app-owned controls still added 12,359 B because its styling imports cn. The tarball itself was 6,628 B compressed and 27,683 B unpacked, not a browser bundle.
 
 Reproduce both diagnostics in the existing locked attribution workspace:
 

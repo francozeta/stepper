@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -9,6 +9,7 @@ import { createServer } from "node:http";
 import { build } from "esbuild";
 import { chromium } from "playwright";
 const here=dirname(fileURLToPath(import.meta.url)),repo=resolve(here,"../../..");
+const evidenceDir = process.env.STEPPER_EVIDENCE_DIR;
 const work=await mkdtemp(join(tmpdir(),"stepper-consumer-"));
 let browser,server;
 try{
@@ -16,6 +17,10 @@ try{
   console.log(JSON.stringify({pack:{bytes:pack.bytes,unpackedBytes:pack.unpackedBytes,files:pack.files}}));
   await writeFile(join(work,"package.json"),JSON.stringify({name:"independent-stepper-probe",private:true,type:"module",dependencies:{"@francozeta/stepper":"file:"+pack.tarball,react:"19.2.5","react-dom":"19.2.5","@base-ui/react":"1.4.1",cn:"0.5.2"},devDependencies:{typescript:"5.9.3","@types/react":"19.2.14","@types/react-dom":"19.2.3"}}));
   execFileSync("npm",["install","--ignore-scripts","--no-audit","--no-fund"],{cwd:work,stdio:"inherit"});
+  if (evidenceDir) {
+    await mkdir(evidenceDir, { recursive: true });
+    await copyFile(join(work,"package-lock.json"),join(evidenceDir,"package-consumer-lock.json"));
+  }
   await writeFile(join(work,"entry.tsx"),await readFile(join(here,"package-consumer.tsx.txt")));
   await writeFile(join(work,"tsconfig.json"),JSON.stringify({compilerOptions:{target:"ES2022",lib:["ES2022","DOM"],module:"ESNext",moduleResolution:"Bundler",jsx:"react-jsx",strict:true,skipLibCheck:true,noEmit:true},include:["entry.tsx"]}));
   execFileSync(process.execPath,[join(work,"node_modules/typescript/bin/tsc"),"-p",join(work,"tsconfig.json")],{cwd:work,stdio:"inherit"});

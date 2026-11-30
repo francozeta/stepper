@@ -21,7 +21,7 @@
     "ingressBytes": 306590342
   },
   "lockSha256": "7f59b95b9e4cc9d5576a0540e386e17c847b20de4c61378d6e375fc55e2bdf27",
-  "method": "Production React. Seven samples after two warmups, 80 synchronous controlled updates per sample. All builds first, desktop forward library order, mobile reversed. Same machine and direct dependency versions for both Stepper revisions. Samples rounded to 0.1 ms. Package attribution is minified bytes, not additive gzip. Captured summary, not full report/metafiles or resolved lock. One exploratory run, no physical-device, live server or real-agent validation.",
+  "method": "Production React. Seven samples after two warmups, 80 synchronous controlled updates per sample. All builds first, desktop forward library order, mobile reversed. Mobile used a 390 × 844 touch viewport and 4× Chromium CPU throttling. Same machine and direct dependency versions for both Stepper revisions. Samples rounded to 0.1 ms. Package attribution is minified bytes, not additive gzip. Captured summary, not full report/metafiles or resolved lock. One exploratory run, no physical-device, live server or real-agent validation.",
   "checks": [
     "invalid_required_field",
     "onboarding_back_and_confirm",

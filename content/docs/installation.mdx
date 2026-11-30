@@ -9,6 +9,7 @@ copyLabel: "Copy import"
 copyCopiedLabel: "Import copied"
 ---
 
+import Link from "next/link";
 import { CodeBlockCommand } from "@/components/code-block-command";
 import { CodeBlock, Section } from "@/components/docs-content";
 import { File, Files, Folder } from "@/components/files";
@@ -32,7 +33,7 @@ import {
   </p>
   <CodeBlock code={registryNamespaceConfig} filename="components.json" lang="json" />
   <p className="text-sm text-muted-foreground">You can also install from the direct registry URL.</p>
-  <CodeBlock code="npx shadcn@latest add https://francozeta-stepper.vercel.app/r/stepper.json" filename="terminal" lang="bash" showLineNumbers={false} compact />
+  <CodeBlock code="npx shadcn@latest add https://francozeta-stepper.vercel.app/stepper.json" filename="terminal" lang="bash" showLineNumbers={false} compact />
 </Section>
 
 <Section
@@ -68,11 +69,20 @@ import {
   </p>
 </Section>
 
+<Section id="upgrade-from-the-previous-registry" title="Upgrade from the previous registry">
+  <ol className="grid list-decimal gap-2 pl-5 text-sm text-muted-foreground">
+    <li>Save your customized Stepper file in Git. Install <code>stepper</code> in a temporary branch, compare the generated file, and carry forward your local changes. The component still uses the UI alias in <code>components.json</code>.</li>
+    <li>Keep existing <code>asChild</code> compositions or migrate to Base UI <code>render</code>. Forward the supplied props, handlers and ref to the host. Set <code>nativeButton=false</code> for a link.</li>
+    <li>Move routing and form submission into the application when using async guards. Guarded navigation consumes the browser default even when the guard allows the step. Give panels an explicit <code>aria-label</code> or <code>aria-labelledby</code> when there is no matching trigger.</li>
+    <li>The older <code>stepper-demo</code> and <code>stepper-intent-onboarding</code> item URLs, including their <code>/r/</code> aliases, are deprecated and available for compatibility through V2. Existing copies stay yours. For new flows install <code>stepper</code> and adapt an <Link href="/docs/blocks" className="underline underline-offset-4">example</Link>.</li>
+  </ol>
+</Section>
+
 <Section title="Where to go next" description="Keep your first flow small, then add only the behavior you need.">
   <div className="grid gap-2 text-sm">
-    <a className="underline underline-offset-4" href="/docs/stepper">Composition and examples</a>
-    <a className="underline underline-offset-4" href="/docs/adapters/react-hook-form">Form validation with React Hook Form</a>
-    <a className="underline underline-offset-4" href="/docs/styling">Theme tokens and custom styling</a>
-    <a className="underline underline-offset-4" href="/docs/api">API and controlled fallback</a>
+    <Link className="underline underline-offset-4" href="/docs/stepper">Composition and examples</Link>
+    <Link className="underline underline-offset-4" href="/docs/adapters/react-hook-form">Form validation with React Hook Form</Link>
+    <Link className="underline underline-offset-4" href="/docs/styling">Theme tokens and custom styling</Link>
+    <Link className="underline underline-offset-4" href="/docs/api">API and controlled fallback</Link>
   </div>
 </Section>

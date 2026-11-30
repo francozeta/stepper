@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Stepper, StepperContent, StepperItem, StepperList, StepperNext, StepperPrevious } from "@/components/ui/stepper";
-import { handoffReducer, initialState, stages, type Stage } from "@/lib/stepper-handoff";
+import { handoffReducer, initialState, stages, workspaceRequiredMessage, type Stage } from "@/lib/stepper-handoff";
 
 const labels: Record<Stage, string> = { account: "Account", preferences: "Preferences", review: "Review" };
 
@@ -11,12 +11,22 @@ export function StepperHandoffLab() {
   const [state, dispatch] = React.useReducer(handoffReducer, initialState);
   const [pending, setPending] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const panels = React.useRef<HTMLDivElement>(null);
+  const activeHeading = React.useRef<HTMLHeadingElement>(null);
+  const focusAfterAssist = React.useRef<Stage | undefined>(undefined);
   const index = stages.indexOf(state.stage);
   const last = state.history.at(-1);
+  const blocked = last?.result === "blocked" &&
+    (last.message !== workspaceRequiredMessage || !state.workspace.trim());
 
   React.useEffect(() => () => {
     if (timer.current !== null) clearTimeout(timer.current);
   }, []);
+  React.useLayoutEffect(() => {
+    if (pending) return;
+    if (focusAfterAssist.current === state.stage) activeHeading.current?.focus();
+    focusAfterAssist.current = undefined;
+  }, [pending, state.stage]);
 
   function requestHelp() {
     if (timer.current !== null) {
@@ -34,6 +44,9 @@ export function StepperHandoffLab() {
     // Deliberate local delay: a person can change the form while the request is pending.
     timer.current = setTimeout(() => {
       timer.current = null;
+      if (panels.current?.contains(document.activeElement)) {
+        focusAfterAssist.current = target;
+      }
       dispatch({ type: "navigate", source: "agent", target, expectedStage, expectedRevision });
       setPending(false);
     }, 1200);
@@ -64,17 +77,17 @@ export function StepperHandoffLab() {
           <StepperList>
             {stages.map((value) => <StepperItem key={value} value={value}>{labels[value]}</StepperItem>)}
           </StepperList>
-          <div className="grid min-w-0 grid-cols-1 items-start">
+          <div ref={panels} className="grid min-w-0 grid-cols-1 items-start">
             <StepperContent {...panel("account")}>
-              <h2 className="text-lg font-medium">Start with the essentials.</h2>
+              <h2 ref={state.stage === "account" ? activeHeading : undefined} tabIndex={-1} className="text-lg font-medium">Start with the essentials.</h2>
               <label className="grid gap-2 text-sm">
                 Workspace name
-                <input value={state.workspace} onChange={(event) => dispatch({ type: "workspace", value: event.target.value })} placeholder="Studio" className="h-10 rounded-lg border bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                <input required value={state.workspace} onChange={(event) => dispatch({ type: "workspace", value: event.target.value })} placeholder="Studio" className="h-10 rounded-lg border bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring" />
               </label>
               <p className="text-xs text-muted-foreground">Required before moving forward.</p>
             </StepperContent>
             <StepperContent {...panel("preferences")}>
-              <h2 className="text-lg font-medium">Make it yours.</h2>
+              <h2 ref={state.stage === "preferences" ? activeHeading : undefined} tabIndex={-1} className="text-lg font-medium">Make it yours.</h2>
               <label className="flex items-center gap-3 text-sm">
                 <input type="checkbox" checked={state.updates} onChange={(event) => dispatch({ type: "updates", value: event.target.checked })} />
                 Receive product updates
@@ -82,7 +95,7 @@ export function StepperHandoffLab() {
               <p className="text-xs text-muted-foreground">Your choices are kept when you move between steps.</p>
             </StepperContent>
             <StepperContent {...panel("review")}>
-              <h2 className="text-lg font-medium">Everything in place.</h2>
+              <h2 ref={state.stage === "review" ? activeHeading : undefined} tabIndex={-1} className="text-lg font-medium">Everything in place.</h2>
               <p className="text-sm">Workspace: {state.workspace || "Untitled"}</p>
               <p className="text-sm">Updates: {state.updates ? "Enabled" : "Disabled"}</p>
             </StepperContent>
@@ -95,7 +108,7 @@ export function StepperHandoffLab() {
             </div>
           </div>
           <p role="status" className="min-h-10 text-sm text-muted-foreground">
-            {pending ? "Preparing the next step. You can still edit." : last?.result === "blocked" ? last.message : last?.source === "agent" ? "Assistant moved you to the next step." : "Assist follows the same rules as you."}
+            {pending ? "Preparing the next step. You can still edit." : blocked ? last.message : last?.result === "accepted" && last.source === "agent" ? "Assistant moved you to the next step." : "Assist follows the same rules as you."}
           </p>
         </Stepper>
       </section>

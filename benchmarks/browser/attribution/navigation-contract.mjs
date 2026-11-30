@@ -18,6 +18,7 @@ try {
   const core=await readFile(join(repo,"components/ui/stepper.tsx"),"utf8");
   const installed=JSON.parse(await readFile(join(repo,"public/stepper.json"),"utf8")).files.find(f=>f.path==="registry/default/ui/stepper.tsx").content;
   assert.equal(installed,core,"Registry source drift");
+  assert.equal(core,execFileSync("git",["show",result.candidate+":components/ui/stepper.tsx"],{cwd:repo,encoding:"utf8"}),"Working-tree core differs from candidate SHA");
   await writeFile(join(work,"fixture.tsx"),fixture);
   const assets={};
   for(const [name,source] of [["baseline",execFileSync("git",["show",baseline+":components/ui/stepper.tsx"],{cwd:repo,encoding:"utf8"})],["candidate",installed]]){
@@ -49,7 +50,7 @@ try {
     const page=await context.newPage();page.setDefaultTimeout(3500);
     const errors=[];page.on("pageerror",e=>errors.push(e.message));
     let error;
-    try{await page.goto(origin+"/"+name+"?host="+host);const go=page.getByText("Go",{exact:true});await go.waitFor();await check(page,go,errors)}
+    try{await page.goto(origin+"/"+name+"?host="+host);const go=page.getByText("Go",{exact:true});await go.waitFor();await check(page,go,errors);assert.deepEqual(errors,[])}
     catch(e){error=String(e.message).slice(0,250)}
     finally{await context.close()}
     const record={revision:name,scenario,passed:!error,...(error?{error}:{})};result.cases.push(record);console.log(JSON.stringify(record));
