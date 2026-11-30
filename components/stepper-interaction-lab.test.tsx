@@ -26,7 +26,7 @@ describe("Stepper spatial interaction lab", () => {
     expect(container.querySelector("[data-lab-controls]")).toBe(controls);
     await user.click(screen.getByRole("radio", { name: "Instant" }));
     expect(panels()[1]).toHaveAttribute("hidden");
-    expect(panels()[1]).not.toHaveAttribute("inert");
+    expect(panels()[1]).toHaveAttribute("inert");
   });
   it("recovers keyboard focus at the last stage without losing input", async () => {
     const user = userEvent.setup();

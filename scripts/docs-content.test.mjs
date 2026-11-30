@@ -74,9 +74,11 @@ describe("MDX docs content", () => {
         expect(registry.items.some((item) => item.name === name)).toBe(true);
       }
     }
-    expect(blocks).toContain("not a published registry item");
+    expect(blocks).not.toMatch(/shadcn.*\badd\b/);
+    expect(blocks).toContain('demoHref="/blocks/subscription-checkout"');
     expect(markdown).toContain("without emitting onValueChange");
-    expect(markdown).toContain("Base Nova is not required");
+    expect(markdown).toContain("Base Nova and Radix Nova have passed");
+    expect(markdown).toContain("Other presets are unverified");
   });
 
   it("documents Stepper ownership, controlled fallback, and composition boundaries", async () => {
