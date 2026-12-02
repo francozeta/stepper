@@ -74,6 +74,11 @@ function Flow() {
     setValue('edit');
   }
   function openRequest() {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    resolve.current?.(false);
+    resolve.current = null;
+    interrupted.current = false;
     setPhase('idle');
     setValue('request');
   }
