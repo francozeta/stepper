@@ -22,7 +22,7 @@ function Panel({ name, title, children }: { name: State; title: string; children
   const { value } = useStepper<State>();
   const previous = useRef(value);
   useEffect(() => {
-    if (previous.current !== value && value === name) ref.current?.focus({ preventScroll: true });
+    if (previous.current !== value && value === name && name !== 'edit') ref.current?.focus({ preventScroll: true });
     previous.current = value;
   }, [name, value]);
   return <StepperContent value={name} keepMounted aria-labelledby={id} className="review-panel">
@@ -31,24 +31,29 @@ function Panel({ name, title, children }: { name: State; title: string; children
   </StepperContent>;
 }
 
-function Diff({ suggestion }: { suggestion: string }) {
-  return <div className="review-diff" aria-label="Proposed code change">
+function Diff({ suggestion, editing, busy, onChange }: { suggestion: string; editing: boolean; busy: boolean; onChange: (value: string) => void }) {
+  const input = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (editing) input.current?.focus({ preventScroll: true });
+  }, [editing]);
+  return <div className="review-diff" role="group" aria-label="Proposed code change" data-editing={editing}>
     <div className="review-code-row"><span aria-hidden="true">12</span><code>{'.button {'}</code></div>
     <div className="review-code-row removed"><span aria-hidden="true">−</span><code>{original}</code></div>
-    <div className="review-code-row added"><span aria-hidden="true">+</span><code>{suggestion}</code></div>
+    <div className="review-code-row added"><span aria-hidden="true">+</span>{editing
+      ? <textarea ref={input} aria-label="Suggested declaration" rows={2} value={suggestion} onChange={e=>onChange(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" disabled={busy}/>
+      : <code>{suggestion}</code>}</div>
     <div className="review-code-row"><span aria-hidden="true">14</span><code>{'}'}</code></div>
   </div>;
 }
 
 function ReviewFlow() {
-  const { setValue } = useStepper<State>();
+  const { value, setValue } = useStepper<State>();
   const [suggestion, setSuggestion] = useState(proposed);
   const [status, setStatus] = useState<CheckState>('idle');
   const [checked, setChecked] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolve = useRef<((result: boolean) => void) | null>(null);
   const generation = useRef(0);
-  const field = useId();
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
     resolve.current?.(false);
@@ -94,30 +99,26 @@ function ReviewFlow() {
   }
   const validCheck = checked === suggestion.trim() && status === 'passed';
 
-  return <>
+  return <div className="review-body">
+    <div className="review-comment"><span className="review-avatar"><Icon name="agent"/></span><div><b>Review agent</b><p>Animate only the property that changes.</p></div></div>
+    <Diff suggestion={suggestion} editing={value === 'edit'} busy={status === 'running'} onChange={change}/>
     <Panel name="review" title="Review suggestion">
-      <div className="review-comment"><span className="review-avatar"><Icon name="agent"/></span><div><b>Review agent</b><p>Animate only the property that changes. It keeps the button predictable.</p></div></div>
-      <Diff suggestion={suggestion}/>
       {status === 'stale' && <p className="review-status" role="status"><i/> Check superseded. Your suggestion is unchanged.</p>}
-      <div className="review-actions"><span className="review-note">Suggested change · demo</span><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
+      <div className="review-actions"><span className="review-note">Suggested change</span><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
     </Panel>
     <Panel name="edit" title="Edit suggestion">
-      <div className="review-editor"><label htmlFor={field}>Suggested declaration</label><textarea id={field} rows={2} value={suggestion} onChange={e=>change(e.target.value)} spellCheck={false} disabled={status==='running'}/></div>
-      <Diff suggestion={suggestion}/>
-      {status === 'running' ? <p className="review-status" role="status"><i/> Checking declaration…</p> : status === 'invalid' ? <p className="review-status" role="alert"><i/> Use a specific property, duration, and ease; for example opacity 150ms ease.</p> : <p className="review-note">Try changing opacity to transform, or 150ms to 200ms.</p>}
+      {status === 'running' ? <p className="review-status" role="status"><i/> Checking declaration…</p> : status === 'invalid' ? <p className="review-status" role="alert"><i/> Use a specific property, duration, and ease; for example opacity 150ms ease.</p> : <p className="review-note">Try changing the property or duration.</p>}
       <div className="review-actions"><button type="button" className="review-link" onClick={status==='running'?interrupt:()=>setValue('review')}>{status==='running'?'Interrupt check':'Back to review'}</button><StepperNext className="button light review-check" disabled={!suggestion.trim()} onBeforeNext={runCheck}>{status==='running'?'Checking…':'Run check'}</StepperNext></div>
     </Panel>
     <Panel name="checked" title="Suggestion checked">
-      <Diff suggestion={suggestion}/>
       <div className="review-result" role="status"><Icon name="check"/><div><b>Declaration passed</b><p>Local syntax check. Nothing has been applied yet.</p></div></div>
       <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button><button type="button" className="button light" disabled={!validCheck} onClick={()=>setValue('applied')}>Apply suggestion</button></div>
     </Panel>
     <Panel name="applied" title="Suggestion applied">
       <div className="review-result" role="status"><Icon name="check"/><div><b>Suggestion applied</b><p>Simulated change to button.css. No repository was modified.</p></div></div>
-      <div className="review-final-code"><code>{suggestion}</code></div>
       <div className="review-actions"><button type="button" className="review-link" onClick={()=>setValue('review')}>Review again</button></div>
     </Panel>
-  </>;
+  </div>;
 }
 
 export function CodeReview() {

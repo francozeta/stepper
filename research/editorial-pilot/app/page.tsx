@@ -39,6 +39,7 @@ export default function Page() {
         <div className="reading editorial-pair">
           <p>A suggestion is ready to review. <strong>Edit it, run a check, or take over while the check is running.</strong> Your changes stay with you.</p>
           <CodeReview />
+          <p className="review-context">One interaction, not a prescribed flow. Stepper handles navigation; you define the surface.</p>
         </div>
       </section>
 
