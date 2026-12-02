@@ -45,25 +45,17 @@ export default async function Page() {
           <h2 id="example-title">Navigation, not a layout.</h2>
         </div>
         <div className="showcase">
-          <figure className="interface-study">
+          <div className="interface-study">
             <div className="workspace">
-              <div className="workspace-header"><span>Notes</span></div>
-              <div className="workspace-body">
-                <Demo/>
-                <div className="workspace-context" aria-hidden="true">
-                  <div className="workspace-list"><span>Release notes</span><span>Today</span></div>
-                  <div className="workspace-list"><span>Observations</span><span>Yesterday</span></div>
-                  <div className="workspace-list"><span>Ideas</span><span>Nov 28</span></div>
-                </div>
-              </div>
+              <div className="workspace-header">Notes</div>
+              <Demo />
             </div>
-            <figcaption>Local demo</figcaption>
-          </figure>
+          </div>
           <figure className="source-study">
             <CodeBlock className="source-code">
               <CodeBlockHeader>
                 <CodeBlockTitle>demo.tsx</CodeBlockTitle>
-                <CodeBlockActions><span className="source-label">Excerpt</span><CodeBlockCopyButton value={demoSource}/></CodeBlockActions>
+                <CodeBlockActions><span className="source-label">Excerpt</span><CodeBlockCopyButton value={demoSource} copyLabel="Copy demo excerpt" /></CodeBlockActions>
               </CodeBlockHeader>
               <CodeBlockContent aria-label="Demo source">{tokens.map((line, i) => <CodeBlockLine key={i}>{line.length ? line.map((token,j) => <span key={j} style={{color:token.color}}>{token.content}</span>) : null}</CodeBlockLine>)}</CodeBlockContent>
             </CodeBlock>
@@ -74,18 +66,20 @@ export default async function Page() {
       <section className="section" id="installation" aria-labelledby="installation-title">
         <div className="section-note">Implementation</div>
         <div className="section-body install">
-          <h2 id="installation-title">Start with the primitive.</h2>
-          
-          <InstallCommand/>
-          <p className="install-note">Registry release. V2 is in development.</p>
-          <p><a href="https://github.com/francozeta/stepper/pull/50">Read the V2 release candidate <ExternalArrow/></a></p>
+          <h2 id="installation-title">Install Stepper.</h2>
+          <InstallCommand />
+          <p className="install-note">Adds <code>stepper.tsx</code>. The demo uses V2; this command installs the current registry release.</p>
         </div>
       </section>
 
       <footer className="reading footer">
-        <div className="footer-brand"><Monolith/><span>Open source under MIT.</span></div>
+        <div className="footer-brand">
+          <Monolith />
+          <a href="https://github.com/francozeta/stepper/blob/main/LICENSE">MIT</a>
+        </div>
         <nav aria-label="Project resources">
-          <a href="https://github.com/francozeta/stepper">Source <ExternalArrow/></a>
+          <a href="https://francozeta-stepper.vercel.app/docs">Docs <ExternalArrow /></a>
+          <a href="https://github.com/francozeta/stepper">GitHub <ExternalArrow /></a>
           <a href="https://francozeta.com">Franco Zeta <ExternalArrow/></a>
         </nav>
       </footer>

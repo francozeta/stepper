@@ -1,6 +1,32 @@
 // Adapted from shadcn/ui base-nova code-block (MIT). Local button and SVG icons; plain CSS slot styling.
 "use client"
 
+/*
+ * Adapted from shadcn/ui Base Nova: https://ui.shadcn.com/docs/components/base/code-block
+ *
+ * MIT License
+ *
+ * Copyright (c) 2023 shadcn
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -87,22 +113,25 @@ function CodeBlockActions({
 
 function CodeBlockCopyButton({
   value,
+  copyLabel = "Copy",
   variant = "ghost",
   size = "icon-xs",
   className,
   onClick,
   ...props
-}: React.ComponentProps<typeof Button> & { value: string }) {
-  const [copied, setCopied] = React.useState(false)
+}: React.ComponentProps<typeof Button> & { value: string; copyLabel?: string }) {
+  const [feedback, setFeedback] = React.useState<{ value: string; copied: boolean } | null>(null)
+  const currentFeedback = feedback?.value === value ? feedback : null
+  const copied = currentFeedback?.copied === true
 
   React.useEffect(() => {
-    if (!copied) {
+    if (!feedback) {
       return
     }
 
-    const timeout = setTimeout(() => setCopied(false), 2000)
+    const timeout = setTimeout(() => setFeedback(null), 2000)
     return () => clearTimeout(timeout)
-  }, [copied])
+  }, [feedback])
 
   return (
     <>
@@ -111,15 +140,20 @@ function CodeBlockCopyButton({
         data-copied={copied || undefined}
         variant={variant}
         size={size}
-        aria-label={copied ? "Copied" : "Copy"}
+        type="button"
+        aria-label={copyLabel}
         className={cn(className)}
         onClick={(event) => {
           onClick?.(event)
           if (event.defaultPrevented) return
-          navigator.clipboard
-            .writeText(value)
-            .then(() => setCopied(true))
-            .catch(() => {})
+          const clipboard = navigator.clipboard
+          if (!clipboard?.writeText) {
+            setFeedback({ value, copied: false })
+            return
+          }
+          clipboard.writeText(value)
+            .then(() => setFeedback({ value, copied: true }))
+            .catch(() => setFeedback({ value, copied: false }))
         }}
         {...props}
       >
@@ -130,7 +164,7 @@ function CodeBlockCopyButton({
         )}
       </Button>
       <span aria-live="polite" className="sr-only">
-        {copied ? "Copied" : ""}
+        {currentFeedback ? (copied ? "Copied" : "Could not copy. Select the code to copy it manually.") : ""}
       </span>
     </>
   )
