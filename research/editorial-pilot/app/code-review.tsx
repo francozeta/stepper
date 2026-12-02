@@ -64,6 +64,8 @@ function ReviewFlow() {
     invalidate();
   }
   function runCheck() {
+    if (timer.current) clearTimeout(timer.current);
+    resolve.current?.(false);
     const snapshot = suggestion.trim();
     const run = ++generation.current;
     setStatus('running');
@@ -87,6 +89,7 @@ function ReviewFlow() {
     setValue('review');
   }
   function edit() {
+    if (status === 'passed') invalidate();
     setValue('edit');
   }
   const validCheck = checked === suggestion.trim() && status === 'passed';
@@ -96,7 +99,7 @@ function ReviewFlow() {
       <div className="review-comment"><span className="review-avatar"><Icon name="agent"/></span><div><b>Review agent</b><p>Animate only the property that changes. It keeps the button predictable.</p></div></div>
       <Diff suggestion={suggestion}/>
       {status === 'stale' && <p className="review-status" role="status"><i/> Check superseded. Your suggestion is unchanged.</p>}
-      <div className="review-actions"><button type="button" className="review-link" onClick={edit}><Icon name="edit"/> Edit suggestion</button><button type="button" className="button light" onClick={edit}>Inspect change</button></div>
+      <div className="review-actions"><span className="review-note">Suggested change · demo</span><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
     </Panel>
     <Panel name="edit" title="Edit suggestion">
       <div className="review-editor"><label htmlFor={field}>Suggested declaration</label><textarea id={field} rows={2} value={suggestion} onChange={e=>change(e.target.value)} spellCheck={false} disabled={status==='running'}/></div>
