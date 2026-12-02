@@ -39,11 +39,7 @@ export default async function Page() {
         </nav>
       </article>
 
-      <section className="section" id="example" aria-labelledby="example-title">
-        <div className="section-note">Interaction</div>
-        <div className="section-body">
-          <h2 id="example-title">Navigation, not a layout.</h2>
-        </div>
+      <section className="section" id="example" aria-label="Interactive demo">
         <div className="showcase">
           <div className="interface-study">
             <div className="workspace">
@@ -54,21 +50,19 @@ export default async function Page() {
           <figure className="source-study">
             <CodeBlock className="source-code">
               <CodeBlockHeader>
-                <CodeBlockTitle>demo.tsx</CodeBlockTitle>
-                <CodeBlockActions><span className="source-label">Excerpt</span><CodeBlockCopyButton value={demoSource} copyLabel="Copy demo excerpt" /></CodeBlockActions>
+                <CodeBlockTitle>demo.tsx <span className="source-label">· excerpt</span></CodeBlockTitle>
+                <CodeBlockActions><CodeBlockCopyButton value={demoSource} copyLabel="Copy demo excerpt" /></CodeBlockActions>
               </CodeBlockHeader>
-              <CodeBlockContent aria-label="Demo source">{tokens.map((line, i) => <CodeBlockLine key={i}>{line.length ? line.map((token,j) => <span key={j} style={{color:token.color}}>{token.content}</span>) : null}</CodeBlockLine>)}</CodeBlockContent>
+              <CodeBlockContent aria-label="Demo source" data-language="tsx">{tokens.map((line, i) => <CodeBlockLine key={i}>{line.length ? line.map((token,j) => <span key={j} style={{color:token.color}}>{token.content}</span>) : null}</CodeBlockLine>)}</CodeBlockContent>
             </CodeBlock>
           </figure>
         </div>
       </section>
 
-      <section className="section" id="installation" aria-labelledby="installation-title">
-        <div className="section-note">Implementation</div>
-        <div className="section-body install">
-          <h2 id="installation-title">Install Stepper.</h2>
+      <section className="section" id="installation" aria-label="Installation">
+        <div className="install">
           <InstallCommand />
-          <p className="install-note">Adds <code>stepper.tsx</code>. The demo uses V2; this command installs the current registry release.</p>
+          <p className="install-note">Installs the current registry release. The demo uses V2.</p>
         </div>
       </section>
 

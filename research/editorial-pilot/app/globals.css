@@ -70,19 +70,6 @@ strong { font-weight: 700; }
   margin-top: var(--section-space);
   scroll-margin-top: var(--space);
 }
-.section-note {
-  grid-column: 2 / span 2;
-  color: var(--secondary);
-  font-size: var(--secondary-size);
-  padding-top: 4px;
-}
-.section-body {
-  grid-column: 4 / span 6;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space);
-  min-width: 0;
-}
 .external-arrow {
   display: inline-block;
   width: .72em;
@@ -96,7 +83,6 @@ strong { font-weight: 700; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: var(--space);
-  margin-top: var(--space);
   min-width: 0;
 }
 .interface-study, .source-study { margin: 0; min-width: 0; }
@@ -204,6 +190,7 @@ fieldset { display: flex; flex-wrap: wrap; gap: 8px 24px; border: 0; margin: 0; 
   margin: 0;
   min-width: 0;
   overflow: auto;
+  overscroll-behavior-inline: contain;
   padding: 10px 12px 12px;
   text-align: start;
   white-space: pre;
@@ -217,23 +204,49 @@ fieldset { display: flex; flex-wrap: wrap; gap: 8px 24px; border: 0; margin: 0; 
 [data-slot="code-block-code"] { font: inherit; }
 .source-label { color: var(--secondary); font-size: 12px; }
 
-.install { gap: 12px; }
-.install-tabs { min-width: 0; }
-.install-note { font-size: var(--secondary-size); color: var(--secondary); }
-.install-note code { font: inherit; font-family: var(--font-mono); color: var(--text); }
-.terminal-icon { width: 16px; height: 16px; flex: none; }
-.manager-list { display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 2px; }
-.manager-list button {
-  min-height: var(--target-size);
-  border: 0;
-  border-radius: var(--panel-radius);
-  background: transparent;
-  color: var(--secondary);
-  padding: 0 8px;
-  font: 500 12px/1.3 Arial, sans-serif;
+/* One shell row and one inspectable agent prompt. */
+.install {
+  grid-column: 4 / span 7;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
-.manager-list button[aria-selected="true"] { background: var(--selected); color: var(--text); }
-.manager-list button:hover { color: var(--text); }
+.install-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  min-width: 0;
+  gap: 6px;
+  padding-inline: 12px 4px;
+}
+.install-prompt { border-top: 1px solid var(--border); }
+.install-command {
+  align-self: center;
+  padding-block: 10px;
+  overflow-wrap: anywhere;
+  font: 400 var(--secondary-size)/1.55 var(--font-mono);
+  color: var(--code-ink);
+}
+.install-program { color: var(--text); font-weight: 600; }
+.install-prompt-details { min-width: 0; color: var(--secondary); }
+.install-prompt-details summary {
+  cursor: pointer;
+  min-height: var(--target-size);
+  padding-block: 12px;
+  font-size: var(--secondary-size);
+  line-height: 20px;
+}
+.install-prompt-details summary:hover,
+.install-prompt-details[open] summary { color: var(--text); }
+.install-prompt-details summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.install-prompt-text {
+  padding-block: 0 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--secondary-size);
+  line-height: 1.55;
+}
+.install-note { font-size: var(--secondary-size); color: var(--secondary); }
 
 .footer {
   display: flex;
@@ -253,27 +266,22 @@ fieldset { display: flex; flex-wrap: wrap; gap: 8px 24px; border: 0; margin: 0; 
 .footer a:hover { color: var(--text); text-decoration: underline; }
 
 @media (max-width: 1050px) {
+  .install { grid-column: 4 / span 6; }
   .showcase { grid-column: 4 / span 6; grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .page { padding: 65px 35px 35px; }
-  .reading, .section-body, .showcase { grid-column: 3 / span 8; }
-  .section-note { grid-column: 1 / span 2; }
+  .reading, .install, .showcase { grid-column: 3 / span 8; }
 }
 @media (max-width: 650px) {
   :root { --section-space: 56px; }
   .page { display: block; padding: 25px 20px 30px; }
   .definitions { padding-left: 29px; }
   .section { display: block; }
-  .section-note { padding: 0; margin-bottom: 12px; }
   .links { gap: 8px; }
   .links .button, .demo-actions .button, .inline-link { min-height: var(--target-size); }
   .demo-panels { padding: 14px; }
   .summary div { grid-template-columns: 62px minmax(0, 1fr) auto; }
-  [data-slot="code-block-content"] { font-size: 12px; }
-}
-@media (max-width: 350px) {
-  .terminal-icon { display: none; }
-  .manager-list button { padding-inline: 6px; }
+  [data-slot="code-block-content"], .install-command { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
