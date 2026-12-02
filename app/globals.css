@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@source not "../research/editorial-pilot";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

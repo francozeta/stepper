@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+  <path id="body" fill="#F3F3F1" d="M6 34H20V21H34V8H46V46H6Z"/>
+  <path id="accent" fill="#E32636" d="M34 8H46V20H34Z"/>
+</svg>

@@ -1,0 +1,2 @@
+// Extracted from demo.tsx; excerpt only.
+export const demoSource = "const stages = [\n  { value: 'draft' },\n  { value: 'access' },\n  { value: 'review' },\n] as const;\n\nexport function Demo() {\n  return (\n    <StepperProvider\n      steps={stages}\n      defaultValue=\"draft\"\n    >\n      <Note />\n    </StepperProvider>\n  );\n}\n\n// Inside Note\n<StepperNext\n  render={<button className=\"button light\" />}\n  onBeforeNext={guard}\n>\n  Continue\n</StepperNext>";
