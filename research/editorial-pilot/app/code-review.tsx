@@ -105,7 +105,7 @@ function ReviewFlow() {
       <div className="review-editor"><label htmlFor={field}>Suggested declaration</label><textarea id={field} rows={2} value={suggestion} onChange={e=>change(e.target.value)} spellCheck={false} disabled={status==='running'}/></div>
       <Diff suggestion={suggestion}/>
       {status === 'running' ? <p className="review-status" role="status"><i/> Checking declaration…</p> : status === 'invalid' ? <p className="review-status" role="alert"><i/> Use a specific property, duration, and ease; for example opacity 150ms ease.</p> : <p className="review-note">Try changing opacity to transform, or 150ms to 200ms.</p>}
-      <div className="review-actions"><button type="button" className="review-link" onClick={status==='running'?interrupt:()=>setValue('review')}>{status==='running'?'Interrupt check':'Back to review'}</button><StepperNext className="button light review-check" disabled={!suggestion.trim() || status==='running'} onBeforeNext={runCheck}>{status==='running'?'Checking…':'Run check'}</StepperNext></div>
+      <div className="review-actions"><button type="button" className="review-link" onClick={status==='running'?interrupt:()=>setValue('review')}>{status==='running'?'Interrupt check':'Back to review'}</button><StepperNext className="button light review-check" disabled={!suggestion.trim()} onBeforeNext={runCheck}>{status==='running'?'Checking…':'Run check'}</StepperNext></div>
     </Panel>
     <Panel name="checked" title="Suggestion checked">
       <Diff suggestion={suggestion}/>
