@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     ".source/**",
     "next-env.d.ts",
+    // This standalone pilot has its own dependency graph and build.
+    "research/editorial-pilot/**",
   ]),
 ]);
 
