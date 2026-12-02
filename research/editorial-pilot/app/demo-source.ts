@@ -1,16 +1,7 @@
-// Excerpt from demo.tsx: an async advance and a direct jump to Review.
-export const demoSource = `function go(target: Stage) {
-  setSaved(false);
-  setValue(target);
-}
-
-// Inside the draft step
-<button className="inline-link" onClick={() => go('review')}>
-  Review
-</button>
-<StepperNext
-  render={<button className="button light" />}
-  onBeforeNext={guard}
->
-  Continue
+// The Check stage with its Button rendering and pending label omitted.
+export const demoSource = `<StepperPrevious>
+  Back to draft
+</StepperPrevious>
+<StepperNext onBeforeNext={runReplayCheck}>
+  Start check
 </StepperNext>`;

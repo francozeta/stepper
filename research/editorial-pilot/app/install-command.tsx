@@ -16,7 +16,7 @@ Test keyboard navigation, focus, back and next, and that draft inputs survive na
 
 export function InstallCommand() {
   return (
-    <CodeBlock className="install-code" size="sm">
+    <CodeBlock size="sm">
       <div className="install-row">
         <code className="install-command" dir="ltr">
           <span className="install-program">{installTool}</span>{' '}{installArguments}{' '}
