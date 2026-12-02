@@ -1,26 +1,21 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 
-import { CodeBlockCommand } from "@/components/code-block-command";
-import { CopyButton } from "@/components/copy-button";
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+} from "@/components/ui/code-block";
 import { StepperHomeDemo } from "@/components/stepper-home-demo";
 import { StepperLogo } from "@/components/stepper-logo";
 import { controlledSnippet } from "@/lib/docs";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
 const registry = absoluteUrl(siteConfig.registryItem);
-const installCommands = {
-  pnpm: `pnpm dlx shadcn@latest add ${registry}`,
-  npm: `npx shadcn@latest add ${registry}`,
-  bun: `bunx shadcn@latest add ${registry}`,
-};
+const installCommand = `npx shadcn@latest add ${registry}`;
 const linkStyle = "underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-4";
-const resources = [
-  ["Composition", "Explore the component anatomy.", "/docs/stepper"],
-  ["Interactions", "Explore focus, interruption and spatial stability.", "/drafts/interactions"],
-  ["API reference", "Props, hooks and navigation contracts.", "/docs/api"],
-  ["Styling", "Compose with your own tokens and layout.", "/docs/styling"],
-] as const;
 
 function StepperHome() {
   return (
@@ -52,50 +47,66 @@ function StepperHome() {
           <StepperHomeDemo />
         </section>
 
-        <section aria-labelledby="install-heading" id="installation" className="scroll-mt-6 grid gap-5 stepper-brand-rule border-t py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-8">
-          <div className="grid content-start gap-2">
-            <h2 id="install-heading" className="text-xl font-medium tracking-tight">Installation</h2>
-            <p className="text-sm leading-6 text-muted-foreground">The shadcn registry copies the source into your project. Start with TypeScript, Node.js 22+, Tailwind CSS v4 and an existing shadcn configuration.</p>
-            <Link href="/docs/installation" className={linkStyle + " w-fit text-sm"}>Installation guide</Link>
+        <section
+          aria-labelledby="install-heading"
+          id="installation"
+          className="grid scroll-mt-6 gap-5 border-t py-9 stepper-brand-rule lg:grid-cols-[minmax(0,0.45fr)_minmax(0,1fr)] lg:gap-12 lg:py-14"
+        >
+          <div className="grid content-start justify-items-start gap-2">
+            <h2 id="install-heading" className="stepper-brand font-[Georgia,serif] text-4xl leading-none tracking-tight">
+              Install
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Adds <code className="font-mono text-xs text-foreground">stepper.tsx</code> to your app.
+            </p>
+            <Link href="/docs/installation" className={linkStyle + " inline-flex min-h-11 items-center text-sm"}>
+              Installation guide
+            </Link>
           </div>
-          <div className="grid min-w-0 gap-3">
-            <CodeBlockCommand {...installCommands} className="rounded-lg" />
-            <p className="text-xs leading-5 text-muted-foreground">This preview demonstrates upcoming V2 behavior. The command installs the currently published registry. Base Nova and Radix Nova are tested; other presets are not yet verified.</p>
+
+          <div className="grid min-w-0 content-start gap-3">
+            <CodeBlock size="sm" className="bg-card">
+              <CodeBlockHeader className="border-b border-border px-3 py-1">
+                <CodeBlockTitle className="font-mono">Terminal</CodeBlockTitle>
+                <CodeBlockActions className="me-0">
+                  <CodeBlockCopyButton value={installCommand} copyLabel="Copy install command" className="min-h-11 min-w-11" />
+                </CodeBlockActions>
+              </CodeBlockHeader>
+              <CodeBlockContent aria-label="Install command" wrap className="px-3 py-3">
+                {installCommand}
+              </CodeBlockContent>
+            </CodeBlock>
+
+            <CodeBlock size="sm" className="bg-card">
+              <CodeBlockHeader className="border-b border-border px-3 py-1">
+                <CodeBlockTitle className="font-mono">setup-stepper.tsx</CodeBlockTitle>
+                <CodeBlockActions className="me-0">
+                  <CodeBlockCopyButton value={controlledSnippet} copyLabel="Copy example" className="min-h-11 min-w-11" />
+                </CodeBlockActions>
+              </CodeBlockHeader>
+              <CodeBlockContent aria-label="Stepper usage example" className="max-h-64 px-3 py-3" lineNumbers>
+                {controlledSnippet}
+              </CodeBlockContent>
+            </CodeBlock>
+
+            <p className="text-xs leading-5 text-muted-foreground">
+              The demo previews V2. The command installs the current registry release.
+            </p>
           </div>
         </section>
 
-        <section aria-labelledby="usage-heading" className="grid gap-5 stepper-brand-rule border-t py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-8">
-          <div className="grid content-start gap-2">
-            <h2 id="usage-heading" className="text-xl font-medium tracking-tight">Usage</h2>
-            <p className="text-sm leading-6 text-muted-foreground">Copy this client component and render it in your page. The explicit step IDs infer the allowed values; change the import to match your UI alias.</p>
-            <p className="text-sm leading-6 text-muted-foreground">Your app owns the form data, validation, permissions and final submission.</p>
-            <Link href="/docs/api" className={linkStyle + " w-fit text-sm"}>Read the API reference</Link>
+        <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t py-4 text-sm text-muted-foreground stepper-brand-rule">
+          <div className="inline-flex min-h-11 items-center gap-2">
+            <StepperLogo aria-hidden="true" className="stepper-brand h-4 w-auto" />
+            <span className="font-medium text-foreground">Stepper</span>
+            <span aria-hidden="true">/</span>
+            <a className={linkStyle} href={siteConfig.repository + "/blob/main/LICENSE"}>MIT</a>
           </div>
-          <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-card">
-            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
-              <span className="font-mono text-xs text-muted-foreground">setup-stepper.tsx</span>
-              <CopyButton value={controlledSnippet} label="Copy example" iconOnly />
-            </div>
-            <pre tabIndex={0} aria-label="Complete Stepper usage example" className="overflow-x-auto p-4 font-mono text-xs leading-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"><code>{controlledSnippet}</code></pre>
-          </div>
-        </section>
-
-        <section aria-labelledby="resources-heading" className="grid gap-5 stepper-brand-rule border-t py-9">
-          <h2 id="resources-heading" className="text-xl font-medium tracking-tight">Documentation</h2>
-          <div className="grid grid-cols-1 divide-y divide-border border-y border-border sm:grid-cols-2 sm:divide-y-0">
-            {resources.map(([title, description, href]) => (
-              <Link key={href} href={href} className="group grid gap-1 p-4 hover:bg-card/60 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]">
-                <span className="flex items-center justify-between gap-3 text-sm font-medium">{title}<ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" /></span>
-                <span className="text-sm leading-6 text-muted-foreground">{description}</span>
-              </Link>
-            ))}
-          </div>
-          <Link href="/docs" className={linkStyle + " w-fit text-sm"}>Full documentation</Link>
-        </section>
-
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-6 text-xs text-muted-foreground">
-          <p>Open source · MIT · Built by <a className={linkStyle} href="https://francozeta.com">Franco Zeta</a></p>
-          <a className={linkStyle} href={siteConfig.repository}>Source on GitHub</a>
+          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5">
+            <Link href="/docs" className={linkStyle + " inline-flex min-h-11 items-center"}>Docs</Link>
+            <Link href="/docs/changelog" className={linkStyle + " inline-flex min-h-11 items-center"}>Changelog</Link>
+            <a href={siteConfig.repository} className={linkStyle + " inline-flex min-h-11 items-center"}>GitHub</a>
+          </nav>
         </footer>
       </div>
     </main>
