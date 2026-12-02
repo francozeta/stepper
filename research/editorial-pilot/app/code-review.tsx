@@ -1,0 +1,126 @@
+'use client';
+
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { StepperContent, StepperNext, StepperProvider, useStepper } from '@francozeta/stepper';
+import './code-review.css';
+
+const steps = [{ value: 'review' }, { value: 'edit' }, { value: 'checked' }, { value: 'applied' }] as const;
+type State = typeof steps[number]['value'];
+const original = 'transition: all 300ms ease;';
+const proposed = 'transition: opacity 150ms ease;';
+type CheckState = 'idle' | 'running' | 'passed' | 'stale' | 'invalid';
+
+function Icon({ name }: { name: 'file' | 'reset' | 'check' | 'edit' | 'agent' }) {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {name === 'file' ? <><path d="M6 3h8l4 4v14H6zM14 3v5h5"/><path d="m10 12-2 2 2 2m4-4 2 2-2 2"/></> : name === 'reset' ? <path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/> : name === 'check' ? <path d="m5 12 4 4 10-10"/> : name === 'edit' ? <><path d="m13 6 5 5M4 20l4-1 12-12-4-4L4 15z"/></> : <path d="M12 3v18M3 12h18M6 6l12 12M6 18 18 6"/>}
+  </svg>;
+}
+
+function Panel({ name, title, children }: { name: State; title: string; children: ReactNode }) {
+  const id = useId();
+  const ref = useRef<HTMLHeadingElement>(null);
+  const { value } = useStepper<State>();
+  const previous = useRef(value);
+  useEffect(() => {
+    if (previous.current !== value && value === name) ref.current?.focus({ preventScroll: true });
+    previous.current = value;
+  }, [name, value]);
+  return <StepperContent value={name} keepMounted aria-labelledby={id} className="review-panel">
+    <h3 id={id} ref={ref} tabIndex={-1} className="review-sr">{title}</h3>
+    {children}
+  </StepperContent>;
+}
+
+function Diff({ suggestion }: { suggestion: string }) {
+  return <div className="review-diff" aria-label="Proposed code change">
+    <div className="review-code-row"><span aria-hidden="true">12</span><code>{'.button {'}</code></div>
+    <div className="review-code-row removed"><span aria-hidden="true">−</span><code>{original}</code></div>
+    <div className="review-code-row added"><span aria-hidden="true">+</span><code>{suggestion}</code></div>
+    <div className="review-code-row"><span aria-hidden="true">14</span><code>{'}'}</code></div>
+  </div>;
+}
+
+function ReviewFlow() {
+  const { setValue } = useStepper<State>();
+  const [suggestion, setSuggestion] = useState(proposed);
+  const [status, setStatus] = useState<CheckState>('idle');
+  const [checked, setChecked] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resolve = useRef<((result: boolean) => void) | null>(null);
+  const generation = useRef(0);
+  const field = useId();
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+    resolve.current?.(false);
+  }, []);
+
+  function invalidate() {
+    generation.current += 1;
+    setChecked('');
+    setStatus('idle');
+  }
+  function change(value: string) {
+    setSuggestion(value);
+    invalidate();
+  }
+  function runCheck() {
+    const snapshot = suggestion.trim();
+    const run = ++generation.current;
+    setStatus('running');
+    return new Promise<boolean>(done => {
+      resolve.current = done;
+      timer.current = setTimeout(() => {
+        resolve.current = null;
+        timer.current = null;
+        if (generation.current !== run) { done(true); return; }
+        // Deliberately constrained local check, not an execution environment.
+        const valid = /^transition:\s*(?:opacity|color|transform|background-color)\s+\d+(?:\.\d+)?(?:ms|s)\s+ease;$/i.test(snapshot);
+        if (valid) { setChecked(snapshot); setStatus('passed'); } else setStatus('invalid');
+        done(valid);
+      }, 2100);
+    });
+  }
+  function interrupt() {
+    generation.current += 1;
+    setStatus('stale');
+    // A newer Stepper navigation invalidates the pending guard.
+    setValue('review');
+  }
+  function edit() {
+    setValue('edit');
+  }
+  const validCheck = checked === suggestion.trim() && status === 'passed';
+
+  return <>
+    <Panel name="review" title="Review suggestion">
+      <div className="review-comment"><span className="review-avatar"><Icon name="agent"/></span><div><b>Review agent</b><p>Animate only the property that changes. It keeps the button predictable.</p></div></div>
+      <Diff suggestion={suggestion}/>
+      {status === 'stale' && <p className="review-status" role="status"><i/> Check superseded. Your suggestion is unchanged.</p>}
+      <div className="review-actions"><button type="button" className="review-link" onClick={edit}><Icon name="edit"/> Edit suggestion</button><button type="button" className="button light" onClick={edit}>Inspect change</button></div>
+    </Panel>
+    <Panel name="edit" title="Edit suggestion">
+      <div className="review-editor"><label htmlFor={field}>Suggested declaration</label><textarea id={field} rows={2} value={suggestion} onChange={e=>change(e.target.value)} spellCheck={false} disabled={status==='running'}/></div>
+      <Diff suggestion={suggestion}/>
+      {status === 'running' ? <p className="review-status" role="status"><i/> Checking declaration…</p> : status === 'invalid' ? <p className="review-status" role="alert"><i/> Use a specific property, duration, and ease; for example opacity 150ms ease.</p> : <p className="review-note">Try changing opacity to transform, or 150ms to 200ms.</p>}
+      <div className="review-actions"><button type="button" className="review-link" onClick={status==='running'?interrupt:()=>setValue('review')}>{status==='running'?'Interrupt check':'Back to review'}</button><StepperNext className="button light review-check" disabled={!suggestion.trim() || status==='running'} onBeforeNext={runCheck}>{status==='running'?'Checking…':'Run check'}</StepperNext></div>
+    </Panel>
+    <Panel name="checked" title="Suggestion checked">
+      <Diff suggestion={suggestion}/>
+      <div className="review-result" role="status"><Icon name="check"/><div><b>Declaration passed</b><p>Local syntax check. Nothing has been applied yet.</p></div></div>
+      <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button><button type="button" className="button light" disabled={!validCheck} onClick={()=>setValue('applied')}>Apply suggestion</button></div>
+    </Panel>
+    <Panel name="applied" title="Suggestion applied">
+      <div className="review-result" role="status"><Icon name="check"/><div><b>Suggestion applied</b><p>Simulated change to button.css. No repository was modified.</p></div></div>
+      <div className="review-final-code"><code>{suggestion}</code></div>
+      <div className="review-actions"><button type="button" className="review-link" onClick={()=>setValue('review')}>Review again</button></div>
+    </Panel>
+  </>;
+}
+
+export function CodeReview() {
+  const [run, setRun] = useState(0);
+  return <div className="review-frame">
+    <header className="review-chrome"><span><Icon name="file"/><b>button.css</b><span className="review-path">components / ui</span></span><button className="review-reset" type="button" aria-label="Reset demo" onClick={()=>setRun(n=>n+1)}><Icon name="reset"/></button></header>
+    <StepperProvider key={run} steps={steps} defaultValue="review"><ReviewFlow/></StepperProvider>
+  </div>;
+}
