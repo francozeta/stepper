@@ -1,7 +1,4 @@
-import { Demo } from './demo';
-import { demoSource } from './demo-source';
-import { codeToTokens } from 'shiki';
-import { CodeBlock, CodeBlockHeader, CodeBlockTitle, CodeBlockActions, CodeBlockCopyButton, CodeBlockContent, CodeBlockLine } from './ui/code-block';
+import { ReportScene } from './report-scenes';
 import { InstallCommand } from './install-command';
 
 function Monolith() {
@@ -17,8 +14,7 @@ function ExternalArrow() {
   return <svg className="external-arrow" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M3 9L9 3M3 3H9V9" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
-export default async function Page() {
-  const { tokens } = await codeToTokens(demoSource, { lang: 'tsx', theme: 'vesper' });
+export default function Page() {
   return (
     <main className="page">
       <article id="top" className="reading intro">
@@ -39,31 +35,26 @@ export default async function Page() {
         </nav>
       </article>
 
-      <section className="section" id="example" aria-label="Interactive demo">
-        <div className="reading editorial-flow">
-          <div className="editorial-pair">
-            <p>Type a note title, press <strong>Continue</strong>, then choose <strong>Review</strong> while it’s still waiting. You’ll skip Visibility without losing your draft.</p>
-            <div className="workspace">
-              <div className="workspace-header">Notes</div>
-              <Demo />
-            </div>
+      <section className="section" id="example" aria-label="Interactive examples">
+        <div className="reading editorial-flow report-flow">
+          <div className="editorial-pair" id="direct-edit">
+            <p>A report is already in review. Choose <strong>Edit impact</strong> to change just that field, then go straight back to the summary.</p>
+            <ReportScene scene="edit" />
           </div>
-          <div className="editorial-pair">
-            <p><code>onBeforeNext</code> lets your app check whether to advance. Calling <code>{"setValue('review')"}</code> moves straight to Review, so the pending check can’t send you to Visibility afterward.</p>
-            <CodeBlock className="source-code">
-              <CodeBlockHeader>
-                <CodeBlockTitle>demo.tsx <span className="source-label">· excerpt</span></CodeBlockTitle>
-                <CodeBlockActions><CodeBlockCopyButton value={demoSource} copyLabel="Copy demo excerpt" /></CodeBlockActions>
-              </CodeBlockHeader>
-              <CodeBlockContent aria-label="Demo source" data-language="tsx">{tokens.map((line, i) => <CodeBlockLine key={i}>{line.length ? line.map((token,j) => <span key={j} style={{color:token.color}}>{token.content}</span>) : null}</CodeBlockLine>)}</CodeBlockContent>
-            </CodeBlock>
+          <div className="editorial-pair" id="interruption">
+            <p>Start a check, then go <strong>Back to draft</strong>. The result arrives after you’ve left, without taking you away from your edit.</p>
+            <ReportScene scene="check" />
+          </div>
+          <div className="editorial-pair" id="agent-handoff">
+            <p>Let a simulated agent draft the report from a replay. <strong>Take over the same draft</strong>, make a change, and decide whether to submit it.</p>
+            <ReportScene scene="agent" />
           </div>
         </div>
       </section>
 
       <section className="section" id="installation" aria-label="Installation">
         <div className="reading editorial-pair">
-          <p>In a project already set up with shadcn, this command adds <code>stepper.tsx</code> from the public registry. The demo above uses the V2 preview.</p>
+          <p>In a project already set up with shadcn, this command adds <code>stepper.tsx</code> from the public registry. The examples above use the V2 preview.</p>
           <InstallCommand />
         </div>
       </section>
