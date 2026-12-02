@@ -40,14 +40,16 @@ export default async function Page() {
       </article>
 
       <section className="section" id="example" aria-label="Interactive demo">
-        <div className="showcase">
-          <div className="interface-study">
+        <div className="reading editorial-flow">
+          <div className="editorial-pair">
+            <p>Type a note title, press <strong>Continue</strong>, then choose <strong>Review</strong> while it’s still waiting. You’ll skip Visibility without losing your draft.</p>
             <div className="workspace">
               <div className="workspace-header">Notes</div>
               <Demo />
             </div>
           </div>
-          <figure className="source-study">
+          <div className="editorial-pair">
+            <p><code>onBeforeNext</code> lets your app check whether to advance. Calling <code>{"setValue('review')"}</code> moves straight to Review, so the pending check can’t send you to Visibility afterward.</p>
             <CodeBlock className="source-code">
               <CodeBlockHeader>
                 <CodeBlockTitle>demo.tsx <span className="source-label">· excerpt</span></CodeBlockTitle>
@@ -55,14 +57,14 @@ export default async function Page() {
               </CodeBlockHeader>
               <CodeBlockContent aria-label="Demo source" data-language="tsx">{tokens.map((line, i) => <CodeBlockLine key={i}>{line.length ? line.map((token,j) => <span key={j} style={{color:token.color}}>{token.content}</span>) : null}</CodeBlockLine>)}</CodeBlockContent>
             </CodeBlock>
-          </figure>
+          </div>
         </div>
       </section>
 
       <section className="section" id="installation" aria-label="Installation">
-        <div className="install">
+        <div className="reading editorial-pair">
+          <p>In a project already set up with shadcn, this command adds <code>stepper.tsx</code> from the public registry. The demo above uses the V2 preview.</p>
           <InstallCommand />
-          <p className="install-note">Installs the current registry release. The demo uses V2.</p>
         </div>
       </section>
 
