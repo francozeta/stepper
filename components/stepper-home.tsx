@@ -3,6 +3,7 @@ import { ArrowRight, Blocks, Braces, Route } from "lucide-react";
 
 import { CodeBlockCommand } from "@/components/code-block-command";
 import { StepperLogo } from "@/components/stepper-logo";
+import { StepperPublishDemo } from "@/components/stepper-publish-demo";
 import { BackgroundGradientAnimation } from "@/components/ui/background-gradient-animation";
 
 const commands = {
@@ -46,8 +47,8 @@ function SidePattern({ side }: { side: "left" | "right" }) {
 
 function StepperHome() {
   return (
-    <main className="h-dvh w-full overflow-hidden bg-[#050505] text-zinc-100 antialiased">
-      <section className="mx-auto grid h-full w-full max-w-4xl grid-rows-[2.5rem_1fr] gap-4 overflow-hidden px-4 py-4 sm:px-6 lg:px-0">
+    <main className="min-h-dvh w-full bg-[#050505] text-zinc-100 antialiased">
+      <section className="mx-auto grid h-dvh w-full max-w-4xl grid-rows-[2.5rem_1fr] gap-4 overflow-hidden px-4 py-4 sm:px-6 lg:px-0">
         <header className="flex h-10 w-full items-center justify-between">
           <Link
             href="/"
@@ -109,8 +110,8 @@ function StepperHome() {
                   </span>
 
                   <p className="mt-3 max-w-lg text-pretty text-sm leading-6 text-zinc-400">
-                    A compact primitive for typed, accessible multi-step flows.
-                    Bring your own UI, keep the state machine predictable.
+                    A primitive for composable interactions. You define the interface.
+                    Stepper handles the flow.
                   </p>
 
                   <CodeBlockCommand
@@ -149,6 +150,18 @@ function StepperHome() {
 
             <SidePattern side="right" />
           </div>
+        </div>
+      </section>
+      <section id="example" aria-labelledby="example-title" className="mx-auto w-full max-w-4xl scroll-mt-8 px-4 pb-24 pt-12 sm:px-6 lg:px-0">
+        <div className="mb-8 max-w-xl">
+          <p className="mb-3 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#ef4035]">An example</p>
+          <h2 id="example-title" className="text-balance text-3xl font-normal tracking-tight text-zinc-100 sm:text-4xl">A flow, not a progress bar.</h2>
+          <p className="mt-3 text-sm leading-6 text-zinc-400">Edit, interrupt and approve a publication. The interface changes with the interaction, not with an index.</p>
+        </div>
+        <StepperPublishDemo />
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500">
+          <span>One primitive. No list, rail or counter.</span>
+          <Link href="/docs" className="inline-flex items-center gap-2 text-zinc-300 hover:text-white">Explore the API <ArrowRight className="size-3" aria-hidden="true" /></Link>
         </div>
       </section>
     </main>
