@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  --bg: #000;
+  --bg: #0a0a0a;
   --text: #e5e5e5;
   --secondary: #a3a3a3;
   --border: #303030;
@@ -19,7 +19,7 @@
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: var(--bg); }
 body {
   margin: 0;
   background: var(--bg);

@@ -72,53 +72,44 @@
 
 .review-context{color:var(--secondary);font-size:13px;line-height:1.6;text-wrap:pretty}
 
-/* Component exhibit: layered light and contact shadows, adapted from Craft. */
-.review-exhibit {
-  --exhibit-bg: #101010;
-  --exhibit-shadow: inset 0 1px 0 #ffffff08, inset 0 0 0 1px #ffffff08,
-    0 0 0 1px #0003, 0 2px 2px #0002, 0 4px 4px #0002, 0 8px 8px #0002;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  margin: 0;
-  padding: 28px 24px;
-  border-radius: 20px;
-  background: var(--exhibit-bg);
-  box-shadow: var(--exhibit-shadow);
-}
-.review-exhibit .review-frame {
-  --review-inset: 12px;
+/* One raised surface on the portfolio's document canvas. */
+.review-frame {
+  --review-inset: 14px;
   width: 100%;
-  max-width: 440px;
-  background: #1b1b1b;
+  background: #191919;
   border-radius: 20px;
   box-shadow: inset 0 1px 0 #ffffff0d, inset 0 0 0 1px #ffffff0a,
     0 0 0 1px #0005, 0 2px 2px #0003, 0 4px 4px #0003, 0 8px 8px #0003;
 }
-.review-exhibit .review-chrome { border-bottom-color: #ffffff09; }
-.review-exhibit .review-diff {
-  background: #131313;
+.review-frame .review-chrome { border-bottom-color: #ffffff09; }
+.review-frame .review-diff {
+  background: #111;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px #ffffff0d, 0 1px 2px #0003;
 }
-.review-exhibit .review-diff[data-editing=true] { box-shadow: inset 0 0 0 1px #81b79565, 0 1px 2px #0003; }
-.review-exhibit .review-avatar { background: #242424; box-shadow: inset 0 1px 0 #ffffff0a, 0 0 0 1px #ffffff09, 0 1px 2px #0004; }
-.review-exhibit .review-result { background: #151515; box-shadow: inset 0 0 0 1px #ffffff0c, 0 1px 2px #0002; }
-.review-exhibit .review-actions .button.light {
+.review-frame .review-diff[data-editing=true] { box-shadow: inset 0 0 0 1px #81b79565, 0 1px 2px #0003; }
+.review-frame .review-avatar { background: #242424; box-shadow: inset 0 1px 0 #ffffff0a, 0 0 0 1px #ffffff09, 0 1px 2px #0004; }
+.review-frame .review-result { background: #151515; box-shadow: inset 0 0 0 1px #ffffff0c, 0 1px 2px #0002; }
+.review-frame .review-actions .button.light {
   background: #e5e5e5; color: #191919; border-radius: 8px;
   box-shadow: inset 0 1px 0 #ffffff73, 0 0 0 1px #ffffff75, 0 1px 2px #0008;
   transition: transform 150ms ease-out;
 }
-.review-exhibit .review-actions .button.light:disabled { opacity: .45; }
-.review-exhibit .review-reset { border-radius: 8px; transition: transform 150ms ease-out; }
-.review-exhibit .review-actions button:active:not(:disabled), .review-exhibit .review-reset:active { transform: scale(.97); }
+.review-frame .review-actions .button.light:disabled { opacity: .45; }
+.review-frame .review-reset { border-radius: 8px; transition: transform 150ms ease-out; }
+.review-frame .review-actions button:active:not(:disabled), .review-frame .review-reset:active { transform: scale(.97); }
 @media(hover:hover){
-  .review-exhibit .review-actions .button.light:hover:not(:disabled):not([aria-busy=true]) { background: #f1f1f1; }
-  .review-exhibit .review-reset:hover { background: #ffffff08; }
+  .review-frame .review-actions .button.light:hover:not(:disabled):not([aria-busy=true]) { background: #f1f1f1; }
+  .review-frame .review-reset:hover { background: #ffffff08; }
 }
+.review-validation { display:grid; grid-template-columns:6px minmax(0,1fr); align-items:start; gap:8px; color:var(--secondary); font-size:12px; line-height:1.5; }
+.review-validation > i { display:block; width:6px; height:6px; margin-top:6px; border-radius:50%; background:var(--focus); }
+.review-validation-copy { min-width:0; display:grid; gap:6px; }
+.review-validation-copy p { margin:0; text-wrap:pretty; }
+.review-validation-example { display:block; min-width:0; max-width:100%; margin:0; padding:8px 10px; border-radius:6px; background:#111; box-shadow:inset 0 1px 0 #ffffff06,inset 0 0 0 1px #ffffff0c,0 1px 2px #0003; font:12px/1.6 var(--font-mono); color:#d4d4d4; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
+.review-validation-example code { font:inherit; }
 @media(max-width:650px){
-  .review-exhibit { padding: 12px; border-radius: 24px; }
-  .review-exhibit .review-frame { border-radius: 12px; }
-  .review-exhibit .review-diff { border-radius: 6px; }
+  .review-frame { --review-inset:12px; border-radius:20px; }
+  .review-frame .review-diff { border-radius:8px; }
 }
-@media(prefers-reduced-motion:reduce){.review-exhibit .review-actions button:active,.review-exhibit .review-reset:active{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.review-frame .review-actions button:active,.review-frame .review-reset:active{transform:none!important}}

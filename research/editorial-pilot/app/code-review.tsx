@@ -107,7 +107,7 @@ function ReviewFlow() {
       <div className="review-actions"><span className="review-note">Suggested change</span><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
     </Panel>
     <Panel name="edit" title="Edit suggestion">
-      {status === 'running' ? <p className="review-status" role="status"><i/> Checking declaration…</p> : status === 'invalid' ? <p className="review-status" role="alert"><i/> Use a specific property, duration, and ease; for example opacity 150ms ease.</p> : <p className="review-note">Try changing the property or duration.</p>}
+      {status === 'running' ? <p className="review-status" role="status"><i/> Checking declaration…</p> : status === 'invalid' ? <div className="review-validation" role="alert"><i aria-hidden="true"/><div className="review-validation-copy"><p>Use a specific property, duration, and easing. For example:</p><pre className="review-validation-example"><code>transition: opacity 150ms ease;</code></pre></div></div> : <p className="review-note">Try changing the property or duration.</p>}
       <div className="review-actions"><button type="button" className="review-link" onClick={status==='running'?interrupt:()=>setValue('review')}>{status==='running'?'Interrupt check':'Back to review'}</button><StepperNext className="button light review-check" disabled={!suggestion.trim()} onBeforeNext={runCheck}>{status==='running'?'Checking…':'Run check'}</StepperNext></div>
     </Panel>
     <Panel name="checked" title="Suggestion checked">
