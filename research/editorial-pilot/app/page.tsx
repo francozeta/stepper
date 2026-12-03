@@ -1,5 +1,6 @@
-import { ReportScene } from './report-scenes';
+import { CodeReview } from './code-review';
 import { InstallCommand } from './install-command';
+import { ReviewSourceBlock } from './review-source-block';
 
 function Monolith() {
   return (
@@ -35,26 +36,18 @@ export default function Page() {
         </nav>
       </article>
 
-      <section className="section" id="example" aria-label="Interactive examples">
-        <div className="reading editorial-flow report-flow">
-          <div className="editorial-pair" id="direct-edit">
-            <p>A report is already in review. Choose <strong>Edit impact</strong> to change just that field, then go straight back to the summary.</p>
-            <ReportScene scene="edit" />
-          </div>
-          <div className="editorial-pair" id="interruption">
-            <p>Start a check, then go <strong>Back to draft</strong>. The result arrives after you’ve left, without taking you away from your edit.</p>
-            <ReportScene scene="check" />
-          </div>
-          <div className="editorial-pair" id="agent-handoff">
-            <p>Let a simulated agent draft the report from a replay. <strong>Take over the same draft</strong>, make a change, and decide whether to submit it.</p>
-            <ReportScene scene="agent" />
-          </div>
+      <section className="section" id="example" aria-label="Interactive example">
+        <div className="reading editorial-pair">
+          <p>Edit the suggested line and run a check. <strong>Interrupt it while it runs</strong>, then open the editor again. Your edit is still there.</p>
+          <CodeReview />
+          <p className="review-context">The app owns the draft and the check. Stepper keeps a late result from advancing a flow you’ve left. The same navigation works with any interface.</p>
+          <ReviewSourceBlock />
         </div>
       </section>
 
       <section className="section" id="installation" aria-label="Installation">
         <div className="reading editorial-pair">
-          <p>In a project already set up with shadcn, this command adds <code>stepper.tsx</code> from the public registry. The examples above use the V2 preview.</p>
+          <p>In a project already set up with shadcn, this command adds <code>stepper.tsx</code> from the public registry. The example above uses the V2 preview.</p>
           <InstallCommand />
         </div>
       </section>
