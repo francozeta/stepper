@@ -139,6 +139,16 @@ for (const { engine, width, motion } of selected) {
     assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Application moved the actions away from the diff');
     await checkGrid();
 
+    // The excerpt is a separate technical explanation, not another demo.
+    const excerpt = page.getByRole('group', { name: 'Stepper V2 implementation excerpt' });
+    const source = await excerpt.locator('pre code').textContent();
+    assert.match(source, /useStepper<State>\(\)/);
+    assert.match(source, /setValue\('review'\)/);
+    assert.match(source, /onBeforeNext=\{runCheck\}/);
+    assert.equal(await excerpt.getByRole('button', { name: 'Copy V2 excerpt' }).count(), 1);
+    assert(await excerpt.evaluate(el => el.getBoundingClientRect().top > document.querySelector('.review-frame').getBoundingClientRect().bottom));
+    await checkGrid();
+
     const prompt = page.locator('#installation summary');
     await prompt.focus();
     await page.keyboard.press('Enter');

@@ -1,5 +1,6 @@
 import { CodeReview } from './code-review';
 import { InstallCommand } from './install-command';
+import { ReviewSourceBlock } from './review-source-block';
 
 function Monolith() {
   return (
@@ -39,7 +40,8 @@ export default function Page() {
         <div className="reading editorial-pair">
           <p>Edit the suggested line and run a check. <strong>Interrupt it while it runs</strong>, then open the editor again. Your edit is still there.</p>
           <CodeReview />
-          <p className="review-context">The app owns the draft and the check. Stepper keeps a late result from advancing a flow you’ve left.</p>
+          <p className="review-context">The app owns the draft and the check. Stepper keeps a late result from advancing a flow you’ve left. The same navigation works with any interface.</p>
+          <ReviewSourceBlock />
         </div>
       </section>
 
