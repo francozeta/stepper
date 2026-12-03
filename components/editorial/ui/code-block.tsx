@@ -56,6 +56,66 @@ function CodeBlockHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="code-block-header"
       className={className}
+      {...props}
+    />
+  )
+}
+
+function CodeBlockTitle({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="code-block-title"
+      className={className}
+      {...props}
+    />
+  )
+}
+
+function CodeBlockActions({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="code-block-actions"
+      className={className}
+      {...props}
+    />
+  )
+}
+
+function CodeBlockCopyButton({
+  value,
+  copyLabel = "Copy",
+  variant = "ghost",
+  size = "icon-xs",
+  className,
+  onClick,
+  ...props
+}: React.ComponentProps<typeof Button> & { value: string; copyLabel?: string }) {
+  const [feedback, setFeedback] = React.useState<{ value: string; copied: boolean } | null>(null)
+  const currentFeedback = feedback?.value === value ? feedback : null
+  const copied = currentFeedback?.copied === true
+
+  React.useEffect(() => {
+    if (!feedback) {
+      return
+    }
+
+    const timeout = setTimeout(() => setFeedback(null), 2000)
+    return () => clearTimeout(timeout)
+  }, [feedback])
+
+  return (
+    <>
+      <Button
+        data-slot="code-block-copy-button"
+        data-copied={copied || undefined}
+        variant={variant}
+        size={size}
+        type="button"
+        aria-label={copyLabel}
+        className={className}
         onClick={(event) => {
           onClick?.(event)
           if (event.defaultPrevented) return
@@ -104,6 +164,44 @@ function CodeBlockContent({
       dir="ltr"
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
+      className={className}
+      {...props}
+    >
+      <code
+        data-slot="code-block-code"
+        
+      >
+        {lineNumbers && typeof children === "string"
+          ? children
+              .replace(/\n$/, "")
+              .split("\n")
+              .map((line, index) => (
+                <CodeBlockLine key={index}>{line}</CodeBlockLine>
+              ))
+          : children}
+      </code>
+    </pre>
+  )
+}
+
+
+function CodeBlockLine({
+  className,
+  variant = "default",
+  children,
+  ...props
+}: React.ComponentProps<"span"> & { variant?: "default" | "added" | "removed" | "highlighted" }) {
+  // An empty line holds a newline so copying a selection keeps blank lines.
+  const empty =
+    children === undefined ||
+    children === null ||
+    children === "" ||
+    (Array.isArray(children) && children.length === 0)
+
+  return (
+    <span
+      data-slot="code-block-line"
+      data-variant={variant}
       className={className}
       {...props}
     >
