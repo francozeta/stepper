@@ -46,25 +46,21 @@ for (const { engine, width, motion } of selected) {
     assert.equal(await page.locator('h2').count(), 0);
     const sameDiff = await diff.elementHandle();
 
-    // The reset icon is the first focusable control inside the card.
-    await button('Reset demo').focus();
-    assert(await button('Reset demo').evaluate(el => {
-      const style = getComputedStyle(el);
-      const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-      const control = el.getBoundingClientRect();
-      const clip = el.closest('.review-frame').getBoundingClientRect();
-      return style.outlineStyle === 'solid' && control.top - ring >= clip.top &&
-        control.right + ring <= clip.right && control.bottom + ring <= clip.bottom &&
-        control.left - ring >= clip.left;
-    }), 'The reset focus ring is clipped by the card');
-    if (width <= 650) {
-      for (const name of ['Reset demo', 'Edit suggestion']) {
-        assert((await button(name).boundingBox()).height >= 44, name + ' has a small touch target');
-      }
+    assert.equal(await frame.getByRole('button', { name: /reset|replay/i }).count(), 0);
+    const specimen = frame.getByRole('img', { name: 'Button transition preview: opacity' });
+    await specimen.scrollIntoViewIfNeeded();
+    assert.equal(await specimen.getAttribute('data-property'), 'opacity');
+    if (motion === 'reduce') {
+      await page.clock.runFor(1600);
+      assert.equal(await specimen.getAttribute('data-active'), null);
+      assert.equal(await specimen.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+    } else {
+      await specimen.locator('xpath=self::*[@data-active]').waitFor();
+      await page.clock.runFor(1700);
+      assert.equal(await specimen.getAttribute('data-active'), null);
     }
-
-    await page.keyboard.press('Tab');
-    assert.equal(await button('Edit suggestion').evaluate(el => document.activeElement === el), true);
+    if (width <= 650) assert((await button('Edit suggestion').boundingBox()).height >= 44);
+    await button('Edit suggestion').focus();
     await page.keyboard.press('Enter');
     assert.equal(await editor.evaluate(el => document.activeElement === el), true);
     await editor.fill('');
@@ -114,18 +110,8 @@ for (const { engine, width, motion } of selected) {
     await button('Edit suggestion').click();
     assert.equal(await editor.inputValue(), revision);
 
-    // Reset during a new pending check must not let the old result advance the new run.
-    await button('Run check').click();
-    await button('Interrupt check').waitFor();
-    await button('Reset demo').click();
-    await page.clock.runFor(2300);
-    assert(await button('Edit suggestion').isVisible());
-    assert.equal(await button('Apply suggestion').count(), 0);
-    assert(await diff.getByText(original, { exact: true }).isVisible());
-
-    const resetDiff = await diff.elementHandle();
-    assert.equal(await sameDiff.evaluate(el => el.isConnected), false);
-    await button('Edit suggestion').click();
+    // The next check reuses the same persistent diff; no replay or reset control.
+    assert.equal(await sameDiff.evaluate(el => el === document.querySelector('.review-diff')), true);
     await editor.fill(revision);
     await button('Run check').click();
     await button('Interrupt check').waitFor();
@@ -133,11 +119,17 @@ for (const { engine, width, motion } of selected) {
     await button('Apply suggestion').waitFor();
     assert(await frame.getByText('Declaration passed').isVisible());
     assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Successful check moved the actions away from the diff');
-    assert.equal(await resetDiff.evaluate(el => el === document.querySelector('.review-diff')), true);
+    assert.equal(await sameDiff.evaluate(el => el === document.querySelector('.review-diff')), true);
     await button('Apply suggestion').click();
-    assert(await frame.getByText(/No repository was modified/).isVisible());
+    assert(await frame.getByText('Applied to preview only.').isVisible());
     assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Application moved the actions away from the diff');
     await checkGrid();
+    const appliedSpecimen = frame.getByRole('img', { name: 'Button transition preview: transform' });
+    assert.equal(await appliedSpecimen.getAttribute('data-property'), 'transform');
+    assert.equal(await appliedSpecimen.evaluate(el => el.style.transitionDuration), '200ms');
+    await page.clock.runFor(2000);
+    assert.equal(await appliedSpecimen.getAttribute('data-active'), null);
+    assert.equal(await frame.getByRole('button', { name: /reset|replay|review again/i }).count(), 0);
 
     // The excerpt is a separate technical explanation, not another demo.
     const excerpt = page.getByRole('group', { name: 'Stepper V2 implementation excerpt' });

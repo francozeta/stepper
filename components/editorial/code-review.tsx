@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { StepperContent, StepperNext, StepperProvider, useStepper } from '@/components/ui/stepper';
 
 const steps = [{ value: 'review' }, { value: 'edit' }, { value: 'checked' }, { value: 'applied' }] as const;
@@ -8,10 +8,51 @@ type State = typeof steps[number]['value'];
 const original = 'transition: all 300ms ease;';
 const proposed = 'transition: opacity 150ms ease;';
 type CheckState = 'idle' | 'running' | 'passed' | 'stale' | 'invalid';
+const declarationPattern = /^transition:\s*(opacity|color|transform|background-color)\s+(\d+(?:\.\d+)?)(ms|s)\s+ease;$/i;
 
-function Icon({ name }: { name: 'file' | 'reset' | 'check' | 'edit' | 'agent' }) {
+// The specimen illustrates the actual validated declaration; it is not a navigation control.
+function ButtonPreview({ declaration, revision }: { declaration: string; revision: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const match = declaration.match(declarationPattern);
+  const property = match?.[1].toLowerCase() ?? 'opacity';
+  const duration = match ? Number(match[2]) * (match[3].toLowerCase() === 's' ? 1000 : 1) : 150;
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !Number.isFinite(duration) || duration > 1000) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let start: number | undefined;
+    let end: number | undefined;
+    let observer: IntersectionObserver | undefined;
+    function stop() {
+      window.clearTimeout(start);
+      window.clearTimeout(end);
+      node?.removeAttribute('data-active');
+    }
+    function play() {
+      if (!node || motion.matches) return;
+      start = window.setTimeout(() => {
+        node.setAttribute('data-active', '');
+        end = window.setTimeout(() => node.removeAttribute('data-active'), duration + 400);
+      }, 250);
+    }
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer?.disconnect();
+        play();
+      }, { threshold: 0.5 });
+      observer.observe(node);
+    } else { play(); }
+    motion.addEventListener('change', stop);
+    return () => { observer?.disconnect(); motion.removeEventListener('change', stop); stop(); };
+  }, [property, duration, revision]);
+  const style: CSSProperties = { transitionProperty: property, transitionDuration: duration + 'ms', transitionTimingFunction: 'ease' };
+  return <span ref={ref} className="review-motion" role="img" aria-label={'Button transition preview: ' + property} data-property={property} style={style}>Button</span>;
+}
+
+function Icon({ name }: { name: 'file' | 'check' }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {name === 'file' ? <><path d="M6 3h8l4 4v14H6zM14 3v5h5"/><path d="m10 12-2 2 2 2m4-4 2 2-2 2"/></> : name === 'reset' ? <path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/> : name === 'check' ? <path d="m5 12 4 4 10-10"/> : name === 'edit' ? <><path d="m13 6 5 5M4 20l4-1 12-12-4-4L4 15z"/></> : <path d="M12 3v18M3 12h18M6 6l12 12M6 18 18 6"/>}
+    {name === 'file' ? <><path d="M6 3h8l4 4v14H6zM14 3v5h5"/><path d="m10 12-2 2 2 2m4-4 2 2-2 2"/></> : <path d="m5 12 4 4 10-10"/>}
   </svg>;
 }
 
@@ -50,6 +91,8 @@ function ReviewFlow() {
   const [suggestion, setSuggestion] = useState(proposed);
   const [status, setStatus] = useState<CheckState>('idle');
   const [checked, setChecked] = useState('');
+  const [preview, setPreview] = useState(proposed);
+  const [previewRevision, setPreviewRevision] = useState(0);
   const errorId = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolve = useRef<((result: boolean) => void) | null>(null);
@@ -81,7 +124,7 @@ function ReviewFlow() {
         timer.current = null;
         if (generation.current !== run) { done(true); return; }
         // Deliberately constrained local check, not an execution environment.
-        const valid = /^transition:\s*(?:opacity|color|transform|background-color)\s+\d+(?:\.\d+)?(?:ms|s)\s+ease;$/i.test(snapshot);
+        const valid = declarationPattern.test(snapshot);
         if (valid) { setChecked(snapshot); setStatus('passed'); } else setStatus('invalid');
         done(valid);
       }, 2100);
@@ -99,11 +142,19 @@ function ReviewFlow() {
   }
   const validCheck = checked === suggestion.trim() && status === 'passed';
 
-  return <div className="review-body">
-    <div className="review-comment"><span className="review-avatar"><Icon name="agent"/></span><div><b>Review agent</b><p>Animate only the property that changes.</p></div></div>
+  function apply() {
+    if (!validCheck) return;
+    setPreview(checked);
+    setPreviewRevision(n => n + 1);
+    setValue('applied');
+  }
+
+  return <>
+    <header className="review-chrome"><span><Icon name="file"/><b>button.css</b></span><ButtonPreview declaration={preview} revision={previewRevision}/></header>
+    <div className="review-body">
     <Diff suggestion={suggestion} editing={value === 'edit'} busy={status === 'running'} errorId={status === 'invalid' ? errorId : undefined} onChange={change}/>
     <Panel name="review" title="Review suggestion">
-      <div className="review-actions"><span className="review-note">Suggested change</span><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
+      <div className="review-actions"><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
       {status === 'stale' && <p className="review-status" role="status"><i aria-hidden="true"/> Check superseded. Your suggestion is unchanged.</p>}
     </Panel>
     <Panel name="edit" title="Edit suggestion">
@@ -125,23 +176,22 @@ function ReviewFlow() {
             <pre className="review-validation-example"><code>{proposed}</code></pre>
           </div>
         </div>
-      ) : <p className="review-note">Try changing the property or duration.</p>}
+      ) : null}
     </Panel>
     <Panel name="checked" title="Suggestion checked">
-      <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button><button type="button" className="button light" disabled={!validCheck} onClick={()=>setValue('applied')}>Apply suggestion</button></div>
-      <div className="review-result" role="status"><Icon name="check"/><div><b>Declaration passed</b><p>Local syntax check. Nothing has been applied yet.</p></div></div>
+      <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button><button type="button" className="button light" disabled={!validCheck} onClick={apply}>Apply suggestion</button></div>
+      <p className="review-status" role="status"><Icon name="check"/> Declaration passed.</p>
     </Panel>
     <Panel name="applied" title="Suggestion applied">
-      <div className="review-actions"><button type="button" className="review-link" onClick={()=>setValue('review')}>Review again</button></div>
-      <div className="review-result" role="status"><Icon name="check"/><div><b>Suggestion applied</b><p>Simulated change to button.css. No repository was modified.</p></div></div>
+      <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button></div>
+      <p className="review-status" role="status"><Icon name="check"/> Applied to preview only.</p>
     </Panel>
-  </div>;
+    </div>
+  </>;
 }
 
 export function CodeReview() {
-  const [run, setRun] = useState(0);
   return <div className="review-frame">
-    <header className="review-chrome"><span><Icon name="file"/><b>button.css</b><span className="review-path">components / ui</span></span><button className="review-reset" type="button" aria-label="Reset demo" onClick={()=>setRun(n=>n+1)}><Icon name="reset"/></button></header>
-    <StepperProvider key={run} steps={steps} defaultValue="review"><ReviewFlow/></StepperProvider>
+    <StepperProvider steps={steps} defaultValue="review"><ReviewFlow/></StepperProvider>
   </div>;
 }
