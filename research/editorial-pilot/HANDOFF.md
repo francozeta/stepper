@@ -1,0 +1,88 @@
+# Editorial landing — autonomous handoff
+
+Last verified: 2026-12-02, Lima. Owner review is still required for release. This is a handoff for Alice (or another coding agent), not authorization to merge or promote.
+
+## Start here
+
+- Repository: https://github.com/francozeta/stepper
+- Branch: `design/editorial-code-review`; [draft PR #56](https://github.com/francozeta/stepper/pull/56), based on `design/editorial-three-demos`.
+- Last verified UI commit: `ce316886b3f463d43709cc33a953c6cfac54b3f7`.
+- [Current preview](https://stepper-czfkd97oy-franco-zetas-projects.vercel.app/#example) — Vercel READY at last check, deployment `dpl_5CCRKr4dhKDgQz87iefqUELkz7Q5`. This is the candidate awaiting owner visual review, not an approved production release.
+- [Original editorial reference](https://stepper-9itwy2doy-franco-zetas-projects.vercel.app/#example). Its deployment was originally uploaded independently of Git. The corresponding pilot was recovered in `research/editorial-pilot`. Do not mistake the root Next.js app for this pilot.
+- The public registry and main site remain unchanged. The pilot uses a vendored, pinned V2 fixture, `vendor/francozeta-stepper-0.9.0-beta.1-pilot.0.tgz`. It is not a public release.
+
+## Product thesis and design constraints
+
+Stepper is a composable navigation primitive for React, built on Base UI. Navigation and presentation are independent. A flow is not necessarily a sequence of numbered steps. Humans and agents should be able to navigate the same flow, interrupt pending operations and resume with state intact. The demo proves behavior, not a mandatory UI.
+
+Keep one protagonist demo: Code Review. It was the direction the owner explicitly liked; the dashboard generator was not. A second demo is not necessary unless user testing demonstrates a communication gap. Do not turn this into a generic wizard, full dashboard, chatbot or GitHub clone. No obligatory rail, progress bar, numbered indicators, fixed business-stage labels, or decorative progress. The line numbers in the CSS diff represent source lines, not steps.
+
+Keep the approved editorial hero: “Stepper is”, two definitions, Monolith and links. Preserve the editorial reading measure, copy order, installation controls and footer; changes outside the demo need owner review. The latest requested exception is the portfolio canvas background. Do not add headings, promotional badges, extra wrappers or new product copy without a concrete reason.
+
+## Reference findings (observed, not copied)
+
+The public rendered DOM and relevant computed styles were inspected in browser. This was not a complete audit of every route, JavaScript bundle or proprietary source.
+
+- [Craft — Gustavo Fior](https://craft.gustavofior.com/): index uses a 640px reading column; compact controls, restrained typography, a layered contact shadow and faint interior highlights. [Button Press](https://craft.gustavofior.com/button-press): subtle .97 press scale, 32px reference control, no theatrical motion. [Nested Border Radius](https://craft.gustavofior.com/nested-border-radius): outer radius follows inner radius plus inset. [HTML Background](https://craft.gustavofior.com/html-background): paint the document canvas explicitly, including overscroll. [Image Outlines](https://craft.gustavofior.com/image-outlines): quiet inset edge. [Optical Alignment](https://craft.gustavofior.com/optical-alignment) and [Hover Restraint](https://craft.gustavofior.com/hover-restraint): avoid mechanical alignment and sluggish hover. Inline code uses mono, subtle surface, small radius. Adapt these principles rather than copying the site's identity or implementation.
+- [Jakub — Details](https://jakub.kr/writing/details-that-make-interfaces-feel-better) and [Outtrue](https://jakub.kr/outtrue): contextual transformation, continuity, interruptibility, optical alignment, subtle multilayer shadows, editorial explanation before the example. Observed 36px controls, 200ms transitions in examples. Don't use layout reanimation where only one element should change.
+- [Emil — Vaul](https://vaul.emilkowal.ski): one interaction is sufficient to introduce a primitive. Observed a 40px, pill-shaped demo button with an inset outline and contact shadow. Borrow clarity, not its landing layout.
+- [Interfere Button](https://design.interfere.com/button/): observed Rounded medium 28px/6px radius/13px/500; Large 32px/8px radius/13px/500; XL 40px/8px. Use the Large proportions as a starting point; keep a 44px mobile target. Later feedback favored Craft's shadow and surface treatment over an unadorned Interfere button. No new design-system dependency was introduced.
+- [Owner portfolio](https://francozeta.com): verified body uses `bg-neutral-950` (approximately #0a0a0a). Match its dark canvas, set both html and body backgrounds. Keep the Stepper hero typography as-is; do not silently switch to Geist.
+
+## Current composition and behavior
+
+`app/page.tsx`: hero unchanged in structure; one editorial intro, CodeReview, short explanation that the example does not prescribe a flow, existing install block and footer. No exterior demonstration figure/card. `app/globals.css`: --bg #0a0a0a and html background var(--bg). `app/code-review.css`: one raised .review-frame directly on canvas, #191919 surface; #111 diff; 20px frame radius, 8px diff radius; low-opacity interior highlights, small contact shadows. 14px desktop/12px mobile inset. Primary actions 32px desktop and 44px mobile, 8px radius, 13px medium weight, neutral light surface, subtle contact shadow and .97 press. Mobile text editor uses 16px font to avoid iOS zoom. Retain visible focus and reduced-motion override. These are current candidate values, not immutable tokens.
+
+`app/code-review.tsx`: real `StepperProvider`, `StepperContent`, `StepperNext`, `useStepper` from the pinned fixture. States: review, edit, checked, applied. `Diff` and agent comment live outside changing panels so the diff DOM node persists; only the added line becomes an inline textarea. Focus the editor when entering edit; focus an accessible panel heading on other transitions. Keep status messages and labels. Store suggestion independently from navigation.
+
+Initial CSS: `transition: all 300ms ease;` → `transition: opacity 150ms ease;`. The user edits the declaration, starts a 2100ms simulated asynchronous check, can interrupt and return to the same draft, then can correct, recheck and apply. The deliberately limited regex accepts opacity/color/transform/background-color, a numeric duration in ms or s, and ease. It is NOT a full CSS validator or actual code execution. Application is simulated; no repository is modified. The agent is simulated; no AI calls or tokens are needed.
+
+Guard behavior: use StepperNext onBeforeNext; let the primitive manage pending state. Do NOT disable StepperNext merely because its check is running: an earlier regression showed that doing so invalidates the pending navigation. The generation counter and pending promise prevent obsolete results from changing draft/check status; setValue('review') invalidates the pending navigation. Preserve that test. Reset remounts provider and cleans up timer/promise. Invalid input renders a role=alert with explanatory prose and a selectable semantic pre/code example: `transition: opacity 150ms ease;`. Do not merge prose and example into one plain-text sentence.
+
+## Iteration history
+
+| UI commit | Result |
+| --- | --- |
+| PR #54 / 5409f28 | Publishing concept on wrong root landing; rejected as visual direction. Do not resume it. |
+| PR #55 / 858e351 | Agent/dashboard playground on correct pilot, not chosen. First deployment failed because outputDirectory=out; retry READY. |
+| 869370a | Initial code-review version; browser check found pending guard issue. |
+| 0028f63 | Fixed pending guard ownership; Chromium 390/1280 passed; owner liked this first prototype. |
+| 94df580 | Persistent inline diff, no whole-panel enter animation, optical hierarchy; Chromium 390/1280 and WebKit 390 passed. |
+| 4a4aa71 | Interfere-inspired compact rounded buttons; Chromium 1280 and WebKit 390 passed. Owner requested a richer Craft-style shadow. |
+| 2b01b04 | Craft-inspired exhibit and shadows; Chromium 1280/320 and WebKit 390 passed. Owner rejected the extra enclosing surface. |
+| ce31688 | One surface, portfolio canvas, semantic code example for errors. Latest local build and three browser scenarios passed; preview READY, final aesthetic review pending. |
+
+No merge into main or promotion to production took place.
+
+## Reproduce and validate
+
+Read repository AGENTS.md and local Next documentation before changes. Node 22 and npm ci, then npm run build inside research/editorial-pilot. Next 16.2.4, React 19.2.5, Base UI 1.4.1; package lock and fixture are pinned. Static export is generated under out for local serving. Use a local HTTP server for browser tests rather than relying on HMR; an earlier Turbopack sandbox attempt with a node_modules symlink outside root failed. Avoid symlinking outside the project root.
+
+Run the following browser matrix against the exact candidate static build: Chromium 1280px, Chromium 320px, WebKit 390px. Also use Chromium 390px when changing focus or touch interaction. Use Playwright from an isolated QA environment, not a new production dependency. Test at reduced motion and normal motion where relevant.
+
+1. Assert computed backgrounds of html and body are rgb(10,10,10), exactly one .review-frame and no .review-exhibit.
+2. Click Edit suggestion. Confirm textarea “Suggested declaration” is visible and focused, mark the diff node and verify identity is unchanged across states.
+3. Fill `mddtransitiongg: opacity 150ms ease;` (actual owner screenshot reproduction). Run check, expect role=alert containing pre > code exactly `transition: opacity 150ms ease;`; no Apply action before successful check.
+4. Fill `transition: transform 200ms ease;`, run check, interrupt before completion, wait beyond 2100ms, open edit and assert exact draft survives; late result must not navigate.
+5. Run check, wait for Apply suggestion, apply and check simulated success. Verify no horizontal overflow (scrollWidth <= innerWidth), no browser pageerror, and same diff node across states.
+6. Reset, assert initial suggestion and controls. Check keyboard focus, tab order, press/reduced-motion, disabled and busy styles, 44px mobile hit target and error message readability. Capture actual screenshots at mobile/desktop; inspect them before calling visual QA complete.
+7. Check installation command, independent copy controls, production prompt expansion by keyboard, footer links. Do not alter the install registry to pretend V2 is already published.
+
+Last confirmed tests for ce31688: local npm run build, Chromium 1280 and 320, WebKit 390; exact canvas, single wrapper, invalid example, interruption, application, no overflow/page errors. Earlier iterations also tested DOM identity, focus and reset. No persistent E2E suite was committed during these explorations; turn the matrix into a reproducible checked-in test before declaring release ready. WebKit on Linux is not physical Safari/iOS or screen-reader testing. A screenshot of an actual phone was provided by the owner for the prior revision.
+
+## Preview/deployment discipline
+
+Vercel project `stepper-ui`, id `prj_REhCJHjuhaVRqWAXLXJX34E926Lb`, team `franco-zetas-projects`. Preview only. The pilot was deployed as source-file uploads, not a reliable branch-linked root deployment; explicitly map the source files from research/editorial-pilot. For a new deployment use Next framework, npm ci, npm run build, Node 22, default output directory (null), and pilot root relative to the uploaded file set. Do NOT force Vercel Output Directory to out; it failed NEXT_NO_ROUTES_MANIFEST looking for out/routes-manifest.json although Next compilation passed. Do not change production root or global settings to fix a preview. Preserve the vendored tarball and package-lock intact. If using file references, use verified hashes and bytes, not guessed source or incomplete/truncated Vercel file-content responses.
+
+Confirm candidate commit and source correspondence, build, browser results, then deployment READY using Vercel status/logs. READY does not mean interaction tested on the remote URL; disclose if preview protection limits external QA. Report exact link, commit, PR and unresolved items. Reuse the existing sandbox `stepper-vite-pilot` only when needed, with 1 vCPU; stop sessions after validation. Avoid repeated speculative builds; stage changes into a single validated batch. Do not create a new repo or promote production.
+
+## Autonomous next actions
+
+1. Read this handoff and existing feedback first. Verify branch head and preview; if the owner has changed files, reconcile, don't overwrite.
+2. Preserve the accepted concept and the single-container direction. Improve only small design details supported by an actual inspection, measurement or explicit feedback. Prefer deleting redundant CSS over adding endless overrides. Consolidate code-review.css carefully without altering visual output; keep changes reviewable.
+3. Add reproducible browser tests to the pilot (isolated test dependency/tooling, not the shipped bundle) and a brief evidence log. Check contrast, keyboard-only navigation, assistive announcements, real mobile Safari when available, long/empty CSS input and reset while pending. Do not claim checks you didn't run.
+4. Review dependency advisories: original npm ci reported 3 vulnerabilities (2 high, 1 critical); exact advisories have not been verified here. Investigate safe upgrades independently, do not run npm audit fix --force or update the pinned fixture blindly. Keep this separate from visual refinements.
+5. Submit one coherent change per iteration to PR #56, with a clear reason, measured before/after, test matrix and preview. Ask for owner feedback only at genuine design/release decisions; routine QA, cleanup and documentation can be handled autonomously within this scope.
+6. Update this handoff whenever a candidate changes. Explicitly record what was observed vs inferred, approved vs pending, and what was not tested. Never claim production approval or merge without the owner.
+
+The guiding question: does the interaction demonstrate that the developer owns the surface while Stepper owns navigation? If a change obscures that distinction, remove it.
