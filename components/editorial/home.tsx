@@ -49,7 +49,7 @@ export default function Page() {
 
       <section className="section" id="installation" aria-label="Installation">
         <div className="reading editorial-pair">
-          <p>In a project already set up with shadcn, this command adds <code>stepper.tsx</code> from the public registry. The example above uses the V2 preview.</p>
+          <p>Add <code>stepper.tsx</code> to an existing shadcn project. The public registry is available now; the demo above uses V2.</p>
           <InstallCommand />
         </div>
       </section>
@@ -60,7 +60,7 @@ export default function Page() {
           <a href="https://github.com/francozeta/stepper/blob/main/LICENSE">MIT</a>
         </div>
         <nav aria-label="Project resources">
-          <Link href="/docs">Docs <ExternalArrow /></Link>
+          <Link href="/docs/installation">Docs <ExternalArrow /></Link>
           <a href="https://github.com/francozeta/stepper">GitHub <ExternalArrow /></a>
           <a href="https://francozeta.com">Franco Zeta <ExternalArrow/></a>
         </nav>

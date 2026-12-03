@@ -5,14 +5,14 @@ const registryOrigin = 'https://francozeta-stepper.vercel.app';
 const registryPath = '/stepper.json';
 const installArguments = 'dlx shadcn@latest add';
 const installCommand = `${installTool} ${installArguments} ${registryOrigin}${registryPath}`;
-const productionPrompt = `Integrate Stepper into this React app using the public shadcn registry, not the V2 preview package.
+const productionPrompt = `Integrate Stepper using the public shadcn registry. The V2 npm candidate is private.
 
-Read the repository instructions and confirm pnpm and shadcn are configured. Then run:
+Read the repository instructions. Confirm pnpm and shadcn are configured, then run:
 ${installCommand}
 
-Review the generated stepper.tsx and dependency changes before wiring it into the existing flow. If stepper.tsx already exists, show the diff before replacing it. Reuse the app’s UI primitives and tokens. Keep form data, validation and final submission in the app.
+Inspect the installed stepper.tsx and dependencies. Show the diff before replacing existing source. Reuse the app’s UI and keep drafts, validation, and submission app-owned.
 
-Test keyboard navigation, focus, back and next, and that draft inputs survive navigation. Run the project’s relevant checks and summarize the diff. Do not merge, deploy or publish.`;
+Test focus, keyboard navigation, back/next, and retained drafts. Run project checks and summarize the diff. Do not merge, deploy or publish.`;
 
 export function InstallCommand() {
   return (
@@ -28,7 +28,7 @@ export function InstallCommand() {
       </div>
       <div className="install-row install-prompt">
         <details className="install-prompt-details">
-          <summary>Production prompt</summary>
+          <summary>Agent prompt</summary>
           <p className="install-prompt-text">{productionPrompt}</p>
         </details>
         <CodeBlockActions>

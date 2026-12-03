@@ -7,19 +7,6 @@ const steps = [{ value: 'review' }, { value: 'edit' }, { value: 'checked' }, { v
 type State = typeof steps[number]['value'];
 const original = 'transition: all 300ms ease;';
 const proposed = 'transition: opacity 150ms ease;';
-type LogEntry = { id: number; level: 'info' | 'ok' | 'warn' | 'error'; message: string };
-const logLabels = { info: 'info', ok: 'pass', warn: 'skip', error: 'fail' } as const;
-
-function CheckConsole({ entries, invalid, errorId }: { entries: LogEntry[]; invalid: boolean; errorId: string }) {
-  return <section className="review-console" aria-label="Local check console">
-    <div className="review-console-head"><span>Console</span><span>local · simulated</span></div>
-    <div className="review-console-log" role="log" aria-live="polite" aria-relevant="additions" aria-atomic="false">
-      {entries.length === 0 ? <div className="review-log-line" data-level="info"><span>info</span><code>Ready to check.</code></div> :
-        entries.map(entry => <div key={entry.id} className="review-log-line" data-level={entry.level}><span>{logLabels[entry.level]}</span><code>{entry.message}</code></div>)}
-    </div>
-    {invalid && <div id={errorId} className="review-console-error" role="alert"><p>Use a specific property, duration, and easing.</p><code>{proposed}</code></div>}
-  </section>;
-}
 type CheckState = 'idle' | 'running' | 'passed' | 'stale' | 'invalid';
 const declarationPattern = /^transition:\s*(opacity|color|transform|background-color)\s+(\d+(?:\.\d+)?)(ms|s)\s+ease;$/i;
 
@@ -64,13 +51,7 @@ function ReviewFlow() {
   const [suggestion, setSuggestion] = useState(proposed);
   const [status, setStatus] = useState<CheckState>('idle');
   const [checked, setChecked] = useState('');
-  const [entries, setEntries] = useState<LogEntry[]>([]);
-  const logId = useRef(0);
   const errorId = useId();
-  function log(level: LogEntry['level'], message: string) {
-    const id = ++logId.current;
-    setEntries(previous => [...previous, { id, level, message }].slice(-3));
-  }
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolve = useRef<((result: boolean) => void) | null>(null);
   const generation = useRef(0);
@@ -94,7 +75,6 @@ function ReviewFlow() {
     const snapshot = suggestion.trim();
     const run = ++generation.current;
     setStatus('running');
-    log('info', 'Checking declaration…');
     return new Promise<boolean>(done => {
       resolve.current = done;
       timer.current = setTimeout(() => {
@@ -103,8 +83,7 @@ function ReviewFlow() {
         if (generation.current !== run) { done(true); return; }
         // Deliberately constrained local check, not an execution environment.
         const valid = declarationPattern.test(snapshot);
-        if (valid) { setChecked(snapshot); setStatus('passed'); log('ok', 'Declaration passed.'); }
-        else { setStatus('invalid'); log('error', 'Invalid declaration.'); }
+        if (valid) { setChecked(snapshot); setStatus('passed'); } else setStatus('invalid');
         done(valid);
       }, 2100);
     });
@@ -112,7 +91,6 @@ function ReviewFlow() {
   function interrupt() {
     generation.current += 1;
     setStatus('stale');
-    log('warn', 'Check superseded. Your suggestion is unchanged.');
     // A newer Stepper navigation invalidates the pending guard.
     setValue('review');
   }
@@ -124,16 +102,16 @@ function ReviewFlow() {
 
   function apply() {
     if (!validCheck) return;
-    log('ok', 'Applied to preview only.');
     setValue('applied');
   }
 
-  return <div className="review-frame">
+  return <>
     <header className="review-chrome"><span><Icon name="file"/><b>button.css</b></span></header>
     <div className="review-body">
     <Diff suggestion={suggestion} editing={value === 'edit'} busy={status === 'running'} errorId={status === 'invalid' ? errorId : undefined} onChange={change}/>
     <Panel name="review" title="Review suggestion">
       <div className="review-actions"><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
+      {status === 'stale' && <p className="review-status" role="status"><i aria-hidden="true"/> Check superseded. Your suggestion is unchanged.</p>}
     </Panel>
     <Panel name="edit" title="Edit suggestion">
       <div className="review-actions">
@@ -144,18 +122,32 @@ function ReviewFlow() {
           {status === 'running' ? 'Checking…' : 'Run check'}
         </StepperNext>
       </div>
+      {status === 'running' ? (
+        <p className="review-status" role="status"><i aria-hidden="true" /> Checking declaration…</p>
+      ) : status === 'invalid' ? (
+        <div className="review-validation" role="alert">
+          <i aria-hidden="true" />
+          <div className="review-validation-copy" id={errorId}>
+            <p>Use a specific property, duration, and easing. For example:</p>
+            <pre className="review-validation-example"><code>{proposed}</code></pre>
+          </div>
+        </div>
+      ) : null}
     </Panel>
     <Panel name="checked" title="Suggestion checked">
       <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button><button type="button" className="button light" disabled={!validCheck} onClick={apply}>Apply suggestion</button></div>
+      <p className="review-status" role="status"><Icon name="check"/> Declaration passed.</p>
     </Panel>
     <Panel name="applied" title="Suggestion applied">
       <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button></div>
+      <p className="review-status" role="status"><Icon name="check"/> Applied to preview only.</p>
     </Panel>
     </div>
-    <CheckConsole entries={entries} invalid={status === 'invalid' && value === 'edit'} errorId={errorId}/>
-  </div>;
+  </>;
 }
 
 export function CodeReview() {
-  return <StepperProvider steps={steps} defaultValue="review"><ReviewFlow/></StepperProvider>;
+  return <div className="review-frame">
+    <StepperProvider steps={steps} defaultValue="review"><ReviewFlow/></StepperProvider>
+  </div>;
 }

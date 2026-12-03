@@ -28,3 +28,8 @@ The previous header specimen misunderstood the requested animation. Remove it en
 ## Owner refinement — manual console
 
 Supersedes autoplay: remove guided timing, observer, synthetic clicks and special focus bypass. Keep the real Stepper and explicit user actions. The integrated console shows the last three actual local check events (info/pass/skip/fail), no invented commands or timing, and a descriptive validation hint. Use text labels and restrained colors; no new container card, control, animations, dependencies or primitive edits. Keep the header free of Replay/Reset/specimen. The console is a polite live log and errors remain associated with the editor. Browser tests verify idle state after time passes, error, interruption without obsolete success, retained edit, successful apply and bounded log. Hero untouched.
+
+
+## Owner design freeze — manual review baseline
+
+Supersedes the three preceding experiments. Restore the compact b354a27 composition exactly except remove the header specimen and its animation, retain manual controls, inline status and validation, no console, no replay/reset, no automatic sequence. Keep the hero unchanged. Freeze demo design unless the owner explicitly requests a correction. Outside the demo, shorten installation copy and agent prompt, link directly to installation docs; still use the live public registry, not a fictional npm command. Next stage: independent package/registry contract checks and security remediation, separate from editorial changes. Do not publish or merge to main.

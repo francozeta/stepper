@@ -45,16 +45,13 @@ for (const { engine, width, motion } of selected) {
     assert.equal(await frame.count(), 1);
     assert.equal(await page.locator('.review-exhibit').count(), 0);
     assert.equal(await page.locator('h2').count(), 0);
+    const sameDiff = await diff.elementHandle();
 
     assert.equal(await frame.getByRole('button', { name: /reset|replay/i }).count(), 0);
-    assert.equal(await frame.locator('.review-chrome button, .review-motion').count(), 0);
+    assert.equal(await frame.locator('.review-chrome button, .review-motion, .review-console').count(), 0);
     await frame.scrollIntoViewIfNeeded();
     await page.clock.runFor(9000);
-    assert(await button('Edit suggestion').isVisible(), 'Demo must remain manual');
-    const consoleLog = frame.getByRole('log');
-    assert(await consoleLog.getByText('Ready to check.').isVisible());
-    assert.equal(await frame.getAttribute('data-autoplay'), null);
-    const sameDiff = await diff.elementHandle();
+    assert(await button('Edit suggestion').isVisible(), 'Frozen demo must remain manual');
     if (width <= 650) assert((await button('Edit suggestion').boundingBox()).height >= 44);
     await button('Edit suggestion').focus();
     await page.keyboard.press('Enter');
@@ -78,7 +75,7 @@ for (const { engine, width, motion } of selected) {
     await page.clock.runFor(2200);
     const alert = frame.getByRole('alert');
     await alert.waitFor();
-    assert.equal(await alert.locator('code').innerText(), original);
+    assert.equal(await alert.locator('pre > code').innerText(), original);
     assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Validation error moved the actions');
     assert.equal(await editor.getAttribute('aria-invalid'), 'true');
     assert.match(await editor.evaluate(el =>
@@ -100,8 +97,7 @@ for (const { engine, width, motion } of selected) {
     await button('Run check').click();
     await button('Interrupt check').click();
     await page.clock.runFor(2300);
-    assert(await consoleLog.getByText('Check superseded. Your suggestion is unchanged.').isVisible());
-    assert.equal(await consoleLog.getByText('Declaration passed.').count(), 0, 'Obsolete check must not log success');
+    assert(await frame.getByText('Check superseded. Your suggestion is unchanged.').isVisible());
     assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Interruption moved the actions away from the diff');
     assert.equal(await button('Apply suggestion').count(), 0);
     await button('Edit suggestion').click();
@@ -118,8 +114,7 @@ for (const { engine, width, motion } of selected) {
     assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Successful check moved the actions away from the diff');
     assert.equal(await sameDiff.evaluate(el => el === document.querySelector('.review-diff')), true);
     await button('Apply suggestion').click();
-    assert(await consoleLog.getByText('Applied to preview only.').isVisible());
-    assert.deepEqual(await consoleLog.locator('[data-level]').evaluateAll(rows => rows.map(row => row.getAttribute('data-level'))), ['info', 'ok', 'ok']);
+    assert(await frame.getByText('Applied to preview only.').isVisible());
     assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Application moved the actions away from the diff');
     await checkGrid();
     assert.equal(await frame.getByRole('button', { name: /reset|replay|review again/i }).count(), 0);
