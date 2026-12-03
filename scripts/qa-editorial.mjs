@@ -12,6 +12,7 @@ const profiles = [
   { engine: 'chromium', width: 1280, motion: 'no-preference' },
   { engine: 'chromium', width: 320, motion: 'reduce' },
   { engine: 'webkit', width: 390, motion: 'reduce' },
+  { engine: 'webkit', width: 390, motion: 'no-preference' },
 ];
 const selected = profiles.filter(({ engine }) => !process.env.EDITORIAL_ENGINE || engine === process.env.EDITORIAL_ENGINE);
 assert(selected.length, 'EDITORIAL_ENGINE must name chromium or webkit');
@@ -24,7 +25,7 @@ for (const { engine, width, motion } of selected) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: motion });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.clock.install();
+    if (motion === 'reduce') await page.clock.install();
     await page.goto(base, { waitUntil: 'networkidle' });
 
     const frame = page.locator('.review-frame');
@@ -54,21 +55,20 @@ for (const { engine, width, motion } of selected) {
       assert.equal(await frame.getAttribute('data-autoplay'), null);
     } else {
       await frame.locator('xpath=self::*[@data-autoplay]').waitFor();
-      await page.clock.runFor(800);
       await editor.waitFor();
       assert.equal(await editor.evaluate(el => document.activeElement === el), false);
-      await page.clock.runFor(1500);
       await button('Interrupt check').waitFor();
-      await page.clock.runFor(900);
       await frame.getByText('Check superseded. Your suggestion is unchanged.').waitFor();
-      await page.clock.runFor(900);
+      await editor.waitFor();
       assert.equal(await editor.inputValue(), 'transition: opacity 180ms ease;');
-      await page.clock.runFor(2600);
       await frame.getByText('Applied to preview only.').waitFor();
-      await page.clock.runFor(1500);
-      assert.equal(await frame.getAttribute('data-autoplay'), null);
+      await frame.locator('xpath=self::*[not(@data-autoplay)]').waitFor();
       assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
-      await page.reload({ waitUntil: 'networkidle' });
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await frame.scrollIntoViewIfNeeded();
+      await frame.locator('xpath=self::*[@data-autoplay]').waitFor();
+      await button('Edit suggestion').focus();
+      await page.clock.install();
     }
     const sameDiff = await diff.elementHandle();
     if (width <= 650) assert((await button('Edit suggestion').boundingBox()).height >= 44);
