@@ -97,6 +97,7 @@
 }
 .review-frame .review-actions .button.light:disabled { opacity: .45; }
 .review-frame .review-reset { border-radius: 8px; transition: transform 150ms ease-out; }
+.review-reset:focus-visible { outline-offset: -3px; }
 .review-frame .review-actions button:active:not(:disabled), .review-frame .review-reset:active { transform: scale(.97); }
 @media(hover:hover){
   .review-frame .review-actions .button.light:hover:not(:disabled):not([aria-busy=true]) { background: #f1f1f1; }
