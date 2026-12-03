@@ -104,8 +104,8 @@ function ReviewFlow() {
     <div className="review-comment"><span className="review-avatar"><Icon name="agent"/></span><div><b>Review agent</b><p>Animate only the property that changes.</p></div></div>
     <Diff suggestion={suggestion} editing={value === 'edit'} busy={status === 'running'} errorId={status === 'invalid' ? errorId : undefined} onChange={change}/>
     <Panel name="review" title="Review suggestion">
-      {status === 'stale' && <p className="review-status" role="status"><i/> Check superseded. Your suggestion is unchanged.</p>}
       <div className="review-actions"><span className="review-note">Suggested change</span><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
+      {status === 'stale' && <p className="review-status" role="status"><i aria-hidden="true"/> Check superseded. Your suggestion is unchanged.</p>}
     </Panel>
     <Panel name="edit" title="Edit suggestion">
       <div className="review-actions">
@@ -129,12 +129,12 @@ function ReviewFlow() {
       ) : <p className="review-note">Try changing the property or duration.</p>}
     </Panel>
     <Panel name="checked" title="Suggestion checked">
-      <div className="review-result" role="status"><Icon name="check"/><div><b>Declaration passed</b><p>Local syntax check. Nothing has been applied yet.</p></div></div>
       <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button><button type="button" className="button light" disabled={!validCheck} onClick={()=>setValue('applied')}>Apply suggestion</button></div>
+      <div className="review-result" role="status"><Icon name="check"/><div><b>Declaration passed</b><p>Local syntax check. Nothing has been applied yet.</p></div></div>
     </Panel>
     <Panel name="applied" title="Suggestion applied">
-      <div className="review-result" role="status"><Icon name="check"/><div><b>Suggestion applied</b><p>Simulated change to button.css. No repository was modified.</p></div></div>
       <div className="review-actions"><button type="button" className="review-link" onClick={()=>setValue('review')}>Review again</button></div>
+      <div className="review-result" role="status"><Icon name="check"/><div><b>Suggestion applied</b><p>Simulated change to button.css. No repository was modified.</p></div></div>
     </Panel>
   </div>;
 }

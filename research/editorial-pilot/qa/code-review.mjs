@@ -109,6 +109,7 @@ for (const { engine, width, motion } of selected) {
     await button('Interrupt check').click();
     await page.clock.runFor(2300);
     assert(await frame.getByText('Check superseded. Your suggestion is unchanged.').isVisible());
+    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Interruption moved the actions away from the diff');
     assert.equal(await button('Apply suggestion').count(), 0);
     await button('Edit suggestion').click();
     assert.equal(await editor.inputValue(), revision);
@@ -131,9 +132,11 @@ for (const { engine, width, motion } of selected) {
     await page.clock.runFor(2200);
     await button('Apply suggestion').waitFor();
     assert(await frame.getByText('Declaration passed').isVisible());
+    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Successful check moved the actions away from the diff');
     assert.equal(await resetDiff.evaluate(el => el === document.querySelector('.review-diff')), true);
     await button('Apply suggestion').click();
     assert(await frame.getByText(/No repository was modified/).isVisible());
+    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Application moved the actions away from the diff');
     await checkGrid();
 
     const prompt = page.locator('#installation summary');

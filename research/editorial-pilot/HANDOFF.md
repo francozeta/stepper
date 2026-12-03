@@ -133,3 +133,9 @@ Confirm candidate commit and source correspondence, build, browser results, then
 6. Update this handoff whenever a candidate changes. Explicitly record what was observed vs inferred, approved vs pending, and what was not tested. Never claim production approval or merge without the owner.
 
 The guiding question: does the interaction demonstrate that the developer owns the surface while Stepper owns navigation? If a change obscures that distinction, remove it.
+
+## Follow-up: action continuity and COBE reference
+
+Owner supplied https://cobe.vercel.app/ as a reference. Inspected public rendered DOM at 1280px and 390px. COBE puts an actual canvas directly in the hero (520px desktop, 320px wide mobile) and follows with Usage, API, Recipes, and Playground. Take the principle of a working primitive as the visual proof, with technical explanation afterward. Do not import its showcase pagination, globe visuals, heading scale, or extra demos into Stepper. Keep the approved hero and code review. A possible next exploration is a compact real API excerpt adjacent to the demo, subject to owner review and accurate pinned API.
+
+At 320px in ec7b093 the review/edit action row was 14px below the diff; after interruption it was 60px below, and checked/applied 112.53125px below. Move all feedback below the action row, preserving the persistent diff and existing guard. Extend the regression suite to require the same relative offset after interruption, check and apply. Validation evidence is recorded separately once the exact candidate is built and tested.
