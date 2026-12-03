@@ -75,7 +75,7 @@ try {
   assert.equal(await draft.inputValue(), "retained across navigation");
   await button("Check").click();
   await button("Reject check").click();
-  await page.getByRole("alert").waitFor();
+  await page.getByRole("alert").filter({ hasText: "Guard rejected" }).waitFor();
   assert.equal(await status.textContent(), "profile");
   await button("Check").focus();
   await page.keyboard.press("Enter");
