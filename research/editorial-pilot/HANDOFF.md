@@ -1,13 +1,13 @@
 # Editorial landing — autonomous handoff
 
-Last verified: 2026-12-02, Lima. Owner review is still required for release. This is a handoff for Alice (or another coding agent), not authorization to merge or promote.
+Last verified: 2026-12-02, Lima (2026-12-03 UTC). Owner review is still required for release. This is a handoff for Alice (or another coding agent), not authorization to merge or promote.
 
 ## Start here
 
 - Repository: https://github.com/francozeta/stepper
 - Branch: `design/editorial-code-review`; [draft PR #56](https://github.com/francozeta/stepper/pull/56), based on `design/editorial-three-demos`.
-- Last verified UI commit: `ce316886b3f463d43709cc33a953c6cfac54b3f7`.
-- [Current preview](https://stepper-czfkd97oy-franco-zetas-projects.vercel.app/#example) — Vercel READY at last check, deployment `dpl_5CCRKr4dhKDgQz87iefqUELkz7Q5`. This is the candidate awaiting owner visual review, not an approved production release.
+- Approved direction and previous UI baseline: `ce316886b3f463d43709cc33a953c6cfac54b3f7`; the continuation below preserves the composition.
+- [Current continuation preview](https://stepper-ma70w9mca-franco-zetas-projects.vercel.app/#example), deployment `dpl_BjXvN96sAch2NbeeppGdgez2zoJ6`. [Previous preview](https://stepper-czfkd97oy-franco-zetas-projects.vercel.app/#example) is retained for comparison. This is a candidate, not an approved production release.
 - [Original editorial reference](https://stepper-9itwy2doy-franco-zetas-projects.vercel.app/#example). Its deployment was originally uploaded independently of Git. The corresponding pilot was recovered in `research/editorial-pilot`. Do not mistake the root Next.js app for this pilot.
 - The public registry and main site remain unchanged. The pilot uses a vendored, pinned V2 fixture, `vendor/francozeta-stepper-0.9.0-beta.1-pilot.0.tgz`. It is not a public release.
 
@@ -54,9 +54,38 @@ Guard behavior: use StepperNext onBeforeNext; let the primitive manage pending s
 
 No merge into main or promotion to production took place.
 
+## Follow-up: permanent browser checks and keyboard focus
+
+The clipped Reset focus ring was reproduced with the original global outline:
+the button sits 2px below the frame edge while its ring extended 6px out.
+The demo now draws that ring inward. Pointer/default composition is unchanged.
+`qa/code-review.mjs` covers this regression, keyboard order and editor focus,
+empty and long declarations, the semantic error example, stale guard handling,
+reset during a pending check, successful simulated application, diff identity,
+responsive overflow, and keyboard expansion of the production prompt.
+The [README](./README.md#browser-regression-suite) shows the isolated setup.
+
+The exact local candidate passed Chromium 1280px and 320px and headless
+WebKit 390px on Linux, with screenshots inspected at 320px and 1280px.
+Physical iOS, VoiceOver and a full contrast/accessibility audit remain unverified.
+The owner supplied GitHub Mobile review screenshots as a reference: the line
+under discussion stays attached to the action. Keep that relationship through
+the persistent inline diff; do not copy the full-screen comment sheet, tabs
+or GitHub chrome into this one-surface demo.
+
+## Dependency maintenance (separate change)
+
+The production dependency audit on Next 16.2.4 reported three affected package
+entries: Next (critical), PostCSS (high), and sharp (high). Updating the pilot
+only to Next 16.5.0 and regenerating its lock reduced the result of
+`npm audit --omit=dev` to zero on 2026-12-03 UTC. This is an audit snapshot, not
+a claim about exploitability or the root app. A clean install, static build
+and the same three browser profiles passed against the upgraded candidate.
+The root dependencies and vendored Stepper V2 fixture are unchanged.
+
 ## Reproduce and validate
 
-Read repository AGENTS.md and local Next documentation before changes. Node 22 and npm ci, then npm run build inside research/editorial-pilot. Next 16.2.4, React 19.2.5, Base UI 1.4.1; package lock and fixture are pinned. Static export is generated under out for local serving. Use a local HTTP server for browser tests rather than relying on HMR; an earlier Turbopack sandbox attempt with a node_modules symlink outside root failed. Avoid symlinking outside the project root.
+Read repository AGENTS.md and local Next documentation before changes. Node 22 and npm ci, then npm run build inside research/editorial-pilot. Next 16.5.0, React 19.2.5, Base UI 1.4.1; package lock and fixture are pinned. Static export is generated under out for local serving. Use a local HTTP server for browser tests rather than relying on HMR; an earlier Turbopack sandbox attempt with a node_modules symlink outside root failed. Avoid symlinking outside the project root.
 
 Run the following browser matrix against the exact candidate static build: Chromium 1280px, Chromium 320px, WebKit 390px. Also use Chromium 390px when changing focus or touch interaction. Use Playwright from an isolated QA environment, not a new production dependency. Test at reduced motion and normal motion where relevant.
 
@@ -68,7 +97,7 @@ Run the following browser matrix against the exact candidate static build: Chrom
 6. Reset, assert initial suggestion and controls. Check keyboard focus, tab order, press/reduced-motion, disabled and busy styles, 44px mobile hit target and error message readability. Capture actual screenshots at mobile/desktop; inspect them before calling visual QA complete.
 7. Check installation command, independent copy controls, production prompt expansion by keyboard, footer links. Do not alter the install registry to pretend V2 is already published.
 
-Last confirmed tests for ce31688: local npm run build, Chromium 1280 and 320, WebKit 390; exact canvas, single wrapper, invalid example, interruption, application, no overflow/page errors. Earlier iterations also tested DOM identity, focus and reset. No persistent E2E suite was committed during these explorations; turn the matrix into a reproducible checked-in test before declaring release ready. WebKit on Linux is not physical Safari/iOS or screen-reader testing. A screenshot of an actual phone was provided by the owner for the prior revision.
+Last confirmed tests for ce31688: local npm run build, Chromium 1280 and 320, WebKit 390; exact canvas, single wrapper, invalid example, interruption, application, no overflow/page errors. Earlier iterations also tested DOM identity, focus and reset. The latest follow-up adds a checked-in suite; keep extending its coverage when a real regression is found. WebKit on Linux is not physical Safari/iOS or screen-reader testing. A screenshot of an actual phone was provided by the owner for the prior revision.
 
 ## Preview/deployment discipline
 
@@ -80,8 +109,8 @@ Confirm candidate commit and source correspondence, build, browser results, then
 
 1. Read this handoff and existing feedback first. Verify branch head and preview; if the owner has changed files, reconcile, don't overwrite.
 2. Preserve the accepted concept and the single-container direction. Improve only small design details supported by an actual inspection, measurement or explicit feedback. Prefer deleting redundant CSS over adding endless overrides. Consolidate code-review.css carefully without altering visual output; keep changes reviewable.
-3. Add reproducible browser tests to the pilot (isolated test dependency/tooling, not the shipped bundle) and a brief evidence log. Check contrast, keyboard-only navigation, assistive announcements, real mobile Safari when available, long/empty CSS input and reset while pending. Do not claim checks you didn't run.
-4. Review dependency advisories: original npm ci reported 3 vulnerabilities (2 high, 1 critical); exact advisories have not been verified here. Investigate safe upgrades independently, do not run npm audit fix --force or update the pinned fixture blindly. Keep this separate from visual refinements.
+3. Use the checked-in browser suite for regressions. Close the remaining real-device, screen-reader and contrast checks before release; keep tooling outside the shipped dependency graph.
+4. Recheck dependency advisories independently when changing dependencies or closing the pilot. Do not run npm audit fix --force or update the pinned fixture blindly.
 5. Submit one coherent change per iteration to PR #56, with a clear reason, measured before/after, test matrix and preview. Ask for owner feedback only at genuine design/release decisions; routine QA, cleanup and documentation can be handled autonomously within this scope.
 6. Update this handoff whenever a candidate changes. Explicitly record what was observed vs inferred, approved vs pending, and what was not tested. Never claim production approval or merge without the owner.
 
