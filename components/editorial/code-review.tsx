@@ -1,12 +1,25 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { StepperContent, StepperNext, StepperProvider, useStepper } from '@/components/ui/stepper';
 
 const steps = [{ value: 'review' }, { value: 'edit' }, { value: 'checked' }, { value: 'applied' }] as const;
 type State = typeof steps[number]['value'];
 const original = 'transition: all 300ms ease;';
 const proposed = 'transition: opacity 150ms ease;';
+type LogEntry = { id: number; level: 'info' | 'ok' | 'warn' | 'error'; message: string };
+const logLabels = { info: 'info', ok: 'pass', warn: 'skip', error: 'fail' } as const;
+
+function CheckConsole({ entries, invalid, errorId }: { entries: LogEntry[]; invalid: boolean; errorId: string }) {
+  return <section className="review-console" aria-label="Local check console">
+    <div className="review-console-head"><span>Console</span><span>local · simulated</span></div>
+    <div className="review-console-log" role="log" aria-live="polite" aria-relevant="additions" aria-atomic="false">
+      {entries.length === 0 ? <div className="review-log-line" data-level="info"><span>info</span><code>Ready to check.</code></div> :
+        entries.map(entry => <div key={entry.id} className="review-log-line" data-level={entry.level}><span>{logLabels[entry.level]}</span><code>{entry.message}</code></div>)}
+    </div>
+    {invalid && <div id={errorId} className="review-console-error" role="alert"><p>Use a specific property, duration, and easing.</p><code>{proposed}</code></div>}
+  </section>;
+}
 type CheckState = 'idle' | 'running' | 'passed' | 'stale' | 'invalid';
 const declarationPattern = /^transition:\s*(opacity|color|transform|background-color)\s+(\d+(?:\.\d+)?)(ms|s)\s+ease;$/i;
 
@@ -16,26 +29,26 @@ function Icon({ name }: { name: 'file' | 'check' }) {
   </svg>;
 }
 
-function Panel({ name, title, children, autoRef }: { name: State; title: string; children: ReactNode; autoRef: RefObject<boolean> }) {
+function Panel({ name, title, children }: { name: State; title: string; children: ReactNode }) {
   const id = useId();
   const ref = useRef<HTMLHeadingElement>(null);
   const { value } = useStepper<State>();
   const previous = useRef(value);
   useEffect(() => {
-    if (!autoRef.current && previous.current !== value && value === name && name !== 'edit') ref.current?.focus({ preventScroll: true });
+    if (previous.current !== value && value === name && name !== 'edit') ref.current?.focus({ preventScroll: true });
     previous.current = value;
-  }, [name, value, autoRef]);
+  }, [name, value]);
   return <StepperContent value={name} keepMounted aria-labelledby={id} className="review-panel">
     <h3 id={id} ref={ref} tabIndex={-1} className="review-sr">{title}</h3>
     {children}
   </StepperContent>;
 }
 
-function Diff({ suggestion, editing, busy, errorId, onChange, autoRef }: { suggestion: string; editing: boolean; busy: boolean; errorId?: string; onChange: (value: string) => void; autoRef: RefObject<boolean> }) {
+function Diff({ suggestion, editing, busy, errorId, onChange }: { suggestion: string; editing: boolean; busy: boolean; errorId?: string; onChange: (value: string) => void }) {
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    if (editing && !autoRef.current) input.current?.focus({ preventScroll: true });
-  }, [editing, autoRef]);
+    if (editing) input.current?.focus({ preventScroll: true });
+  }, [editing]);
   return <div className="review-diff" role="group" aria-label="Proposed code change" data-editing={editing}>
     <div className="review-code-row"><span aria-hidden="true">12</span><code>{'.button {'}</code></div>
     <div className="review-code-row removed"><span aria-hidden="true">−</span><code>{original}</code></div>
@@ -51,88 +64,13 @@ function ReviewFlow() {
   const [suggestion, setSuggestion] = useState(proposed);
   const [status, setStatus] = useState<CheckState>('idle');
   const [checked, setChecked] = useState('');
-  const frameRef = useRef<HTMLDivElement>(null);
-  const autoRef = useRef(false);
-  const stopAutoRef = useRef<() => void>(() => {});
-  const [autoplay, setAutoplay] = useState(false);
-
-  // A single guided pass uses the same buttons and async guard as manual interaction.
-  // Any real user interaction takes ownership; autoplay never focuses or scrolls.
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let cancelled = false;
-    let started = false;
-    let visible = false;
-    let timeout: number | undefined;
-    let resolveDelay: ((value: boolean) => void) | undefined;
-    let observer: IntersectionObserver | undefined;
-
-    function cancel() {
-      cancelled = true;
-      window.clearTimeout(timeout);
-      resolveDelay?.(false);
-      resolveDelay = undefined;
-      observer?.disconnect();
-      autoRef.current = false;
-    }
-    function stop() {
-      cancel();
-      setAutoplay(false);
-    }
-    stopAutoRef.current = stop;
-    function delay(ms: number) {
-      return new Promise<boolean>(done => {
-        if (cancelled) { done(false); return; }
-        resolveDelay = done;
-        timeout = window.setTimeout(() => { resolveDelay = undefined; done(!cancelled); }, ms);
-      });
-    }
-    function click(action: string) {
-      if (cancelled || !frame) return false;
-      const button = frame.querySelector<HTMLButtonElement>('[data-guide="' + action + '"]');
-      if (!button || button.disabled || button.closest('[hidden]')) { stop(); return false; }
-      button.click();
-      return true;
-    }
-    async function play() {
-      if (started || cancelled || motion.matches || document.hidden) return;
-      started = true;
-      autoRef.current = true;
-      setAutoplay(true);
-      if (!await delay(700) || !click('edit')) return;
-      if (!await delay(650)) return;
-      setSuggestion('transition: opacity 180ms ease;');
-      if (!await delay(650) || !click('check')) return;
-      if (!await delay(850) || !click('interrupt')) return;
-      if (!await delay(850) || !click('edit')) return;
-      if (!await delay(600) || !click('check')) return;
-      if (!await delay(2450) || !click('apply')) return;
-      if (await delay(500)) stop();
-    }
-    function visibilityChanged() {
-      if (document.hidden && started) stop();
-      else if (visible && !document.hidden) void play();
-    }
-    function motionChanged() { if (motion.matches) stop(); }
-    if (!motion.matches) {
-      observer = new IntersectionObserver(entries => {
-        visible = entries.some(entry => entry.isIntersecting);
-        if (visible) void play();
-        else if (started) stop();
-      }, { threshold: 0.45 });
-      observer.observe(frame);
-      document.addEventListener('visibilitychange', visibilityChanged);
-      motion.addEventListener('change', motionChanged);
-    }
-    return () => {
-      cancel();
-      document.removeEventListener('visibilitychange', visibilityChanged);
-      motion.removeEventListener('change', motionChanged);
-    };
-  }, []);
+  const [entries, setEntries] = useState<LogEntry[]>([]);
+  const logId = useRef(0);
   const errorId = useId();
+  function log(level: LogEntry['level'], message: string) {
+    const id = ++logId.current;
+    setEntries(previous => [...previous, { id, level, message }].slice(-3));
+  }
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolve = useRef<((result: boolean) => void) | null>(null);
   const generation = useRef(0);
@@ -156,6 +94,7 @@ function ReviewFlow() {
     const snapshot = suggestion.trim();
     const run = ++generation.current;
     setStatus('running');
+    log('info', 'Checking declaration…');
     return new Promise<boolean>(done => {
       resolve.current = done;
       timer.current = setTimeout(() => {
@@ -164,7 +103,8 @@ function ReviewFlow() {
         if (generation.current !== run) { done(true); return; }
         // Deliberately constrained local check, not an execution environment.
         const valid = declarationPattern.test(snapshot);
-        if (valid) { setChecked(snapshot); setStatus('passed'); } else setStatus('invalid');
+        if (valid) { setChecked(snapshot); setStatus('passed'); log('ok', 'Declaration passed.'); }
+        else { setStatus('invalid'); log('error', 'Invalid declaration.'); }
         done(valid);
       }, 2100);
     });
@@ -172,6 +112,7 @@ function ReviewFlow() {
   function interrupt() {
     generation.current += 1;
     setStatus('stale');
+    log('warn', 'Check superseded. Your suggestion is unchanged.');
     // A newer Stepper navigation invalidates the pending guard.
     setValue('review');
   }
@@ -183,47 +124,35 @@ function ReviewFlow() {
 
   function apply() {
     if (!validCheck) return;
+    log('ok', 'Applied to preview only.');
     setValue('applied');
   }
 
-  return <div ref={frameRef} className="review-frame" data-autoplay={autoplay || undefined} onPointerDownCapture={() => stopAutoRef.current()} onKeyDownCapture={() => stopAutoRef.current()} onFocusCapture={() => stopAutoRef.current()} onClickCapture={event => { if (event.nativeEvent.isTrusted) stopAutoRef.current(); }}>
+  return <div className="review-frame">
     <header className="review-chrome"><span><Icon name="file"/><b>button.css</b></span></header>
     <div className="review-body">
-    <Diff autoRef={autoRef} suggestion={suggestion} editing={value === 'edit'} busy={status === 'running'} errorId={status === 'invalid' ? errorId : undefined} onChange={change}/>
-    <Panel autoRef={autoRef} name="review" title="Review suggestion">
-      <div className="review-actions"><button type="button" className="button light" data-guide="edit" onClick={edit}>Edit suggestion</button></div>
-      {status === 'stale' && <p className="review-status" role="status" aria-live={autoplay ? "off" : "polite"}><i aria-hidden="true"/> Check superseded. Your suggestion is unchanged.</p>}
+    <Diff suggestion={suggestion} editing={value === 'edit'} busy={status === 'running'} errorId={status === 'invalid' ? errorId : undefined} onChange={change}/>
+    <Panel name="review" title="Review suggestion">
+      <div className="review-actions"><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
     </Panel>
-    <Panel autoRef={autoRef} name="edit" title="Edit suggestion">
+    <Panel name="edit" title="Edit suggestion">
       <div className="review-actions">
-        <button type="button" className="review-link" data-guide="interrupt" onClick={status === 'running' ? interrupt : () => setValue('review')}>
+        <button type="button" className="review-link" onClick={status === 'running' ? interrupt : () => setValue('review')}>
           {status === 'running' ? 'Interrupt check' : 'Back to review'}
         </button>
-        <StepperNext render={<button />} className="button light review-check" data-guide="check" disabled={!suggestion.trim()} onBeforeNext={runCheck}>
+        <StepperNext render={<button />} className="button light review-check" disabled={!suggestion.trim()} onBeforeNext={runCheck}>
           {status === 'running' ? 'Checking…' : 'Run check'}
         </StepperNext>
       </div>
-      {status === 'running' ? (
-        <p className="review-status" role="status" aria-live={autoplay ? "off" : "polite"}><i aria-hidden="true" /> Checking declaration…</p>
-      ) : status === 'invalid' ? (
-        <div className="review-validation" role="alert">
-          <i aria-hidden="true" />
-          <div className="review-validation-copy" id={errorId}>
-            <p>Use a specific property, duration, and easing. For example:</p>
-            <pre className="review-validation-example"><code>{proposed}</code></pre>
-          </div>
-        </div>
-      ) : null}
     </Panel>
-    <Panel autoRef={autoRef} name="checked" title="Suggestion checked">
-      <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button><button type="button" className="button light" data-guide="apply" disabled={!validCheck} onClick={apply}>Apply suggestion</button></div>
-      <p className="review-status" role="status" aria-live={autoplay ? "off" : "polite"}><Icon name="check"/> Declaration passed.</p>
+    <Panel name="checked" title="Suggestion checked">
+      <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button><button type="button" className="button light" disabled={!validCheck} onClick={apply}>Apply suggestion</button></div>
     </Panel>
-    <Panel autoRef={autoRef} name="applied" title="Suggestion applied">
+    <Panel name="applied" title="Suggestion applied">
       <div className="review-actions"><button type="button" className="review-link" onClick={edit}>Edit again</button></div>
-      <p className="review-status" role="status" aria-live={autoplay ? "off" : "polite"}><Icon name="check"/> Applied to preview only.</p>
     </Panel>
     </div>
+    <CheckConsole entries={entries} invalid={status === 'invalid' && value === 'edit'} errorId={errorId}/>
   </div>;
 }
 
