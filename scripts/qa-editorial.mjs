@@ -44,23 +44,37 @@ for (const { engine, width, motion } of selected) {
     assert.equal(await frame.count(), 1);
     assert.equal(await page.locator('.review-exhibit').count(), 0);
     assert.equal(await page.locator('h2').count(), 0);
-    const sameDiff = await diff.elementHandle();
 
     assert.equal(await frame.getByRole('button', { name: /reset|replay/i }).count(), 0);
-    const specimen = frame.getByRole('img', { name: 'Button transition preview: opacity' });
-    await specimen.scrollIntoViewIfNeeded();
-    assert.equal(await specimen.getAttribute('data-property'), 'opacity');
+    assert.equal(await frame.locator('.review-chrome button, .review-motion').count(), 0);
+    await frame.scrollIntoViewIfNeeded();
     if (motion === 'reduce') {
-      await page.clock.runFor(1600);
-      assert.equal(await specimen.getAttribute('data-active'), null);
-      assert.equal(await specimen.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+      await page.clock.runFor(9000);
+      assert(await button('Edit suggestion').isVisible());
+      assert.equal(await frame.getAttribute('data-autoplay'), null);
     } else {
-      await specimen.locator('xpath=self::*[@data-active]').waitFor();
-      await page.clock.runFor(1700);
-      assert.equal(await specimen.getAttribute('data-active'), null);
+      await frame.locator('xpath=self::*[@data-autoplay]').waitFor();
+      await page.clock.runFor(800);
+      await editor.waitFor();
+      assert.equal(await editor.evaluate(el => document.activeElement === el), false);
+      await page.clock.runFor(1500);
+      await button('Interrupt check').waitFor();
+      await page.clock.runFor(900);
+      await frame.getByText('Check superseded. Your suggestion is unchanged.').waitFor();
+      await page.clock.runFor(900);
+      assert.equal(await editor.inputValue(), 'transition: opacity 180ms ease;');
+      await page.clock.runFor(2600);
+      await frame.getByText('Applied to preview only.').waitFor();
+      await page.clock.runFor(1500);
+      assert.equal(await frame.getAttribute('data-autoplay'), null);
+      assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
+      await page.reload({ waitUntil: 'networkidle' });
     }
+    const sameDiff = await diff.elementHandle();
     if (width <= 650) assert((await button('Edit suggestion').boundingBox()).height >= 44);
     await button('Edit suggestion').focus();
+    await page.clock.runFor(9000);
+    assert(await button('Edit suggestion').isVisible(), 'Autoplay must yield to keyboard ownership');
     await page.keyboard.press('Enter');
     assert.equal(await editor.evaluate(el => document.activeElement === el), true);
     await editor.fill('');
@@ -124,11 +138,6 @@ for (const { engine, width, motion } of selected) {
     assert(await frame.getByText('Applied to preview only.').isVisible());
     assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Application moved the actions away from the diff');
     await checkGrid();
-    const appliedSpecimen = frame.getByRole('img', { name: 'Button transition preview: transform' });
-    assert.equal(await appliedSpecimen.getAttribute('data-property'), 'transform');
-    assert.equal(await appliedSpecimen.evaluate(el => el.style.transitionDuration), '200ms');
-    await page.clock.runFor(2000);
-    assert.equal(await appliedSpecimen.getAttribute('data-active'), null);
     assert.equal(await frame.getByRole('button', { name: /reset|replay|review again/i }).count(), 0);
 
     // The excerpt is a separate technical explanation, not another demo.

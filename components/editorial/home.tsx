@@ -40,7 +40,7 @@ export default function Page() {
 
       <section className="section" id="example" aria-label="Interactive example">
         <div className="reading editorial-pair">
-          <p>Edit the suggested line and run a check. <strong>Interrupt it while it runs</strong>, then open the editor again. Your edit is still there.</p>
+          <p>Watch a check get interrupted without losing the edit. <strong>Take over at any point.</strong></p>
           <CodeReview />
           <p className="review-context">The app owns the draft and the check. Stepper keeps a late result from advancing a flow you’ve left. The same navigation works with any interface.</p>
           <ReviewSourceBlock />

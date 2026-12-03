@@ -386,15 +386,13 @@ html:has(.stepper-editorial), body:has(.stepper-editorial) { background: #0a0a0a
 .stepper-editorial [data-slot="code-block-content"] > code { display: block; font: inherit; }
 .stepper-editorial .review-panel[hidden] { display: none; }
 
-/* A finite, non-interactive specimen in the existing header. No replay control. */
+/* The real diff and actions are the illustration. No separate preview button. */
 .stepper-editorial .review-chrome { padding-inline: var(--review-inset); }
-.stepper-editorial .review-motion { display: inline-grid; place-items: center; min-width: 68px; height: 28px; padding: 0 10px; border-radius: 7px; flex: none; background: #e5e5e5; color: #191919; font: 500 12px/1 Arial, Helvetica, sans-serif; box-shadow: inset 0 1px 0 #fff9, 0 1px 2px #0008; user-select: none; }
-.stepper-editorial .review-motion[data-property="opacity"][data-active] { opacity: .5; }
-.stepper-editorial .review-motion[data-property="transform"][data-active] { transform: scale(.94); }
-.stepper-editorial .review-motion[data-property="color"][data-active] { color: #b42334; }
-.stepper-editorial .review-motion[data-property="background-color"][data-active] { background-color: #a3a3a3; }
 .stepper-editorial .review-actions:has(> :only-child) { justify-content: flex-end; }
 .stepper-editorial .review-status > svg { flex: none; color: #b2dec0; }
+.stepper-editorial .review-diff { transition: box-shadow 160ms ease-out; }
+.stepper-editorial .review-frame[data-autoplay] .review-code-row.added textarea { resize: none; }
+.stepper-editorial .review-frame[data-autoplay] .review-check[aria-busy=true] { opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
-  .stepper-editorial .review-motion { transition: none !important; }
+  .stepper-editorial .review-diff { transition: none; }
 }
