@@ -1,0 +1,37 @@
+"use client";
+import * as React from "react";
+import { StepperProvider, useStepper, useStepperNavigation } from "@francozeta/stepper/headless";
+import { StepperContent, StepperNext, StepperPrevious } from "@francozeta/stepper/styled";
+import { StepperNext as RootNext } from "@francozeta/stepper";
+
+const steps = [{ value: "account" }, { value: "profile" }, { value: "review" }] as const;
+type Stage = typeof steps[number]["value"];
+function Flow() {
+  const { value } = useStepper<Stage>();
+  const pending = React.useRef<{ resolve: (value: boolean) => void; reject: (error: Error) => void } | null>(null);
+  const [error, setError] = React.useState(false);
+  const next = useStepperNavigation({
+    direction: "next",
+    onBeforeNavigate: () => {
+      setError(false);
+      return new Promise<boolean>((resolve, reject) => { pending.current = { resolve, reject }; });
+    },
+    onGuardError: () => setError(true),
+  });
+  return <main>
+    <p role="status">{value}</p>
+    <p data-testid="alias">{String(RootNext === StepperNext)}</p>
+    <StepperContent value="profile" keepMounted aria-label="Profile">
+      <label>Draft <input defaultValue="" /></label>
+    </StepperContent>
+    <StepperPrevious render={<button />}>Back</StepperPrevious>
+    <StepperNext render={<button />}>Styled next</StepperNext>
+    <button type="button" disabled={next.disabled} aria-busy={next.pending || undefined} onClick={next.onClick}>Check</button>
+    <button type="button" onClick={() => pending.current?.resolve(true)}>Resolve check</button>
+    <button type="button" onClick={() => pending.current?.reject(new Error("fixture rejection"))}>Reject check</button>
+    {error && <p role="alert">Guard rejected</p>}
+  </main>;
+}
+export default function Page() {
+  return <StepperProvider steps={steps} defaultValue="profile"><Flow /></StepperProvider>;
+}
