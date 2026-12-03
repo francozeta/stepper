@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-
-import { StepperHome } from "@/components/stepper-home";
-import { siteConfig } from "@/lib/site";
+import EditorialHome from "@/components/editorial/home";
 
 export const metadata: Metadata = {
-  title: siteConfig.name,
-  description: siteConfig.description,
+  title: { absolute: "Stepper — Navigation, not a layout." },
+  description: "A composable navigation primitive for React. Move between states without prescribing what progress looks like.",
 };
 
 export default function HomePage() {
-  return <StepperHome />;
+  return <EditorialHome />;
 }

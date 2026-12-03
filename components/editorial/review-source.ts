@@ -1,0 +1,2 @@
+// A shortened excerpt of code-review.tsx; styling and surrounding app code omitted.
+export const reviewSource = "const { value, setValue } = useStepper<State>();\n\n// App-owned cancellation\nfunction interrupt() {\n  generation.current += 1;\n  setStatus('stale');\n  setValue('review');\n}\n\n// Stepper-owned navigation\n<StepperNext\n  render={<button />}\n  onBeforeNext={runCheck}\n  disabled={!suggestion.trim()}\n>\n  {status === 'running'\n    ? 'Checking…' : 'Run check'}\n</StepperNext>";

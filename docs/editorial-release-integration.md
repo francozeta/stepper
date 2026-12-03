@@ -1,0 +1,15 @@
+# Editorial integration — release review
+
+Base: 06c047423a74de8aa59cc1d36112365b8435648b (PR #50). Design source: a645f2a867f5de14cdc53f726bbe0d87d12db990 (PR #56). Exact original baseline: archive/editorial-approved-57tmx8r5j. No change to the public primitive, registry, redirects, documentation routes, dependency lock or release version. The home route now consumes the canonical Stepper source directly, not a vendored package; the same demo and hero content remain. The native render host removes default styled Next-button classes. Base Nova code-block slots and clipboard semantics are retained with editorial CSS rather than activating its Tailwind utilities. Styles are scoped to the home element; document canvas rules require that element to be present, avoiding retained CSS leakage on docs navigation. The public registry command continues to target the current published registry; the internal docs link stays within the candidate site.
+
+## Verification gates
+
+- Run pnpm check, the registry consumer suite, and scripts/qa-editorial.mjs against a production Next build. For the browser runner set PLAYWRIGHT_MODULE to an isolated Playwright installation and EDITORIAL_URL to the candidate origin. Compare the hero, demo, code excerpt and installer at 320/390/1280px with the archived and editorial candidate previews. Check the docs route after client-side navigation; there must be no editorial style leakage. Inspect actual iOS and Android and VoiceOver/NVDA separately.
+- Run root dependency audit and address relevant advisories in a separate change; the pilot-only update does not cover root Next dependencies.
+- Preserve existing registry URLs and validate content negotiation before rollout. No merge, tag, promotion, or npm publication before owner authorization.
+
+## Focused Codex follow-up
+
+Issue #52 is a separate package-boundary change. Do not couple it to visual integration. Replace AST extraction with explicit canonical React/navigation/primitives modules only after preserving one shared context, compatible public exports and the legacy registry source/install paths. Verify actual packed artifacts in independent Vite and Next consumers, strict TS, SSR/hydration, keyboard/focus, obsolete async guard resolution/rejection and retained panels. Compare equivalent bundles, not source LOC. Do not publish or advertise npm installation before authorization. See docs/v2-distribution.md and docs/v2-review.md for existing evidence and deferred findings.
+
+Status at creation: integration source prepared; integrated CI, build and visual parity are not yet verified. The standalone editorial pilot passed its previously recorded browser tests; that does not certify this branch.
