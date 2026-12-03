@@ -31,7 +31,7 @@ function Panel({ name, title, children }: { name: State; title: string; children
   </StepperContent>;
 }
 
-function Diff({ suggestion, editing, busy, onChange }: { suggestion: string; editing: boolean; busy: boolean; onChange: (value: string) => void }) {
+function Diff({ suggestion, editing, busy, errorId, onChange }: { suggestion: string; editing: boolean; busy: boolean; errorId?: string; onChange: (value: string) => void }) {
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (editing) input.current?.focus({ preventScroll: true });
@@ -40,7 +40,7 @@ function Diff({ suggestion, editing, busy, onChange }: { suggestion: string; edi
     <div className="review-code-row"><span aria-hidden="true">12</span><code>{'.button {'}</code></div>
     <div className="review-code-row removed"><span aria-hidden="true">−</span><code>{original}</code></div>
     <div className="review-code-row added"><span aria-hidden="true">+</span>{editing
-      ? <textarea ref={input} aria-label="Suggested declaration" rows={2} value={suggestion} onChange={e=>onChange(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" disabled={busy}/>
+      ? <textarea ref={input} aria-label="Suggested declaration" aria-invalid={errorId ? true : undefined} aria-describedby={errorId} rows={2} value={suggestion} onChange={e=>onChange(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" disabled={busy}/>
       : <code>{suggestion}</code>}</div>
     <div className="review-code-row"><span aria-hidden="true">14</span><code>{'}'}</code></div>
   </div>;
@@ -51,6 +51,7 @@ function ReviewFlow() {
   const [suggestion, setSuggestion] = useState(proposed);
   const [status, setStatus] = useState<CheckState>('idle');
   const [checked, setChecked] = useState('');
+  const errorId = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resolve = useRef<((result: boolean) => void) | null>(null);
   const generation = useRef(0);
@@ -101,14 +102,31 @@ function ReviewFlow() {
 
   return <div className="review-body">
     <div className="review-comment"><span className="review-avatar"><Icon name="agent"/></span><div><b>Review agent</b><p>Animate only the property that changes.</p></div></div>
-    <Diff suggestion={suggestion} editing={value === 'edit'} busy={status === 'running'} onChange={change}/>
+    <Diff suggestion={suggestion} editing={value === 'edit'} busy={status === 'running'} errorId={status === 'invalid' ? errorId : undefined} onChange={change}/>
     <Panel name="review" title="Review suggestion">
       {status === 'stale' && <p className="review-status" role="status"><i/> Check superseded. Your suggestion is unchanged.</p>}
       <div className="review-actions"><span className="review-note">Suggested change</span><button type="button" className="button light" onClick={edit}>Edit suggestion</button></div>
     </Panel>
     <Panel name="edit" title="Edit suggestion">
-      {status === 'running' ? <p className="review-status" role="status"><i/> Checking declaration…</p> : status === 'invalid' ? <div className="review-validation" role="alert"><i aria-hidden="true"/><div className="review-validation-copy"><p>Use a specific property, duration, and easing. For example:</p><pre className="review-validation-example"><code>transition: opacity 150ms ease;</code></pre></div></div> : <p className="review-note">Try changing the property or duration.</p>}
-      <div className="review-actions"><button type="button" className="review-link" onClick={status==='running'?interrupt:()=>setValue('review')}>{status==='running'?'Interrupt check':'Back to review'}</button><StepperNext className="button light review-check" disabled={!suggestion.trim()} onBeforeNext={runCheck}>{status==='running'?'Checking…':'Run check'}</StepperNext></div>
+      <div className="review-actions">
+        <button type="button" className="review-link" onClick={status === 'running' ? interrupt : () => setValue('review')}>
+          {status === 'running' ? 'Interrupt check' : 'Back to review'}
+        </button>
+        <StepperNext className="button light review-check" disabled={!suggestion.trim()} onBeforeNext={runCheck}>
+          {status === 'running' ? 'Checking…' : 'Run check'}
+        </StepperNext>
+      </div>
+      {status === 'running' ? (
+        <p className="review-status" role="status"><i aria-hidden="true" /> Checking declaration…</p>
+      ) : status === 'invalid' ? (
+        <div className="review-validation" role="alert">
+          <i aria-hidden="true" />
+          <div className="review-validation-copy" id={errorId}>
+            <p>Use a specific property, duration, and easing. For example:</p>
+            <pre className="review-validation-example"><code>{proposed}</code></pre>
+          </div>
+        </div>
+      ) : <p className="review-note">Try changing the property or duration.</p>}
     </Panel>
     <Panel name="checked" title="Suggestion checked">
       <div className="review-result" role="status"><Icon name="check"/><div><b>Declaration passed</b><p>Local syntax check. Nothing has been applied yet.</p></div></div>

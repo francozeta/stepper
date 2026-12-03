@@ -7,7 +7,7 @@ Last verified: 2026-12-02, Lima (2026-12-03 UTC). Owner review is still required
 - Repository: https://github.com/francozeta/stepper
 - Branch: `design/editorial-code-review`; [draft PR #56](https://github.com/francozeta/stepper/pull/56), based on `design/editorial-three-demos`.
 - Approved direction and previous UI baseline: `ce316886b3f463d43709cc33a953c6cfac54b3f7`; the continuation below preserves the composition.
-- [Current continuation preview](https://stepper-ma70w9mca-franco-zetas-projects.vercel.app/#example), deployment `dpl_BjXvN96sAch2NbeeppGdgez2zoJ6`. [Previous preview](https://stepper-czfkd97oy-franco-zetas-projects.vercel.app/#example) is retained for comparison. This is a candidate, not an approved production release.
+- [Current mobile refinement](https://stepper-nmd9xgp4t-franco-zetas-projects.vercel.app/#example), deployment `dpl_7F9DjRF5wEwVSi7Vgteu6h7QN1SP`. [Previous preview](https://stepper-ma70w9mca-franco-zetas-projects.vercel.app/#example) is retained for comparison. This is a candidate, not an approved production release.
 - [Original editorial reference](https://stepper-9itwy2doy-franco-zetas-projects.vercel.app/#example). Its deployment was originally uploaded independently of Git. The corresponding pilot was recovered in `research/editorial-pilot`. Do not mistake the root Next.js app for this pilot.
 - The public registry and main site remain unchanged. The pilot uses a vendored, pinned V2 fixture, `vendor/francozeta-stepper-0.9.0-beta.1-pilot.0.tgz`. It is not a public release.
 
@@ -72,6 +72,24 @@ The owner supplied GitHub Mobile review screenshots as a reference: the line
 under discussion stays attached to the action. Keep that relationship through
 the persistent inline diff; do not copy the full-screen comment sheet, tabs
 or GitHub chrome into this one-surface demo.
+
+## Follow-up: mobile correction without losing context
+
+GitHub Mobile keeps the selected diff line attached to the review action; it
+does not need to become a GitHub-style comment sheet in this demo. Keep the
+editable line in the persistent diff, and place review controls immediately
+below it. Render checking feedback and the recoverable code example after the
+controls so a result never pushes the tap target away. Tie the error with
+`aria-describedby` to the invalid editor and clear it when the text changes.
+The lead-in now gives an exact interruption to try, then explains what Stepper
+does versus what the app owns. Preserve the hero, single surface and installer.
+
+Measured against `579e601` at 320px with the same rejected declaration: the
+primary row moved down 78.375px when the error arrived; the new row stayed
+14px below the diff through idle, pending and invalid (0px shift). Before and
+after captures inspected. Static build and the permanent regression suite
+passed in Chromium 320px / 1280px and headless WebKit 390px. Physical iPhone
+and VoiceOver remain unverified. No added dependencies or primitive changes.
 
 ## Dependency maintenance (separate change)
 

@@ -37,9 +37,9 @@ export default function Page() {
 
       <section className="section" id="example" aria-label="Interactive example">
         <div className="reading editorial-pair">
-          <p>A suggestion is ready to review. <strong>Edit it, run a check, or take over while the check is running.</strong> Your changes stay with you.</p>
+          <p>Edit the suggested line and run a check. <strong>Interrupt it while it runs</strong>, then open the editor again. Your edit is still there.</p>
           <CodeReview />
-          <p className="review-context">One interaction, not a prescribed flow. Stepper handles navigation; you define the surface.</p>
+          <p className="review-context">The app owns the draft and the check. Stepper keeps a late result from advancing a flow you’ve left.</p>
         </div>
       </section>
 

@@ -75,17 +75,29 @@ for (const { engine, width, motion } of selected) {
     assert.equal(await button('Back to review').evaluate(el => document.activeElement === el), true);
     await page.keyboard.press('Tab');
     assert.equal(await button('Run check').evaluate(el => document.activeElement === el), true);
+    const actionsOffset = () => frame.evaluate(el =>
+      el.querySelector('.review-panel:not([hidden]) .review-actions').getBoundingClientRect().top -
+      el.querySelector('.review-diff').getBoundingClientRect().bottom
+    );
+    const idleOffset = await actionsOffset();
     await page.keyboard.press('Enter');
     await frame.getByText('Checking declaration…').waitFor();
+    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Pending status moved the actions');
     await page.clock.runFor(2200);
     const alert = frame.getByRole('alert');
     await alert.waitFor();
     assert.equal(await alert.locator('pre > code').innerText(), original);
+    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Validation error moved the actions');
+    assert.equal(await editor.getAttribute('aria-invalid'), 'true');
+    assert.match(await editor.evaluate(el =>
+      document.getElementById(el.getAttribute('aria-describedby')).textContent
+    ), /Use a specific property/);
     assert.equal(await button('Apply suggestion').count(), 0);
     await checkGrid();
 
     const long = 'transition: ' + 'x'.repeat(240) + ' 150ms ease;';
     await editor.fill(long);
+    assert.equal(await editor.getAttribute('aria-invalid'), null);
     await checkGrid();
     await button('Back to review').click();
     await checkGrid();
