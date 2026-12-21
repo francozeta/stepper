@@ -392,3 +392,44 @@ html:has(.stepper-editorial), body:has(.stepper-editorial) { background: #0a0a0a
 .stepper-editorial .review-status > svg { flex: none; color: #b2dec0; }
 .stepper-editorial .review-frame *, .stepper-editorial .review-frame *::before, .stepper-editorial .review-frame *::after { animation: none !important; transition: none !important; }
 .stepper-editorial .review-frame .review-actions button:active { transform: none; }
+
+/* Interactive workspace specimen: the editorial shell stays unchanged. */
+.stepper-editorial .flow-demo { --background: #111; --foreground: #e5e5e5; --card: #101010; --muted: #242424; --muted-foreground: #a3a3a3; --border: #303030; --primary: #e5e5e5; --primary-foreground: #111; --ring: #ff717c; }
+.stepper-editorial .flow-demo .flow-body { padding: 24px 26px; }
+.stepper-editorial .flow-demo .flow-steps { max-width: 420px; margin-inline: auto; width: 100%; }
+.stepper-editorial .flow-demo .flow-panel { min-height: 210px; }
+.stepper-editorial .flow-demo .flow-panel h2 { font-size: 19px; font-weight: 600; line-height: 1.3; }
+.stepper-editorial .flow-demo .flow-panel h2:focus { outline: none; }
+.stepper-editorial .flow-demo .flow-panel input:not([type=checkbox]) { font-size: 16px; }
+.stepper-editorial .flow-demo .flow-control { min-height: 44px; padding: 0 16px; border-radius: 5px; font-size: 13px; font-weight: 600; }
+.stepper-editorial .flow-demo .flow-control[aria-busy=true] { opacity: .75; }
+.stepper-editorial .flow-demo .flow-primary { background: #e5e5e5; color: #111; }
+.stepper-editorial .flow-demo .flow-primary:disabled { opacity: .65; }
+.stepper-editorial .flow-demo .flow-error { color: #ff9aa3; font-size: 13px; }
+.stepper-editorial .flow-demo .flow-options { background: #151515; }
+.stepper-editorial .flow-demo .flow-options fieldset { gap: 4px; }
+.stepper-editorial .flow-demo .flow-options fieldset label span { border-radius: 4px; min-height: 44px; }
+.stepper-editorial .flow-demo [data-slot=stepper-trigger] { font-size: 13px; }
+.stepper-editorial .flow-demo [data-slot=stepper-list] { padding: 0; }
+.stepper-editorial .flow-source-details { position: relative; border-top: 1px solid var(--border); font-size: 13px; color: var(--secondary); }
+.stepper-editorial .flow-source-details summary { cursor: pointer; padding: 13px 52px 13px 12px; min-height: 44px; }
+.stepper-editorial .flow-source-details > [data-slot=code-block-actions] { position: absolute; top: 0; right: 4px; }
+.stepper-editorial .flow-source-details > pre { max-height: 320px; border-top: 1px solid var(--border); }
+@media (max-width: 650px) {
+  .stepper-editorial .flow-demo .flow-body { padding: 18px 14px; }
+  .stepper-editorial .flow-demo [data-slot=stepper-item] { min-width: 0; }
+}
+.stepper-editorial .install-select { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 4px 0 8px; border-bottom: 1px solid var(--border); }
+.stepper-editorial .install-select fieldset { gap: 2px; }
+.stepper-editorial .install-select label { cursor: pointer; }
+.stepper-editorial .install-select label span { display: flex; align-items: center; min-height: 44px; padding-inline: 10px; color: var(--secondary); font: 13px var(--font-mono); }
+.stepper-editorial .install-select label input:checked + span { box-shadow: inset 0 -2px var(--text); color: var(--text); }
+.stepper-editorial .install-select label input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: -3px; }
+.stepper-editorial .install-resources { display: flex; flex-wrap: wrap; gap: 2px 16px; border-top: 1px solid var(--border); padding: 0 12px; font-size: 13px; color: var(--secondary); }
+.stepper-editorial .install-resources a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.stepper-editorial .flow-demo .flow-reset { font-size: 13px; min-height: 44px; }
+.stepper-editorial .flow-demo .flow-panel select { font-size: 16px; color: var(--foreground); }
+.stepper-editorial .flow-demo .flow-panel select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.stepper-editorial .flow-demo [data-slot=stepper-trigger][disabled] { opacity: .9; }
+.stepper-editorial .flow-demo [data-slot=stepper-trigger][disabled] [data-slot=stepper-indicator] { color: var(--secondary); }

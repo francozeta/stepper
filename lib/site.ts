@@ -1,8 +1,15 @@
+const canonicalOrigin = process.env.NEXT_PUBLIC_STEPPER_STATIC_EXPORT === "1"
+  ? "https://stepper.francozeta.com"
+  : "https://francozeta-stepper.vercel.app";
+
 const siteConfig = {
   name: "Stepper",
   description:
     "A composable React navigation primitive for onboarding, checkout, and multi-step forms. Your application owns the workflow and interface.",
-  url: "https://francozeta-stepper.vercel.app",
+  url: canonicalOrigin,
+  registryOrigin: process.env.NEXT_PUBLIC_STEPPER_PREVIEW === "1"
+    ? "https://stepper-preview.francozeta.workers.dev"
+    : canonicalOrigin,
   repository: "https://github.com/francozeta/stepper",
   registryItem: "/stepper.json",
 };
@@ -15,4 +22,8 @@ function absoluteUrl(pathname: string) {
   return `${siteConfig.url}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
 }
 
-export { absoluteUrl, siteConfig };
+function registryUrl(pathname: string) {
+  return `${siteConfig.registryOrigin}${pathname}`;
+}
+
+export { absoluteUrl, registryUrl, siteConfig };

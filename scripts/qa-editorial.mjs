@@ -28,115 +28,60 @@ for (const { engine, width, motion } of selected) {
     await page.clock.install();
     await page.goto(base, { waitUntil: 'networkidle' });
 
-    const frame = page.locator('.review-frame');
-    const diff = page.getByRole('group', { name: 'Proposed code change' });
+    const frame = page.getByRole('region', { name: 'Interactive demo' });
     const button = name => frame.getByRole('button', { name, exact: true });
-    const editor = page.getByRole('textbox', { name: 'Suggested declaration' });
-    const original = 'transition: opacity 150ms ease;';
-    const revision = 'transition: transform 200ms ease;';
+    const name = frame.getByLabel('Workspace name');
+    const next = frame.getByRole('button', { name: 'Continue', exact: true });
+    const back = button('Back');
     async function checkGrid() {
-      const lastOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      assert(lastOverflow <= 0, 'The document scrolls horizontally');
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Document scrolls horizontally');
     }
-
-    assert.deepEqual(await page.evaluate(() =>
-      [document.documentElement, document.body].map(el => getComputedStyle(el).backgroundColor)
-    ), ['rgb(10, 10, 10)', 'rgb(10, 10, 10)']);
-    assert.equal(await frame.count(), 1);
-    assert.equal(await page.locator('.review-exhibit').count(), 0);
-    assert.equal(await page.locator('h2').count(), 0);
-    const sameDiff = await diff.elementHandle();
-
-    assert.equal(await frame.getByRole('button', { name: /reset|replay/i }).count(), 0);
-    assert.equal(await frame.locator('.review-chrome button, .review-motion, .review-console').count(), 0);
     await frame.scrollIntoViewIfNeeded();
-    await page.clock.runFor(9000);
-    assert(await button('Edit suggestion').isVisible(), 'Frozen demo must remain manual');
-    if (width <= 650) assert((await button('Edit suggestion').boundingBox()).height >= 44);
-    await button('Edit suggestion').focus();
-    await page.keyboard.press('Enter');
-    assert.equal(await editor.evaluate(el => document.activeElement === el), true);
-    await editor.fill('');
-    assert(await button('Run check').isDisabled(), 'Empty suggestion must not start a check');
-
-    await editor.fill('mddtransitiongg: opacity 150ms ease;');
-    await page.keyboard.press('Tab');
-    assert.equal(await button('Back to review').evaluate(el => document.activeElement === el), true);
-    await page.keyboard.press('Tab');
-    assert.equal(await button('Run check').evaluate(el => document.activeElement === el), true);
-    const actionsOffset = () => frame.evaluate(el =>
-      el.querySelector('.review-panel:not([hidden]) .review-actions').getBoundingClientRect().top -
-      el.querySelector('.review-diff').getBoundingClientRect().bottom
-    );
-    const idleOffset = await actionsOffset();
-    await page.keyboard.press('Enter');
-    await frame.getByText('Checking declaration…').waitFor();
-    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Pending status moved the actions');
-    await page.clock.runFor(2200);
-    const alert = frame.getByRole('alert');
-    await alert.waitFor();
-    assert.equal(await alert.locator('pre > code').innerText(), original);
-    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Validation error moved the actions');
-    assert.equal(await editor.getAttribute('aria-invalid'), 'true');
-    assert.match(await editor.evaluate(el =>
-      document.getElementById(el.getAttribute('aria-describedby')).textContent
-    ), /Use a specific property/);
-    assert.equal(await button('Apply suggestion').count(), 0);
+    await name.fill('');
+    await next.click();
+    assert(await frame.getByRole('alert').isVisible());
+    await name.fill('Soma Studio');
+    await frame.getByLabel('Workspace type').selectOption('Team');
+    await next.click();
+    await frame.getByRole('heading', { name: 'Make it yours' }).waitFor();
+    await frame.getByRole('checkbox').uncheck();
+    const idleBounds = await back.boundingBox();
+    await next.click();
+    await frame.getByRole('button', { name: 'Checking…' }).waitFor();
+    await frame.locator('label').filter({ hasText: /^Meter$/ }).click();
+    assert.equal(await frame.getByRole('progressbar').getAttribute('aria-valuenow'), '2');
+    await back.click();
+    await page.clock.runFor(1500);
+    assert.equal(await name.inputValue(), 'Soma Studio');
+    assert.equal(await frame.getByLabel('Workspace type').inputValue(), 'Team');
+    assert.equal(await frame.getByRole('progressbar').getAttribute('aria-valuenow'), '1');
+    await next.click();
+    assert.equal(await frame.getByRole('checkbox').isChecked(), false);
+    await next.click();
+    await page.clock.runFor(1500);
+    await frame.getByRole('heading', { name: 'Review your setup' }).waitFor();
+    assert(await frame.getByText('Soma Studio', { exact: true }).isVisible());
+    await frame.locator('label').filter({ hasText: /^Outline$/ }).click();
+    assert.equal(await frame.locator('li[aria-current=step]').textContent(), 'Review');
+    await button('Create workspace').click();
+    assert.match(await frame.getByRole('status').textContent(), /Workspace created in this demo/);
+    await button('Reset').click();
+    await frame.locator('label').filter({ hasText: /^Steps$/ }).click();
+    assert.equal(await name.inputValue(), 'Studio');
+    assert(await frame.getByRole('button', { name: /Preferences/ }).isDisabled());
+    assert(idleBounds.height >= 44);
+    const excerpt = page.getByRole('group', { name: 'Workspace demo source' });
+    assert.match(await excerpt.locator('pre').first().textContent(), /onBeforeNext=\{guard\}/);
+    await excerpt.getByText('Full example', { exact: true }).click();
+    assert(await excerpt.getByRole('button', { name: 'Copy full demo source' }).isVisible());
+    await page.locator('#installation label').filter({ hasText: /^npm$/ }).click();
+    assert.match(await page.locator('#installation pre').first().textContent(), /npx shadcn@latest add/);
+    await page.locator('#installation summary').click();
+    assert.match(await page.locator('#installation .install-prompt-text').textContent(), /npx shadcn@latest add/);
+    assert.equal(await page.getByRole('button', { name: 'Copy agent prompt' }).count(), 1);
     await checkGrid();
-
-    const long = 'transition: ' + 'x'.repeat(240) + ' 150ms ease;';
-    await editor.fill(long);
-    assert.equal(await editor.getAttribute('aria-invalid'), null);
-    await checkGrid();
-    await button('Back to review').click();
-    await checkGrid();
-    assert(await diff.getByText(long, { exact: true }).isVisible());
-    await button('Edit suggestion').click();
-    assert.equal(await editor.inputValue(), long);
-    await editor.fill(revision);
-    await button('Run check').click();
-    await button('Interrupt check').click();
-    await page.clock.runFor(2300);
-    assert(await frame.getByText('Check superseded. Your suggestion is unchanged.').isVisible());
-    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Interruption moved the actions away from the diff');
-    assert.equal(await button('Apply suggestion').count(), 0);
-    await button('Edit suggestion').click();
-    assert.equal(await editor.inputValue(), revision);
-
-    // The next check reuses the same persistent diff; no replay or reset control.
-    assert.equal(await sameDiff.evaluate(el => el === document.querySelector('.review-diff')), true);
-    await editor.fill(revision);
-    await button('Run check').click();
-    await button('Interrupt check').waitFor();
-    await page.clock.runFor(2200);
-    await button('Apply suggestion').waitFor();
-    assert(await frame.getByText('Declaration passed').isVisible());
-    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Successful check moved the actions away from the diff');
-    assert.equal(await sameDiff.evaluate(el => el === document.querySelector('.review-diff')), true);
-    await button('Apply suggestion').click();
-    assert(await frame.getByText('Applied to preview only.').isVisible());
-    assert(Math.abs(await actionsOffset() - idleOffset) <= 1, 'Application moved the actions away from the diff');
-    await checkGrid();
-    assert.equal(await frame.getByRole('button', { name: /reset|replay|review again/i }).count(), 0);
-
-    // The excerpt is a separate technical explanation, not another demo.
-    const excerpt = page.getByRole('group', { name: 'Stepper V2 implementation excerpt' });
-    const source = await excerpt.locator('pre code').textContent();
-    assert.match(source, /useStepper<State>\(\)/);
-    assert.match(source, /setValue\('review'\)/);
-    assert.match(source, /onBeforeNext=\{runCheck\}/);
-    assert.equal(await excerpt.getByRole('button', { name: 'Copy V2 excerpt' }).count(), 1);
-    assert(await excerpt.evaluate(el => el.getBoundingClientRect().top > document.querySelector('.review-frame').getBoundingClientRect().bottom));
-    await checkGrid();
-
-    const prompt = page.locator('#installation summary');
-    await prompt.focus();
-    await page.keyboard.press('Enter');
-    assert(await prompt.evaluate(el => el.parentElement.open));
-    assert.equal(await page.getByRole('button', { name: 'Copy pnpm command' }).count(), 1);
-    assert.equal(await page.getByRole('button', { name: 'Copy production prompt' }).count(), 1);
     assert.deepEqual(errors, []);
-    console.log(`${engine} ${width}px (${motion}): code review and installation checks passed`);
+    console.log(`${engine} ${width}px (${motion}): workspace flow, source and installation checks passed`);
   } finally {
     await browser.close();
   }

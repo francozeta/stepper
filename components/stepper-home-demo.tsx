@@ -8,6 +8,9 @@ import {
   StepperList,
   StepperNext,
   StepperPrevious,
+  StepperTrigger,
+  StepperIndicator,
+  StepperLabel,
   type StepperStepsValue,
 } from "@/components/ui/stepper";
 
@@ -18,10 +21,10 @@ const steps = [
 ] as const;
 type Stage = StepperStepsValue<typeof steps>;
 const labels: Record<Stage, string> = { details: "Details", preferences: "Preferences", review: "Review" };
-const controlClass = "h-10 rounded-full";
+const controlClass = "flow-control";
 type Presentation = "steps" | "meter" | "outline";
 const presentations = [{ value: "steps", label: "Steps" }, { value: "meter", label: "Meter" }, { value: "outline", label: "Outline" }] as const;
-const panelClass = "grid min-h-40 content-start gap-3 border-0 bg-transparent p-0 shadow-none";
+const panelClass = "flow-panel grid content-start gap-3 border-0 bg-transparent p-0 shadow-none";
 
 // This demo simulates an application-owned check, not a real backend.
 function checkPreferences() {
@@ -31,18 +34,47 @@ function checkPreferences() {
 function DemoFlow({ check, presentation }: { check: () => Promise<boolean>; presentation: Presentation }) {
   const [stage, setStage] = React.useState<Stage>("details");
   const [name, setName] = React.useState("Studio");
+  const [workspaceType, setWorkspaceType] = React.useState("Personal");
   const [updates, setUpdates] = React.useState(true);
+  const [created, setCreated] = React.useState(false);
+  const [issue, setIssue] = React.useState("");
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  const previousStage = React.useRef(stage);
   const id = React.useId();
   const index = steps.findIndex(step => step.value === stage);
 
+  React.useEffect(() => {
+    if (previousStage.current !== stage) {
+      heading.current?.focus({ preventScroll: true });
+      previousStage.current = stage;
+    }
+  }, [stage]);
+
+  function navigate(next: Stage) {
+    setIssue("");
+    setCreated(false);
+    setStage(next);
+  }
+
+  function guard() {
+    if (stage === "details" && !name.trim()) {
+      setIssue("Enter a workspace name.");
+      return false;
+    }
+    return stage === "preferences" ? check() : true;
+  }
+
   return (
-    <Stepper steps={steps} value={stage} onValueChange={setStage} className="gap-5">
+    <Stepper steps={steps} value={stage} onValueChange={navigate} className="flow-steps gap-5">
       <div className="grid min-h-20 content-center">
         {presentation === "steps" && (
-          <StepperList>
+          <StepperList aria-label="Workspace progress">
             {steps.map(step => (
-              <StepperItem key={step.value} value={step.value}>
-                {labels[step.value]}
+              <StepperItem key={step.value} value={step.value} completed={steps.findIndex(item => item.value === step.value) < index} defaultTrigger={false}>
+                <StepperTrigger disabled={steps.findIndex(item => item.value === step.value) > index}>
+                  <StepperIndicator />
+                  <StepperLabel>{labels[step.value]}</StepperLabel>
+                </StepperTrigger>
               </StepperItem>
             ))}
           </StepperList>
@@ -75,36 +107,43 @@ function DemoFlow({ check, presentation }: { check: () => Promise<boolean>; pres
       </div>
       <div className="border-t border-border pt-5">
         <StepperContent value="details" aria-label="Workspace details" className={panelClass}>
-          <h2 className="text-base font-medium tracking-tight">Name your workspace</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-base font-medium tracking-tight">Name your workspace</h2>
           <label htmlFor={id + "-name"} className="text-sm text-muted-foreground">Workspace name</label>
-          <input id={id + "-name"} value={name} onChange={event => setName(event.target.value)} className="h-11 w-full rounded-md border border-border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          <input id={id + "-name"} value={name} aria-invalid={Boolean(issue)} aria-describedby={issue ? id + "-issue" : undefined} onChange={event => { setName(event.target.value); setIssue(""); }} className="h-11 w-full rounded-md border border-border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          {issue && <p id={id + "-issue"} role="alert" className="flow-error">{issue}</p>}
+          <label htmlFor={id + "-type"} className="text-sm text-muted-foreground">Workspace type</label>
+          <select id={id + "-type"} value={workspaceType} onChange={event => setWorkspaceType(event.target.value)} className="h-11 w-full rounded-md border border-border bg-background px-3 text-base">
+            <option>Personal</option>
+            <option>Team</option>
+          </select>
         </StepperContent>
         <StepperContent value="preferences" aria-label="Workspace preferences" className={panelClass}>
-          <h2 className="text-base font-medium tracking-tight">Make it yours</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-base font-medium tracking-tight">Make it yours</h2>
           <label className="flex min-h-11 items-center justify-between gap-4 rounded-md border border-border px-3">
             <span className="text-sm">Receive workspace updates</span>
             <input type="checkbox" checked={updates} onChange={event => setUpdates(event.target.checked)} className="size-4 shrink-0 accent-foreground" />
           </label>
-          <p className="text-xs leading-5 text-muted-foreground">Continue simulates a remote check. Back stays available.</p>
+          <p className="text-xs leading-5 text-muted-foreground">Continue runs a simulated check. You can go back while it runs.</p>
         </StepperContent>
         <StepperContent value="review" aria-label="Workspace review" className={panelClass}>
-          <h2 className="text-base font-medium tracking-tight">Review your setup</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-base font-medium tracking-tight">Review your setup</h2>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 text-sm">
             <dt className="text-muted-foreground">Workspace</dt><dd className="max-w-44 break-all text-right">{name.trim() || "Untitled"}</dd>
+            <dt className="text-muted-foreground">Type</dt><dd>{workspaceType}</dd>
             <dt className="text-muted-foreground">Updates</dt><dd>{updates ? "On" : "Off"}</dd>
           </dl>
-          <p className="text-xs text-muted-foreground">Local demo. Nothing is submitted.</p>
+          <p className="text-xs text-muted-foreground" role="status">{created ? "Workspace created in this demo." : "Local demo. Nothing is submitted."}</p>
         </StepperContent>
       </div>
       <div className="flex items-center justify-between gap-3">
         <StepperPrevious className={controlClass}>Back</StepperPrevious>
-        <StepperNext
+        {stage === "review" ? <button type="button" className={controlClass + " flow-primary"} disabled={created} onClick={() => setCreated(true)}>{created ? "Created" : "Create workspace"}</button> : <StepperNext
           className={controlClass + " group"}
-          onBeforeNext={stage === "preferences" ? check : undefined}
+          onBeforeNext={guard}
         >
           <span className="group-data-[pending]:hidden">Continue</span>
           <span className="hidden group-data-[pending]:inline">Checking…</span>
-        </StepperNext>
+        </StepperNext>}
       </div>
     </Stepper>
   );
@@ -115,17 +154,17 @@ export function StepperHomeDemo({ check = checkPreferences }: { check?: () => Pr
   const [presentation, setPresentation] = React.useState<Presentation>("steps");
   const presentationName = React.useId();
   return (
-    <section aria-label="Interactive demo" className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
+    <section aria-label="Interactive demo" className="flow-demo min-w-0 overflow-hidden rounded-md border border-border bg-card">
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2 sm:px-5">
         <p className="text-xs font-medium text-muted-foreground">Workspace setup</p>
-        <button type="button" onClick={() => setRevision(value => value + 1)} className="min-h-9 text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
+        <button type="button" onClick={() => setRevision(value => value + 1)} className="flow-reset min-h-9 text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4">
           Reset
         </button>
       </div>
-      <div className="grid gap-4 px-4 py-5 sm:px-6 sm:py-6">
+      <div className="flow-body grid gap-4 px-4 py-5 sm:px-6 sm:py-6">
         <DemoFlow key={revision} check={check} presentation={presentation} />
       </div>
-      <div className="grid gap-2 border-t border-border bg-muted/20 px-4 py-3 sm:px-5">
+      <div className="flow-options grid gap-2 border-t border-border bg-muted/20 px-4 py-3 sm:px-5">
         <fieldset className="flex flex-wrap items-center gap-1.5">
           <legend className="sr-only">Progress presentation</legend>
           {presentations.map(option => (
@@ -135,7 +174,7 @@ export function StepperHomeDemo({ check = checkPreferences }: { check?: () => Pr
             </label>
           ))}
         </fieldset>
-        <p className="text-xs leading-5 text-muted-foreground">Switch the presentation at any time. Your progress stays intact.</p>
+        <p className="text-xs leading-5 text-muted-foreground">Change the progress UI without restarting the flow.</p>
       </div>
     </section>
   );

@@ -81,7 +81,8 @@ function DocsSearchDialog({
   const router = useRouter();
   const pathname = usePathname();
   const { search, setSearch, query } = useDocsSearch({
-    type: "fetch",
+    type: "static",
+    from: "/api/search",
     delayMs: 120,
   });
   const trimmedSearch = search.trim();

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import "./editorial.css";
-import { CodeReview } from './code-review';
+import { StepperHomeDemo } from '@/components/stepper-home-demo';
 import { InstallCommand } from './install-command';
-import { ReviewSourceBlock } from './review-source-block';
+import { FlowSourceBlock } from './flow-source-block';
 
 function Monolith() {
   return (
@@ -40,16 +40,16 @@ export default function Page() {
 
       <section className="section" id="example" aria-label="Interactive example">
         <div className="reading editorial-pair">
-          <p>Edit the suggestion, run a check, or interrupt it. <strong>Your draft stays intact.</strong></p>
-          <CodeReview />
-          <p className="review-context">The app owns the draft and the check. Stepper discards obsolete navigation results.</p>
-          <ReviewSourceBlock />
+          <p>One flow, three interfaces. <strong>Change the presentation without losing your progress.</strong></p>
+          <StepperHomeDemo />
+          <p className="review-context">The application keeps your draft and validates the next step. Stepper handles navigation, including a change of mind during a check.</p>
+          <FlowSourceBlock />
         </div>
       </section>
 
       <section className="section" id="installation" aria-label="Installation">
         <div className="reading editorial-pair">
-          <p>Add <code>stepper.tsx</code> to your shadcn project. Compose your own <Link href="/docs/blocks" className="underline underline-offset-4">checkout or onboarding flow</Link>. The public registry is available now; the demo above uses V2.</p>
+          <p>Add <code>stepper.tsx</code> to your shadcn project. Compose your own <Link href="/docs/blocks" className="underline underline-offset-4">checkout or onboarding flow</Link>. Install the source today. The npm package is coming separately.</p>
           <InstallCommand />
         </div>
       </section>

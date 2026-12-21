@@ -1,7 +1,9 @@
 import { createMDX } from "fumadocs-mdx/next";
 
 /** @type {import("next").NextConfig} */
-const nextConfig = {
+const staticExport = process.env.NEXT_PUBLIC_STEPPER_STATIC_EXPORT === "1";
+
+const serverConfig = {
   async redirects() {
     return [
       {
@@ -100,4 +102,4 @@ const nextConfig = {
 
 const withMDX = createMDX();
 
-export default withMDX(nextConfig);
+export default withMDX(staticExport ? { output: "export", skipTrailingSlashRedirect: true, images: { unoptimized: true } } : serverConfig);

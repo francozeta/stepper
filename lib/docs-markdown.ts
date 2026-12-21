@@ -28,7 +28,7 @@ import {
   worksWith,
 } from "@/lib/docs";
 import { releases } from "@/lib/releases";
-import { absoluteUrl, siteConfig } from "@/lib/site";
+import { absoluteUrl, registryUrl, siteConfig } from "@/lib/site";
 
 type MarkdownDoc = {
   slug: string;
@@ -168,16 +168,20 @@ function getLlmsTxt() {
   const lines = [
     `# ${siteConfig.name}`,
     "",
-    siteConfig.description,
+    "> " + siteConfig.description,
+    "",
+    "Install the source registry in an existing React/TypeScript + shadcn + Tailwind v4 project (Node 22+). The npm beta is not published. The app owns validation, persistence and submission; Stepper owns navigation.",
+    "",
+    `[Full Markdown documentation](${registryUrl("/llms-full.txt")})`,
     "",
     "## Docs",
     ...markdownDocs.map(
-      (doc) => `- [${doc.title}](${absoluteUrl(`/markdown/${doc.slug}.md`)}): ${doc.description}`
+      (doc) => `- [${doc.title}](${registryUrl(`/markdown/${doc.slug}.md`)}): ${doc.description}`
     ),
     "",
     "## Registry",
-    `- [Registry index](${absoluteUrl("/registry.json")}): Root shadcn registry index.`,
-    `- [Stepper item](${absoluteUrl(siteConfig.registryItem)}): Single-file installable shadcn registry item for the Stepper primitive.`,
+    `- [Registry index](${registryUrl("/registry.json")}): Root shadcn registry index.`,
+    `- [Stepper item](${registryUrl(siteConfig.registryItem)}): Single-file installable shadcn registry item for the Stepper primitive.`,
     "",
     "## Feeds",
     `- [RSS](${absoluteUrl("/rss.xml")}): Release notes feed.`,

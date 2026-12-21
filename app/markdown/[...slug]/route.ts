@@ -1,8 +1,12 @@
 import { notFound } from "next/navigation";
 
-import { getMarkdownDoc, getMarkdownDocContent } from "@/lib/docs-markdown";
+import { getMarkdownDoc, getMarkdownDocContent, markdownDocs } from "@/lib/docs-markdown";
 
 export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return markdownDocs.map(({ slug }) => ({ slug: (slug + ".md").split("/") }));
+}
 
 export async function GET(
   _request: Request,
