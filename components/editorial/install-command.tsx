@@ -2,7 +2,7 @@ import { CodeBlock, CodeBlockActions, CodeBlockCopyButton } from './ui/code-bloc
 import { siteConfig } from '@/lib/site';
 
 const installTool = 'pnpm';
-const registryOrigin = siteConfig.url;
+const registryOrigin = siteConfig.registryOrigin;
 const registryPath = siteConfig.registryItem;
 const installArguments = 'dlx shadcn@latest add';
 const installCommand = `${installTool} ${installArguments} ${registryOrigin}${registryPath}`;

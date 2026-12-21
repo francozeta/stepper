@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { absoluteUrl, siteConfig } from "@/lib/site";
+import { registryUrl as artifactUrl, siteConfig } from "@/lib/site";
 import { SiV0 } from "react-icons/si";
 import { FaMarkdown } from "react-icons/fa";
 import { BsClaude, BsOpenai } from "react-icons/bs";
@@ -23,7 +23,7 @@ type DocsPageActionsProps = {
 
 function DocsPageActions({ slug = [], title }: DocsPageActionsProps) {
   const markdownPath = getMarkdownPath(slug);
-  const markdownUrl = absoluteUrl(markdownPath);
+  const markdownUrl = artifactUrl(markdownPath);
   const prompt = getAssistantPrompt(markdownUrl);
   const v0Url = getOpenInV0Url({ markdownUrl, title });
   const chatGptUrl = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
@@ -130,7 +130,7 @@ function getOpenInV0Url({
   markdownUrl: string;
   title: string;
 }) {
-  const registryUrl = absoluteUrl(siteConfig.registryItem);
+  const registryUrl = artifactUrl(siteConfig.registryItem);
   const searchParams = new URLSearchParams({
     url: registryUrl,
     title: title === siteConfig.name ? siteConfig.name : `${siteConfig.name} - ${title}`,

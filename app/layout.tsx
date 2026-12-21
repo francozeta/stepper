@@ -67,7 +67,7 @@ export default function RootLayout({
         <TooltipProvider>
           {children}
         </TooltipProvider>
-        <Analytics />
+        {process.env.NEXT_PUBLIC_STEPPER_STATIC_EXPORT !== "1" && <Analytics />}
       </body>
     </html>
   );

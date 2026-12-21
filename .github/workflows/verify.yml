@@ -46,6 +46,9 @@ jobs:
       - name: Verify
         run: pnpm check
 
+      - name: Verify Cloudflare static export
+        run: pnpm build:cloudflare --preview
+
       - name: Verify isolated registry consumers
         run: pnpm registry:consumer
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, registryUrl } from "@/lib/site";
 import { registryInstallCommands } from "@/lib/docs";
 import robots from "./robots";
 import sitemap from "./sitemap";
@@ -18,7 +18,7 @@ describe("release discovery", () => {
 
   it("uses the canonical registry URL without requiring namespace configuration", () => {
     for (const command of Object.values(registryInstallCommands)) {
-      expect(command).toContain(absoluteUrl("/stepper.json"));
+      expect(command).toContain(registryUrl("/stepper.json"));
       expect(command).not.toContain("@stepper/stepper");
     }
   });

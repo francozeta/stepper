@@ -3,9 +3,9 @@ import Link from "next/link";
 import { CodeBlockCommand } from "@/components/code-block-command";
 import { StepperHomeDemo } from "@/components/stepper-home-demo";
 import { StepperLogo } from "@/components/stepper-logo";
-import { absoluteUrl, siteConfig } from "@/lib/site";
+import { registryUrl, siteConfig } from "@/lib/site";
 
-const registry = absoluteUrl(siteConfig.registryItem);
+const registry = registryUrl(siteConfig.registryItem);
 const installCommands = {
   pnpm: `pnpm dlx shadcn@latest add ${registry}`,
   npm: `npx shadcn@latest add ${registry}`,

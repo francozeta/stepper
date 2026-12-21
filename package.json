@@ -30,7 +30,8 @@
     "typecheck": "pnpm docs:source && next typegen && tsc --noEmit",
     "check": "pnpm registry:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "commitlint": "commitlint",
-    "prepare": "husky"
+    "prepare": "husky",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
