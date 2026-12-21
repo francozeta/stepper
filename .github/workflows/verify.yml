@@ -49,8 +49,8 @@ jobs:
       - name: Verify isolated registry consumers
         run: pnpm registry:consumer
 
-      - name: Pack private distribution candidate (pack only)
-        run: node scripts/build-stepper-package.mjs
+      - name: Verify registry and npm beta artifacts (pack only)
+        run: node scripts/verify-stepper-package.mjs
 
       - name: Benchmark
         run: pnpm benchmark

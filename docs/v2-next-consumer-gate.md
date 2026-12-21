@@ -6,7 +6,7 @@ From a frozen root install and the attribution workspace with Playwright/Chromiu
 
 ```sh
 cd benchmarks/browser/attribution
-node package-next-consumer.mjs
+STEPPER_NPM_RELEASE_VERSION=0.9.0-beta.1 node package-next-consumer.mjs
 ```
 
-The temporary consumer pins direct dependencies and optionally retains its generated lock with STEPPER_EVIDENCE_DIR. No npm publish, package version change, AST rewrite or registry changes. Keep this contract green while migrating explicit source modules. Security advisories for the website remain a separate gate.
+The temporary consumer pins direct dependencies and optionally retains its generated lock with STEPPER_EVIDENCE_DIR. The explicit beta version tests the publishable candidate without publishing it. No AST rewrite or registry changes. Keep this contract green while migrating explicit source modules. Security advisories for the website remain a separate gate.

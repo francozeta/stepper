@@ -49,7 +49,7 @@ export default function Page() {
 
       <section className="section" id="installation" aria-label="Installation">
         <div className="reading editorial-pair">
-          <p>Add <code>stepper.tsx</code> to an existing shadcn project. The public registry is available now; the demo above uses V2.</p>
+          <p>Add <code>stepper.tsx</code> to your shadcn project. Compose your own <Link href="/docs/blocks" className="underline underline-offset-4">checkout or onboarding flow</Link>. The public registry is available now; the demo above uses V2.</p>
           <InstallCommand />
         </div>
       </section>

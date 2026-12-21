@@ -13,7 +13,8 @@ const work = await mkdtemp(join(tmpdir(), "stepper-next-consumer-"));
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
 let browser, server;
 try {
-  const pack = JSON.parse(execFileSync(process.execPath, [join(repo, "scripts/build-stepper-package.mjs"), work], { cwd: repo, encoding: "utf8" }).trim().split("\n").at(-1));
+  const releaseVersion = process.env.STEPPER_NPM_RELEASE_VERSION;
+  const pack = JSON.parse(execFileSync(process.execPath, [join(repo, "scripts/build-stepper-package.mjs"), work, ...(releaseVersion ? ["--release-version=" + releaseVersion] : [])], { cwd: repo, encoding: "utf8" }).trim().split("\n").at(-1));
   await mkdir(join(work, "app"));
   await writeFile(join(work, "package.json"), JSON.stringify({
     name: "stepper-independent-next", private: true,

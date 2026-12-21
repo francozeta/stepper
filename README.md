@@ -1,6 +1,9 @@
 # Stepper
 
-A lightweight shadcn/ui-style Stepper primitive for real multi-step flows.
+A composable React navigation primitive for onboarding, checkout, and multi-step forms.
+
+Navigation without a prescribed interface. Your app owns the workflow; Stepper
+coordinates movement between its states, including interrupted async decisions.
 
 Stepper is distributed through the shadcn registry. The CLI copies the component
 source into your app, so you own the code and can customize it directly.
@@ -11,14 +14,12 @@ Start in a TypeScript React project with shadcn/ui and Tailwind CSS v4.
 Use Node.js 22 or newer for the `cn` dependency. Keep your existing shadcn preset; Base UI is an internal composition dependency, not a requirement to use Base Nova. Base Nova and Radix Nova have passed local CLI installation and markup checks; other presets are unverified.
 
 ```bash
-pnpm dlx shadcn@latest add @stepper/stepper
+pnpm dlx shadcn@latest add https://francozeta-stepper.vercel.app/stepper.json
 ```
 
-If the namespace cannot be resolved, use the direct registry URL:
-
-```bash
-npx shadcn@latest add https://francozeta-stepper.vercel.app/stepper.json
-```
+No registry namespace configuration is required. Use `npx` instead of
+`pnpm dlx` if your project uses npm. The existing configured
+`@stepper/stepper` shorthand continues to work.
 
 The CLI uses your `components.json` UI alias. The default source path is:
 
@@ -103,8 +104,10 @@ Release Please opens release PRs from Conventional Commits on `main`.
 Merging that PR updates `package.json`, `CHANGELOG.md`, the Git tag, and the
 GitHub Release for the registry component.
 
-This repo does not publish to npm. The version tracks the public beta shadcn
-registry component only.
+The current V2 registry release and pre-release npm artifact share one canonical
+source. The npm beta is gated, not yet published; see the
+[launch gates](docs/v2-launch-gates.md). The public installation command above
+remains the supported starting point until the beta is verified on npm.
 
 ## License
 

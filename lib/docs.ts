@@ -1,5 +1,5 @@
 import packageJson from "@/package.json";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 
 const registryVersion = packageJson.version;
 
@@ -16,7 +16,7 @@ const quickFacts = [
 const releaseItems = [
   "The registry output is generated from components/ui/stepper.tsx.",
   "GitHub Actions verifies the registry, docs, tests, and production build.",
-  "The public install command copies @stepper/stepper from the official shadcn registry namespace.",
+  "The public install command copies the Stepper source directly from its shadcn registry.",
   "The Stepper source is copied into the app. Its Base UI and cn runtime dependencies are installed or reused.",
 ];
 
@@ -99,16 +99,17 @@ const usageSnippet = `import {
   useStepper,
 } from "@/components/ui/stepper";`;
 
-const registryInstallSnippet = `pnpm dlx shadcn@latest add @stepper/stepper`;
+const registryItemUrl = absoluteUrl(siteConfig.registryItem);
+const registryInstallSnippet = `pnpm dlx shadcn@latest add ${registryItemUrl}`;
 const registryNamespaceConfig = JSON.stringify({
   registries: { "@stepper": absoluteUrl("/r/{name}.json") },
 }, null, 2);
 
 const registryInstallCommands = {
   pnpm: registryInstallSnippet,
-  npm: "npx shadcn@latest add @stepper/stepper",
-  yarn: "yarn dlx shadcn@latest add @stepper/stepper",
-  bun: "bunx shadcn@latest add @stepper/stepper",
+  npm: `npx shadcn@latest add ${registryItemUrl}`,
+  yarn: `yarn dlx shadcn@latest add ${registryItemUrl}`,
+  bun: `bunx shadcn@latest add ${registryItemUrl}`,
 };
 
 const stepperUsageSnippet = `import {

@@ -1,11 +1,12 @@
 import { CodeBlock, CodeBlockActions, CodeBlockCopyButton } from './ui/code-block';
+import { siteConfig } from '@/lib/site';
 
 const installTool = 'pnpm';
-const registryOrigin = 'https://francozeta-stepper.vercel.app';
-const registryPath = '/stepper.json';
+const registryOrigin = siteConfig.url;
+const registryPath = siteConfig.registryItem;
 const installArguments = 'dlx shadcn@latest add';
 const installCommand = `${installTool} ${installArguments} ${registryOrigin}${registryPath}`;
-const productionPrompt = `Integrate Stepper using the public shadcn registry. The V2 npm candidate is private.
+const productionPrompt = `Integrate Stepper using the public shadcn registry. The V2 npm beta is not published.
 
 Read the repository instructions. Confirm pnpm and shadcn are configured, then run:
 ${installCommand}
