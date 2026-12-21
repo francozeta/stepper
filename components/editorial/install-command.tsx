@@ -1,40 +1,38 @@
-import { CodeBlock, CodeBlockActions, CodeBlockCopyButton } from './ui/code-block';
-import { siteConfig } from '@/lib/site';
+"use client";
 
-const installTool = 'pnpm';
-const registryOrigin = siteConfig.registryOrigin;
-const registryPath = siteConfig.registryItem;
-const installArguments = 'dlx shadcn@latest add';
-const installCommand = `${installTool} ${installArguments} ${registryOrigin}${registryPath}`;
-const productionPrompt = `Integrate Stepper using the public shadcn registry. The V2 npm beta is not published.
+import { useState } from "react";
+import Link from "next/link";
+import { CodeBlock, CodeBlockActions, CodeBlockCopyButton, CodeBlockContent } from "./ui/code-block";
+import { registryInstallCommands, installationPrompt } from "@/lib/stepper-install";
 
-Read the repository instructions. Confirm pnpm and shadcn are configured, then run:
-${installCommand}
-
-Inspect the installed stepper.tsx and dependencies. Show the diff before replacing existing source. Reuse the app’s UI and keep drafts, validation, and submission app-owned.
-
-Test focus, keyboard navigation, back/next, and retained drafts. Run project checks and summarize the diff. Do not merge, deploy or publish.`;
-
+type Manager = keyof typeof registryInstallCommands;
 export function InstallCommand() {
+  const [manager, setManager] = useState<Manager>("pnpm");
+  const command = registryInstallCommands[manager];
+  const prompt = installationPrompt(command);
   return (
     <CodeBlock className="install-code" size="sm">
-      <div className="install-row">
-        <code className="install-command" dir="ltr">
-          <span className="install-program">{installTool}</span>{' '}{installArguments}{' '}
-          {registryOrigin}<wbr />{registryPath}
-        </code>
-        <CodeBlockActions>
-          <CodeBlockCopyButton value={installCommand} copyLabel="Copy pnpm command" />
-        </CodeBlockActions>
+      <div className="install-select">
+        <fieldset aria-label="Package manager">
+          {(Object.keys(registryInstallCommands) as Manager[]).map(option => (
+            <label key={option} className="relative">
+              <input className="peer sr-only" type="radio" name="install-manager" checked={manager === option} onChange={() => setManager(option)} />
+              <span>{option}</span>
+            </label>
+          ))}
+        </fieldset>
+        <CodeBlockActions><CodeBlockCopyButton value={command} copyLabel={`Copy ${manager} command`} /></CodeBlockActions>
       </div>
+      <CodeBlockContent wrap aria-label="Install command">{command}</CodeBlockContent>
       <div className="install-row install-prompt">
         <details className="install-prompt-details">
-          <summary>Agent prompt</summary>
-          <p className="install-prompt-text">{productionPrompt}</p>
+          <summary>Install with an agent</summary>
+          <p className="install-prompt-text">{prompt}</p>
         </details>
-        <CodeBlockActions>
-          <CodeBlockCopyButton value={productionPrompt} copyLabel="Copy production prompt" />
-        </CodeBlockActions>
+        <CodeBlockActions><CodeBlockCopyButton value={prompt} copyLabel="Copy agent prompt" /></CodeBlockActions>
+      </div>
+      <div className="install-resources">
+        <a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">Full Markdown docs</a><Link href="/docs/installation">Installation guide</Link>
       </div>
     </CodeBlock>
   );

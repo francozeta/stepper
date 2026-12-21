@@ -13,6 +13,7 @@ describe("Landing demo", () => {
     const back = screen.getByRole("button", { name: "Back" });
     await user.clear(screen.getByLabelText("Workspace name"));
     await user.type(screen.getByLabelText("Workspace name"), "Soma");
+    await user.selectOptions(screen.getByLabelText("Workspace type"), "Team");
     await user.click(next);
     await screen.findByRole("heading", { name: "Make it yours" });
     await user.click(screen.getByRole("checkbox"));
@@ -21,16 +22,28 @@ describe("Landing demo", () => {
     await user.click(back);
     await act(async () => { resolve(true); });
     expect(screen.getByLabelText("Workspace name")).toHaveValue("Soma");
+    expect(screen.getByLabelText("Workspace type")).toHaveValue("Team");
     await user.click(next);
     expect(screen.getByRole("checkbox")).not.toBeChecked();
     await user.click(next);
     await act(async () => { resolve(true); });
     expect(screen.getByRole("heading", { name: "Review your setup" })).toBeVisible();
     expect(screen.getByText("Soma")).toBeVisible();
+    expect(screen.getByText("Team", { exact: true })).toBeVisible();
     expect(screen.getByText("Off")).toBeVisible();
-    expect(next).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Create workspace" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Workspace created in this demo.");
     await user.click(screen.getByRole("button", { name: "Reset" }));
     expect(screen.getByLabelText("Workspace name")).toHaveValue("Studio");
+  });
+
+  it("blocks an empty workspace name before continuing", async () => {
+    const user = userEvent.setup();
+    render(<StepperHomeDemo />);
+    await user.clear(screen.getByLabelText("Workspace name"));
+    await user.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a workspace name.");
+    expect(screen.getByLabelText("Workspace name")).toHaveAttribute("aria-invalid", "true");
   });
 
   it("changes the presentation without resetting a pending request or draft", async () => {
@@ -56,13 +69,14 @@ describe("Landing demo", () => {
     expect(screen.getByRole("button", { name: /Preferences/ })).toHaveAttribute("aria-current", "step");
   });
 
-  it("allows keyboard focus without selecting a different step", async () => {
+  it("does not let future progress controls bypass the guarded flow", async () => {
     const user = userEvent.setup();
     render(<StepperHomeDemo />);
     const current = screen.getByRole("button", { name: /Details/ });
     current.focus();
+    expect(screen.getByRole("button", { name: /Preferences/ })).toBeDisabled();
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByRole("button", { name: /Preferences/ })).toHaveFocus();
+    expect(current).toHaveFocus();
     expect(screen.getByLabelText("Workspace name")).toBeVisible();
   });
 });

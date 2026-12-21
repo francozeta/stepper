@@ -1,5 +1,6 @@
+import { registryInstallCommands } from "@/lib/stepper-install";
 import packageJson from "@/package.json";
-import { registryUrl, siteConfig } from "@/lib/site";
+import { registryUrl } from "@/lib/site";
 
 const registryVersion = packageJson.version;
 
@@ -99,18 +100,10 @@ const usageSnippet = `import {
   useStepper,
 } from "@/components/ui/stepper";`;
 
-const registryItemUrl = registryUrl(siteConfig.registryItem);
-const registryInstallSnippet = `pnpm dlx shadcn@latest add ${registryItemUrl}`;
+const registryInstallSnippet = registryInstallCommands.pnpm;
 const registryNamespaceConfig = JSON.stringify({
   registries: { "@stepper": registryUrl("/r/{name}.json") },
 }, null, 2);
-
-const registryInstallCommands = {
-  pnpm: registryInstallSnippet,
-  npm: `npx shadcn@latest add ${registryItemUrl}`,
-  yarn: `yarn dlx shadcn@latest add ${registryItemUrl}`,
-  bun: `bunx shadcn@latest add ${registryItemUrl}`,
-};
 
 const stepperUsageSnippet = `import {
   Stepper,
