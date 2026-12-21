@@ -13,7 +13,8 @@ const evidenceDir = process.env.STEPPER_EVIDENCE_DIR;
 const work=await mkdtemp(join(tmpdir(),"stepper-consumer-"));
 let browser,server;
 try{
-  const pack=JSON.parse(execFileSync(process.execPath,[join(repo,"scripts/build-stepper-package.mjs"),work],{cwd:repo,encoding:"utf8",stdio:["ignore","pipe","inherit"]}).trim().split("\n").at(-1));
+  const releaseVersion=process.env.STEPPER_NPM_RELEASE_VERSION;
+  const pack=JSON.parse(execFileSync(process.execPath,[join(repo,"scripts/build-stepper-package.mjs"),work,...(releaseVersion?["--release-version="+releaseVersion]:[])],{cwd:repo,encoding:"utf8",stdio:["ignore","pipe","inherit"]}).trim().split("\n").at(-1));
   console.log(JSON.stringify({pack:{bytes:pack.bytes,unpackedBytes:pack.unpackedBytes,files:pack.files}}));
   await writeFile(join(work,"package.json"),JSON.stringify({name:"independent-stepper-probe",private:true,type:"module",dependencies:{"@francozeta/stepper":"file:"+pack.tarball,react:"19.2.5","react-dom":"19.2.5","@base-ui/react":"1.4.1",cn:"0.5.2"},devDependencies:{typescript:"5.9.3","@types/react":"19.2.14","@types/react-dom":"19.2.3"}}));
   execFileSync("npm",["install","--ignore-scripts","--no-audit","--no-fund"],{cwd:work,stdio:"inherit"});

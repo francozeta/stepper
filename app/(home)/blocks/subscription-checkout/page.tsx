@@ -4,7 +4,8 @@ import { BlockDemoBar } from "@/components/block-demo-bar";
 import { StepperCheckoutDraft } from "@/components/stepper-checkout-draft";
 
 export const metadata: Metadata = {
-  title: "Subscription Checkout - Stepper",
+  title: "Subscription Checkout",
+  alternates: { canonical: "/blocks/subscription-checkout" },
   description:
     "A Stepper checkout block preview with account, payment, and confirmation steps.",
 };

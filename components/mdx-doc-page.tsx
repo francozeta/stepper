@@ -69,6 +69,7 @@ function createDocMetadata(slug: string[] = []): Metadata {
   return {
     title: page.data.title,
     description: page.data.description,
+    alternates: { canonical: page.url },
   };
 }
 

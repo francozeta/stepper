@@ -8,7 +8,13 @@ import ts from "typescript";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const require=createRequire(import.meta.url);
-const destination=resolve(process.argv[2] ?? join(root,"build","package"));
+const args=process.argv.slice(2);
+const releaseFlags=args.filter(arg=>arg.startsWith("--release-version="));
+const positional=args.filter(arg=>!arg.startsWith("--release-version="));
+assert(releaseFlags.length<=1 && positional.length<=1 && positional.every(arg=>!arg.startsWith("--")), "Usage: node scripts/build-stepper-package.mjs [destination] [--release-version=X.Y.Z-beta.N]");
+const releaseVersion=releaseFlags[0]?.slice("--release-version=".length);
+if(releaseFlags.length) assert(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-beta\.(0|[1-9]\d*)$/.test(releaseVersion), "Explicit beta version required; stable release is outside this gate");
+const destination=resolve(positional[0] ?? join(root,"build","package"));
 await mkdir(destination,{recursive:true});
 const source=await readFile(join(root,"components/ui/stepper.tsx"),"utf8");
 const ast=ts.createSourceFile("stepper.tsx",source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
@@ -59,10 +65,10 @@ try{
     assert((await readFile(join(dist,name+".d.ts"),"utf8")).length>0);
   }
   const entry=name=>({types:"./dist/"+name+".d.ts",import:"./dist/"+name+".js",default:"./dist/"+name+".js"});
-  const manifest={name:"@francozeta/stepper",version:"0.9.0-beta.0-research.2",private:true,description:"Composable progress and interruption-aware navigation for React.",license:"MIT",type:"module",sideEffects:false,types:"./dist/styled.d.ts",exports:{".":entry("styled"),"./styled":entry("styled"),"./headless":entry("headless")},files:["dist","README.md","LICENSE"],peerDependencies:{react:"^19.2.5","react-dom":"^19.2.5"},dependencies:{"@base-ui/react":"^1.4.1",cn:"^0.5.2"},repository:{type:"git",url:"git+https://github.com/francozeta/stepper.git"},homepage:"https://francozeta-stepper.vercel.app"};
+  const manifest={name:"@francozeta/stepper",version:releaseVersion??"0.9.0-beta.0-research.2",...(releaseVersion?{publishConfig:{access:"public",tag:"beta"}}:{private:true}),description:"Composable, interruption-aware navigation for React.",license:"MIT",engines:{node:">=22"},type:"module",sideEffects:false,types:"./dist/styled.d.ts",exports:{".":entry("styled"),"./styled":entry("styled"),"./headless":entry("headless")},files:["dist","README.md","LICENSE"],peerDependencies:{react:"^19.2.5","react-dom":"^19.2.5"},dependencies:{"@base-ui/react":"^1.4.1",cn:"^0.5.2"},repository:{type:"git",url:"git+https://github.com/francozeta/stepper.git"},homepage:"https://francozeta-stepper.vercel.app"};
   await writeFile(join(work,"package.json"),JSON.stringify(manifest,null,2)+"\n");
   await copyFile(join(root,"LICENSE"),join(work,"LICENSE"));
-  await writeFile(join(work,"README.md"),"# Stepper (private release candidate)\n\nRoot and /styled exports the existing styled API; /headless exports StepperProvider, useStepper and useStepperNavigation. Both share one runtime context. Styled consumers must include package classes in Tailwind scanning; the registry remains the source-owned option. This ESM-only candidate targets React 19 and is not published.\n");
+  await writeFile(join(work,"README.md"),`# Stepper${releaseVersion ? "" : " (private research build)"}\n\nRoot and /styled expose the styled API; /headless exports StepperProvider, useStepper and useStepperNavigation. Both share one runtime context. Styled consumers must include package classes in Tailwind scanning; the registry remains the source-owned option. ESM only; React and React DOM 19.2.5 or compatible 19.x; Node 22+.\n\nStyled Tailwind v4 consumers: add @source "../node_modules/@francozeta/stepper/dist"; to the application stylesheet, adjusting the relative path.\n\nDocumentation: https://francozeta-stepper.vercel.app/docs\n`);
   const pack=JSON.parse(execFileSync("npm",["pack",work,"--json","--pack-destination",destination],{cwd:work,encoding:"utf8",stdio:["ignore","pipe","inherit"]}))[0];
   console.log(JSON.stringify({tarball:join(destination,pack.filename),bytes:pack.size,unpackedBytes:pack.unpackedSize,files:pack.files.map(f=>f.path)}));
 }finally{await rm(work,{recursive:true,force:true})}

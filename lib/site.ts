@@ -1,7 +1,7 @@
 const siteConfig = {
   name: "Stepper",
   description:
-    "A beta shadcn registry primitive for guided multi-step flows in React, Next.js, and Tailwind CSS projects.",
+    "A composable React navigation primitive for onboarding, checkout, and multi-step forms. Your application owns the workflow and interface.",
   url: "https://francozeta-stepper.vercel.app",
   repository: "https://github.com/francozeta/stepper",
   registryItem: "/stepper.json",
